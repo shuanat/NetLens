@@ -349,4 +349,21 @@
   <data name="ProfileLoadError" xml:space="preserve"><value>Cannot load the profile: {0}</value></data>
   <data name="ProfileDeleteTitle" xml:space="preserve"><value>Delete profile</value></data>
   <data name="ProfileDeleteConfirm" xml:space="preserve"><value>Delete the profile "{0}"? The program cannot restore it. The network does not change.</value></data>
+  <data name="M.F.NameLength" xml:space="preserve"><value>The rule name must have 1 to {0} characters and no control characters.</value></data>
+  <data name="M.F.NoConditions" xml:space="preserve"><value>The rule needs at least one condition: a protocol, an address, a port, a program, or an adapter.</value></data>
+  <data name="M.F.AddrBad" xml:space="preserve"><value>{0} is not a valid IP address.</value></data>
+  <data name="M.F.AddrFamily" xml:space="preserve"><value>The local address and the remote address must use the same address family.</value></data>
+  <data name="M.F.ProtocolFamily" xml:space="preserve"><value>The protocol {0} does not fit the address family of the address.</value></data>
+  <data name="M.F.PortRange" xml:space="preserve"><value>The port range {0}-{1} is not valid. A port is from 1 to 65535. The first port is not more than the last port.</value></data>
+  <data name="M.F.PortProtocol" xml:space="preserve"><value>A port condition needs the protocol TCP or UDP.</value></data>
+  <data name="M.F.ProgramPath" xml:space="preserve"><value>The program path must be a full path on a drive. It must end with .exe, have no wildcard characters, and have {0} characters at most.</value></data>
+  <data name="M.F.ActionBad" xml:space="preserve"><value>The direction, the action, or the protocol of the rule is not valid.</value></data>
+  <data name="M.F.IdBad" xml:space="preserve"><value>The rule identifier is empty or reserved for the critical allow rules.</value></data>
+  <data name="M.F.Duplicate" xml:space="preserve"><value>A rule with the identifier {0} exists.</value></data>
+  <data name="M.F.Missing" xml:space="preserve"><value>The rule {0} does not exist.</value></data>
+  <data name="M.F.TooMany" xml:space="preserve"><value>NetLens can hold {0} rules at most.</value></data>
+  <data name="M.F.NoInterface" xml:space="preserve"><value>The adapter with LUID {0} does not exist.</value></data>
+  <data name="M.F.BlockWide" xml:space="preserve"><value>This block rule has a very wide scope. The critical allow rules (loopback, DHCP, DNS, RDP, and ICMPv6) stay allowed.</value></data>
+  <data name="M.F.NothingToClear" xml:space="preserve"><value>NetLens has no firewall rules. The cleanup only removes the empty WFP objects of NetLens.</value></data>
+  <data name="M.F.TrialNote" xml:space="preserve"><value>During the trial, only the new and the enabled rules apply. A removal or a turn off takes effect when you keep the change.</value></data>
 </root>

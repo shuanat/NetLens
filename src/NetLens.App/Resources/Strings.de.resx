@@ -349,4 +349,21 @@
   <data name="ProfileLoadError" xml:space="preserve"><value>Das Profil kann nicht geladen werden: {0}</value></data>
   <data name="ProfileDeleteTitle" xml:space="preserve"><value>Profil löschen</value></data>
   <data name="ProfileDeleteConfirm" xml:space="preserve"><value>Das Profil „{0}“ löschen? Es kann nicht wiederhergestellt werden. Das Netzwerk ändert sich nicht.</value></data>
+  <data name="M.F.NameLength" xml:space="preserve"><value>Der Regelname muss 1 bis {0} Zeichen haben und darf keine Steuerzeichen enthalten.</value></data>
+  <data name="M.F.NoConditions" xml:space="preserve"><value>Die Regel braucht mindestens eine Bedingung: ein Protokoll, eine Adresse, einen Port, ein Programm oder einen Adapter.</value></data>
+  <data name="M.F.AddrBad" xml:space="preserve"><value>{0} ist keine gültige IP-Adresse.</value></data>
+  <data name="M.F.AddrFamily" xml:space="preserve"><value>Die lokale und die Remote-Adresse müssen dieselbe Adressfamilie nutzen.</value></data>
+  <data name="M.F.ProtocolFamily" xml:space="preserve"><value>Das Protokoll {0} passt nicht zur Adressfamilie der Adresse.</value></data>
+  <data name="M.F.PortRange" xml:space="preserve"><value>Der Portbereich {0}-{1} ist ungültig. Ein Port liegt zwischen 1 und 65535. Der erste Port ist nicht größer als der letzte.</value></data>
+  <data name="M.F.PortProtocol" xml:space="preserve"><value>Eine Portbedingung braucht das Protokoll TCP oder UDP.</value></data>
+  <data name="M.F.ProgramPath" xml:space="preserve"><value>Der Programmpfad muss ein vollständiger Pfad auf einem Laufwerk sein, auf .exe enden, keine Platzhalterzeichen enthalten und höchstens {0} Zeichen haben.</value></data>
+  <data name="M.F.ActionBad" xml:space="preserve"><value>Die Richtung, die Aktion oder das Protokoll der Regel ist ungültig.</value></data>
+  <data name="M.F.IdBad" xml:space="preserve"><value>Die Regelkennung ist leer oder für die kritischen Zulassungsregeln reserviert.</value></data>
+  <data name="M.F.Duplicate" xml:space="preserve"><value>Eine Regel mit der Kennung {0} existiert.</value></data>
+  <data name="M.F.Missing" xml:space="preserve"><value>Die Regel {0} existiert nicht.</value></data>
+  <data name="M.F.TooMany" xml:space="preserve"><value>NetLens kann höchstens {0} Regeln halten.</value></data>
+  <data name="M.F.NoInterface" xml:space="preserve"><value>Der Adapter mit der LUID {0} existiert nicht.</value></data>
+  <data name="M.F.BlockWide" xml:space="preserve"><value>Diese Sperrregel hat einen sehr weiten Geltungsbereich. Die kritischen Zulassungsregeln (Loopback, DHCP, DNS, RDP und ICMPv6) bleiben erlaubt.</value></data>
+  <data name="M.F.NothingToClear" xml:space="preserve"><value>NetLens hat keine Firewall-Regeln. Die Bereinigung entfernt nur die leeren WFP-Objekte von NetLens.</value></data>
+  <data name="M.F.TrialNote" xml:space="preserve"><value>Während der Probe gelten nur die neuen und aktivierten Regeln. Ein Entfernen oder Ausschalten wirkt erst, wenn Sie die Änderung behalten.</value></data>
 </root>

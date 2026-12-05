@@ -349,4 +349,21 @@
   <data name="ProfileLoadError" xml:space="preserve"><value>No se puede cargar el perfil: {0}</value></data>
   <data name="ProfileDeleteTitle" xml:space="preserve"><value>Eliminar perfil</value></data>
   <data name="ProfileDeleteConfirm" xml:space="preserve"><value>¿Eliminar el perfil «{0}»? No se puede restaurar. La red no cambia.</value></data>
+  <data name="M.F.NameLength" xml:space="preserve"><value>El nombre de la regla debe tener de 1 a {0} caracteres y ningún carácter de control.</value></data>
+  <data name="M.F.NoConditions" xml:space="preserve"><value>La regla necesita al menos una condición: un protocolo, una dirección, un puerto, un programa o un adaptador.</value></data>
+  <data name="M.F.AddrBad" xml:space="preserve"><value>{0} no es una dirección IP válida.</value></data>
+  <data name="M.F.AddrFamily" xml:space="preserve"><value>La dirección local y la remota deben usar la misma familia de direcciones.</value></data>
+  <data name="M.F.ProtocolFamily" xml:space="preserve"><value>El protocolo {0} no encaja con la familia de la dirección.</value></data>
+  <data name="M.F.PortRange" xml:space="preserve"><value>El rango de puertos {0}-{1} no es válido. Un puerto va de 1 a 65535. El primer puerto no es mayor que el último.</value></data>
+  <data name="M.F.PortProtocol" xml:space="preserve"><value>Una condición de puerto necesita el protocolo TCP o UDP.</value></data>
+  <data name="M.F.ProgramPath" xml:space="preserve"><value>La ruta del programa debe ser una ruta completa en una unidad, terminar en .exe, no tener caracteres comodín y tener {0} caracteres como máximo.</value></data>
+  <data name="M.F.ActionBad" xml:space="preserve"><value>La dirección, la acción o el protocolo de la regla no es válido.</value></data>
+  <data name="M.F.IdBad" xml:space="preserve"><value>El identificador de la regla está vacío o reservado para las reglas de permiso críticas.</value></data>
+  <data name="M.F.Duplicate" xml:space="preserve"><value>Ya existe una regla con el identificador {0}.</value></data>
+  <data name="M.F.Missing" xml:space="preserve"><value>La regla {0} no existe.</value></data>
+  <data name="M.F.TooMany" xml:space="preserve"><value>NetLens puede guardar {0} reglas como máximo.</value></data>
+  <data name="M.F.NoInterface" xml:space="preserve"><value>El adaptador con LUID {0} no existe.</value></data>
+  <data name="M.F.BlockWide" xml:space="preserve"><value>Esta regla de bloqueo tiene un alcance muy amplio. Las reglas de permiso críticas (loopback, DHCP, DNS, RDP e ICMPv6) siguen permitidas.</value></data>
+  <data name="M.F.NothingToClear" xml:space="preserve"><value>NetLens no tiene reglas de cortafuegos. La limpieza solo elimina los objetos WFP vacíos de NetLens.</value></data>
+  <data name="M.F.TrialNote" xml:space="preserve"><value>Durante la prueba solo se aplican las reglas nuevas y las habilitadas. Una eliminación o desactivación surte efecto cuando conserva el cambio.</value></data>
 </root>

@@ -349,4 +349,21 @@
   <data name="ProfileLoadError" xml:space="preserve"><value>Не вдалося завантажити профіль: {0}</value></data>
   <data name="ProfileDeleteTitle" xml:space="preserve"><value>Видалення профілю</value></data>
   <data name="ProfileDeleteConfirm" xml:space="preserve"><value>Видалити профіль «{0}»? Відновити його буде неможливо. Мережа не зміниться.</value></data>
+  <data name="M.F.NameLength" xml:space="preserve"><value>Ім’я правила має містити від 1 до {0} символів без керівних символів.</value></data>
+  <data name="M.F.NoConditions" xml:space="preserve"><value>Правилу потрібна хоча б одна умова: протокол, адреса, порт, програма або адаптер.</value></data>
+  <data name="M.F.AddrBad" xml:space="preserve"><value>{0} — недопустима IP-адреса.</value></data>
+  <data name="M.F.AddrFamily" xml:space="preserve"><value>Локальна й віддалена адреси мають бути одного сімейства.</value></data>
+  <data name="M.F.ProtocolFamily" xml:space="preserve"><value>Протокол {0} не підходить до сімейства адреси.</value></data>
+  <data name="M.F.PortRange" xml:space="preserve"><value>Діапазон портів {0}-{1} недопустимий. Порт — від 1 до 65535. Перший порт не більший за останній.</value></data>
+  <data name="M.F.PortProtocol" xml:space="preserve"><value>Умова за портом вимагає протокол TCP або UDP.</value></data>
+  <data name="M.F.ProgramPath" xml:space="preserve"><value>Шлях до програми має бути повним шляхом на диску, закінчуватися на .exe, не містити символів-замінників і бути не довшим за {0} символів.</value></data>
+  <data name="M.F.ActionBad" xml:space="preserve"><value>Напрямок, дія або протокол правила недопустимі.</value></data>
+  <data name="M.F.IdBad" xml:space="preserve"><value>Ідентифікатор правила порожній або зарезервований для критичних дозвільних правил.</value></data>
+  <data name="M.F.Duplicate" xml:space="preserve"><value>Правило з ідентифікатором {0} уже є.</value></data>
+  <data name="M.F.Missing" xml:space="preserve"><value>Правила {0} немає.</value></data>
+  <data name="M.F.TooMany" xml:space="preserve"><value>NetLens може зберігати не більше {0} правил.</value></data>
+  <data name="M.F.NoInterface" xml:space="preserve"><value>Адаптера з LUID {0} немає.</value></data>
+  <data name="M.F.BlockWide" xml:space="preserve"><value>Це блокувальне правило має дуже широку область. Критичні дозвільні правила (loopback, DHCP, DNS, RDP та ICMPv6) залишаються дозволеними.</value></data>
+  <data name="M.F.NothingToClear" xml:space="preserve"><value>У NetLens немає правил файрвола. Очищення видалить лише порожні об’єкти WFP від NetLens.</value></data>
+  <data name="M.F.TrialNote" xml:space="preserve"><value>Під час проби діють лише нові та ввімкнені правила. Видалення або вимкнення набуває чинності, коли ви підтверджуєте зміну.</value></data>
 </root>

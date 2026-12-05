@@ -8,6 +8,7 @@ internal static class CimAccess
 {
     public const string Namespace = @"ROOT\StandardCimv2";
     public const string DnsNamespace = @"root\Microsoft\Windows\DNS";
+    public const string SecurityCenterNamespace = @"root\SecurityCenter2";
     public static readonly TimeSpan OperationTimeout = TimeSpan.FromSeconds(15);
 
     public static CimSession OpenSession() => CimSession.Create(null);

@@ -349,4 +349,21 @@
   <data name="ProfileLoadError" xml:space="preserve"><value>Impossible de charger le profil : {0}</value></data>
   <data name="ProfileDeleteTitle" xml:space="preserve"><value>Supprimer le profil</value></data>
   <data name="ProfileDeleteConfirm" xml:space="preserve"><value>Supprimer le profil « {0} » ? Il ne pourra pas être restauré. Le réseau ne change pas.</value></data>
+  <data name="M.F.NameLength" xml:space="preserve"><value>Le nom de la règle doit avoir de 1 à {0} caractères, sans caractère de contrôle.</value></data>
+  <data name="M.F.NoConditions" xml:space="preserve"><value>La règle a besoin d’au moins une condition : un protocole, une adresse, un port, un programme ou une carte.</value></data>
+  <data name="M.F.AddrBad" xml:space="preserve"><value>{0} n’est pas une adresse IP valide.</value></data>
+  <data name="M.F.AddrFamily" xml:space="preserve"><value>L’adresse locale et l’adresse distante doivent être de la même famille.</value></data>
+  <data name="M.F.ProtocolFamily" xml:space="preserve"><value>Le protocole {0} ne convient pas à la famille de l’adresse.</value></data>
+  <data name="M.F.PortRange" xml:space="preserve"><value>La plage de ports {0}-{1} n’est pas valide. Un port va de 1 à 65535. Le premier port n’est pas plus grand que le dernier.</value></data>
+  <data name="M.F.PortProtocol" xml:space="preserve"><value>Une condition de port exige le protocole TCP ou UDP.</value></data>
+  <data name="M.F.ProgramPath" xml:space="preserve"><value>Le chemin du programme doit être un chemin complet sur un lecteur, finir par .exe, ne pas contenir de caractère générique et avoir {0} caractères au plus.</value></data>
+  <data name="M.F.ActionBad" xml:space="preserve"><value>La direction, l’action ou le protocole de la règle n’est pas valide.</value></data>
+  <data name="M.F.IdBad" xml:space="preserve"><value>L’identifiant de la règle est vide ou réservé aux règles d’autorisation critiques.</value></data>
+  <data name="M.F.Duplicate" xml:space="preserve"><value>Une règle avec l’identifiant {0} existe déjà.</value></data>
+  <data name="M.F.Missing" xml:space="preserve"><value>La règle {0} n’existe pas.</value></data>
+  <data name="M.F.TooMany" xml:space="preserve"><value>NetLens peut contenir {0} règles au plus.</value></data>
+  <data name="M.F.NoInterface" xml:space="preserve"><value>La carte avec le LUID {0} n’existe pas.</value></data>
+  <data name="M.F.BlockWide" xml:space="preserve"><value>Cette règle de blocage a une portée très large. Les règles d’autorisation critiques (loopback, DHCP, DNS, RDP et ICMPv6) restent autorisées.</value></data>
+  <data name="M.F.NothingToClear" xml:space="preserve"><value>NetLens n’a aucune règle de pare-feu. Le nettoyage supprime seulement les objets WFP vides de NetLens.</value></data>
+  <data name="M.F.TrialNote" xml:space="preserve"><value>Pendant l’essai, seules les règles nouvelles et activées s’appliquent. Une suppression ou une désactivation prend effet quand vous conservez la modification.</value></data>
 </root>
