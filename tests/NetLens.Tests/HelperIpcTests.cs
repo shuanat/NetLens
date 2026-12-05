@@ -271,4 +271,44 @@ public class HelperHostTests
         var bytes = BitConverter.GetBytes(payload.Length).Concat(payload).ToArray();
         await Assert.ThrowsAsync<InvalidDataException>(() => HelperProtocol.ReadAsync(new MemoryStream(bytes), CancellationToken.None));
     }
+
+    [Fact]
+    public async Task AcceptClient_AcceptsTheExpectedProcess()
+    {
+        var name = HelperPipe.NewName();
+        await using var server = HelperPipe.CreateServer(name, WindowsIdentity.GetCurrent().User!);
+        await using var client = new NamedPipeClientStream(".", name, PipeDirection.InOut, PipeOptions.Asynchronous, TokenImpersonationLevel.Identification);
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var accept = HelperPipe.AcceptClientAsync(server, (uint)Environment.ProcessId, limit.Token);
+        await client.ConnectAsync(5000, limit.Token);
+        await accept;
+        Assert.True(server.IsConnected);
+    }
+
+    [Fact]
+    public async Task AcceptClient_RefusesAnotherProcess_AndKeepsWaiting()
+    {
+        // This test process connects, but the helper expects another process ID. The helper must disconnect it and not talk to it.
+        var name = HelperPipe.NewName();
+        await using var server = HelperPipe.CreateServer(name, WindowsIdentity.GetCurrent().User!);
+        await using var client = new NamedPipeClientStream(".", name, PipeDirection.InOut, PipeOptions.Asynchronous, TokenImpersonationLevel.Identification);
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+        var accept = HelperPipe.AcceptClientAsync(server, (uint)Environment.ProcessId + 1, limit.Token);
+        await client.ConnectAsync(5000);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => accept);
+        Assert.False(server.IsConnected);
+    }
+
+    [Fact]
+    public async Task ClientProcessId_IsTheProcessOfTheClient()
+    {
+        var name = HelperPipe.NewName();
+        await using var server = HelperPipe.CreateServer(name, WindowsIdentity.GetCurrent().User!);
+        await using var client = new NamedPipeClientStream(".", name, PipeDirection.InOut, PipeOptions.Asynchronous, TokenImpersonationLevel.Identification);
+        var wait = server.WaitForConnectionAsync();
+        await client.ConnectAsync(5000);
+        await wait;
+        Assert.Equal((uint)Environment.ProcessId, HelperPipe.ClientProcessId(server));
+    }
 }

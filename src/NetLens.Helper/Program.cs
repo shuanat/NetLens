@@ -25,7 +25,7 @@ internal static class Program
             return ExitNotAdministrator;
         }
 
-        if (!TryParse(args, out var pipeName, out var clientSid))
+        if (!TryParse(args, out var pipeName, out var clientSid, out var clientProcessId))
         {
             return ExitBadArguments;
         }
@@ -34,7 +34,7 @@ internal static class Program
         try
         {
             using var wait = new CancellationTokenSource(HelperPipe.ConnectTimeout);
-            await pipe.WaitForConnectionAsync(wait.Token).ConfigureAwait(false);
+            await HelperPipe.AcceptClientAsync(pipe, clientProcessId, wait.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -48,12 +48,16 @@ internal static class Program
         return await host.RunAsync(pipe, CancellationToken.None).ConfigureAwait(false);
     }
 
-    /// <summary>The arguments are exactly: --pipe NAME --client-sid SID. Anything else is refused.</summary>
-    private static bool TryParse(string[] args, out string pipeName, out SecurityIdentifier clientSid)
+    /// <summary>The arguments are exactly: --pipe NAME --client-sid SID --client-pid PID. Anything else is refused.</summary>
+    private static bool TryParse(string[] args, out string pipeName, out SecurityIdentifier clientSid, out uint clientProcessId)
     {
         pipeName = string.Empty;
         clientSid = null!;
-        if (args is not ["--pipe", var name, "--client-sid", var sid] || !HelperPipe.IsValidName(name))
+        clientProcessId = 0;
+        if (args is not ["--pipe", var name, "--client-sid", var sid, "--client-pid", var pid]
+            || !HelperPipe.IsValidName(name)
+            || !uint.TryParse(pid, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out clientProcessId)
+            || clientProcessId == 0)
         {
             return false;
         }

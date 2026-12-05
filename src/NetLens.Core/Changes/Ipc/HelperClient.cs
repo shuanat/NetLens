@@ -35,7 +35,7 @@ public sealed class HelperClient : IAsyncDisposable
             Verb = "runas",
             WindowStyle = ProcessWindowStyle.Hidden,
             WorkingDirectory = AppContext.BaseDirectory,
-            Arguments = $"--pipe {name} --client-sid {identity.User!.Value}",
+            Arguments = $"--pipe {name} --client-sid {identity.User!.Value} --client-pid {Environment.ProcessId}",
         };
 
         int helperProcessId;
