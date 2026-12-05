@@ -80,6 +80,15 @@ public static class WfpJson
             : snapshot;
     }
 
+    private static readonly JsonSerializerOptions CompactOptions = new(SnapshotJson.SharedOptions) { WriteIndented = false };
+
+    /// <summary>Writes one rule as short JSON. The program stores it in the provider data of each filter.</summary>
+    public static string SerializeRule(WfpRule rule) => JsonSerializer.Serialize(rule, CompactOptions);
+
+    /// <exception cref="JsonException">The JSON is not valid or is empty.</exception>
+    public static WfpRule DeserializeRule(string json) =>
+        JsonSerializer.Deserialize<WfpRule>(json, CompactOptions) ?? throw new JsonException("The rule is empty.");
+
     public static string Serialize(WfpOperation operation) => JsonSerializer.Serialize(operation, SnapshotJson.SharedOptions);
 
     public static WfpOperation DeserializeOperation(string json) =>
