@@ -137,10 +137,30 @@ public sealed class ChangeSession(
     }
 
     /// <summary>Keep the change. The final result arrives through <see cref="Completion"/>.</summary>
-    public Task ConfirmAsync() => client is { } c ? c.ConfirmAsync(CancellationToken.None) : Task.CompletedTask;
+    public Task ConfirmAsync() => SendAsync(c => c.ConfirmAsync(CancellationToken.None));
 
     /// <summary>Undo the change now. The final result arrives through <see cref="Completion"/>.</summary>
-    public Task RollbackAsync() => client is { } c ? c.RollbackAsync(CancellationToken.None) : Task.CompletedTask;
+    public Task RollbackAsync() => SendAsync(c => c.RollbackAsync(CancellationToken.None));
+
+    /// <summary>
+    /// Send a request to the helper. If the helper already ended, the answer is in <see cref="Completion"/>, so a closed pipe is not an error.
+    /// </summary>
+    private async Task SendAsync(Func<HelperClient, Task> send)
+    {
+        if (client is not { } c)
+        {
+            return;
+        }
+
+        try
+        {
+            await send(c).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException or OperationCanceledException)
+        {
+            // The helper ended. The result of the change comes through Completion.
+        }
+    }
 
     private async Task WatchAsync()
     {

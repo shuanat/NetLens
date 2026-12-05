@@ -164,6 +164,20 @@ public class ChangeSessionTests : IDisposable
         Assert.True(result.RollbackIncomplete);
         Assert.Equal(ChangeStatus.Failed, Journal().ReadAll().Entries[^1].Status);
     }
+
+    [Fact]
+    public async Task ConfirmAndRollback_AfterTheHelperEnded_DoNotThrow()
+    {
+        // The window can show the countdown for a moment after the helper ended. A click then must not break the program.
+        NamedPipeServerStream? server = null;
+        var session = new ChangeSession(Store(), Journal(), Launcher(state, s => server = s));
+        await session.StartAsync(state, ChangePlanner.Plan(state, Ops), TimeSpan.FromSeconds(30), CancellationToken.None);
+        server!.Disconnect();
+        await session.Completion.WaitAsync(TimeSpan.FromSeconds(10));
+
+        await session.ConfirmAsync();
+        await session.RollbackAsync();
+    }
 }
 
 public class SnapshotRestorePlannerTests
