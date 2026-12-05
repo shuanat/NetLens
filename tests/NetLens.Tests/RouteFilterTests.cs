@@ -41,7 +41,7 @@ public class RouteFilterTests
         public IReadOnlyList<RouteEntry> ReadRoutes() => [V4];
     }
 
-    // N-06: сбой чтения адаптеров не отменяет чтение маршрутов.
+    // N-06: a failed read of adapters does not stop the read of routes.
     [Fact]
     public void CaptureTolerant_OneReaderFails_OtherStillRead()
     {

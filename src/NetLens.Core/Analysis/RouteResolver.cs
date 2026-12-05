@@ -6,8 +6,8 @@ using NetLens.Core.Reading;
 namespace NetLens.Core.Analysis;
 
 /// <summary>
-/// Объясняет выбор маршрута. Истина — решение ОС (GetBestRoute2); собственная оценка
-/// (длинный префикс, затем итоговая метрика) нужна только для объяснения и проверки (R-02).
+/// Explains the choice of a route. The decision of the OS (GetBestRoute2) is the truth. The own estimate
+/// (longest prefix, then total metric) is only for the explanation and the check (R-02).
 /// </summary>
 public sealed class RouteResolver(IRouteReader routes, IOsRouteLookup os)
 {
@@ -30,7 +30,7 @@ public sealed class RouteResolver(IRouteReader routes, IOsRouteLookup os)
         }
 
         var selected = candidates.FirstOrDefault(r => IsSame(r, osRoute));
-        // Равенство по ключу сортировки, а не по ссылке: при ничьей ОС могла выбрать любого из равных.
+        // Compare by the sort key, not by reference. In a tie, the OS can choose any of the equal routes.
         var matches = selected is not null && candidates.Count > 0
             && candidates[0].PrefixLength == selected.PrefixLength
             && candidates[0].TotalMetric == selected.TotalMetric;

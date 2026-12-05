@@ -9,13 +9,13 @@ public class AdapterReaderIntegrationTests
 {
     private static readonly IReadOnlyList<NetLens.Core.Models.AdapterInfo> Adapters = new IpHelperAdapterReader().ReadAdapters();
 
-    // Все адаптеры из Get-NetAdapter присутствуют, имя, MAC и состояние совпадают.
+    // All adapters of Get-NetAdapter are present. The name, MAC address, and state are the same.
     [Fact]
     public void ReadAdapters_ContainsGetNetAdapter()
     {
         using var doc = RunPowerShell("Get-NetAdapter -IncludeHidden:$false | Select-Object Name,ifIndex,MacAddress,Status | ConvertTo-Json -Compress");
-        // GetIfTable2 видит только компартмент по умолчанию: адаптеры без IP-интерфейса в нём
-        // (например, контейнерные vNIC компартмента HCN) в таблицу не попадают.
+        // GetIfTable2 sees only the default compartment. Adapters with no IP interface in it
+        // (for example, container vNICs of the HCN compartment) are not in the table.
         using var ipIf = RunPowerShell("Get-NetIPInterface -ErrorAction SilentlyContinue | Select-Object -ExpandProperty InterfaceIndex | ConvertTo-Json -Compress");
         var visible = Items(ipIf).Select(x => x.GetUInt32()).ToHashSet();
         var byIndex = Adapters.ToDictionary(a => a.InterfaceIndex);
@@ -27,16 +27,16 @@ public class AdapterReaderIntegrationTests
                 continue;
             }
 
-            Assert.True(byIndex.TryGetValue(index, out var a), $"нет адаптера {index}");
+            Assert.True(byIndex.TryGetValue(index, out var a), $"no adapter {index}");
             Assert.Equal(e.GetProperty("Name").GetString(), a!.Name);
             Assert.Equal(e.GetProperty("MacAddress").GetString(), a.MacAddress);
-            // Get-NetAdapter уточняет Down как Disconnected/Disabled/Not Present; сверяем только Up и не-Up.
+            // Get-NetAdapter shows Down as Disconnected, Disabled, or Not Present. Compare only Up and not Up.
             var psUp = string.Equals(e.GetProperty("Status").GetString(), "Up", StringComparison.OrdinalIgnoreCase);
             Assert.Equal(psUp, string.Equals(a.Status, "Up", StringComparison.Ordinal));
         }
     }
 
-    // Множество (интерфейс, адрес, префикс) совпадает с Get-NetIPAddress.
+    // The set of (interface, address, prefix) is the same as Get-NetIPAddress.
     [Fact]
     public void ReadAdapters_AddressesMatchGetNetIpAddress()
     {

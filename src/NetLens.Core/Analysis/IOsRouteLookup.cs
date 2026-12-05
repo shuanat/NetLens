@@ -2,7 +2,7 @@ using System.Net;
 
 namespace NetLens.Core.Analysis;
 
-/// <summary>Маршрут, выбранный ОС (результат GetBestRoute2).</summary>
+/// <summary>The route that the OS chose (the result of GetBestRoute2).</summary>
 public sealed record OsRoute(
     IPAddress Destination,
     int PrefixLength,
@@ -13,6 +13,6 @@ public sealed record OsRoute(
 
 public interface IOsRouteLookup
 {
-    /// <summary>Спрашивает ОС о лучшем маршруте; null, если маршрута нет (недостижимо).</summary>
+    /// <summary>Ask the OS for the best route. Returns null if there is no route (no path to the address).</summary>
     OsRoute? Lookup(IPAddress destination);
 }

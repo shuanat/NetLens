@@ -9,7 +9,7 @@ using Windows.Win32.Networking.WinSock;
 
 namespace NetLens.Core.Reading;
 
-/// <summary>Адаптеры через GetIfTable2, GetIpInterfaceTable, GetUnicastIpAddressTable; шлюзы и DNS — из System.Net.NetworkInformation.</summary>
+/// <summary>Adapters through GetIfTable2, GetIpInterfaceTable, and GetUnicastIpAddressTable. Gateways and DNS come from System.Net.NetworkInformation.</summary>
 public sealed unsafe class IpHelperAdapterReader : IAdapterReader
 {
     private const ushort AfInet = 2;
@@ -140,7 +140,7 @@ public sealed unsafe class IpHelperAdapterReader : IAdapterReader
 
     private sealed record ManagedProps(List<System.Net.IPAddress> Gateways, List<System.Net.IPAddress> Dns);
 
-    /// <summary>Шлюзы и DNS по индексу интерфейса (простые поля, см. архитектуру).</summary>
+    /// <summary>Gateways and DNS by interface index (simple fields).</summary>
     private static Dictionary<uint, ManagedProps> ReadManagedProperties()
     {
         var map = new Dictionary<uint, ManagedProps>();

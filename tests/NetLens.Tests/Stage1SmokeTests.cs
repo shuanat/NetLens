@@ -9,7 +9,7 @@ namespace NetLens.Tests;
 [Trait("Category", "Integration")]
 public class Stage1SmokeTests(ITestOutputHelper output)
 {
-    // Ручной прогон этапа 1 (автоматизируемая часть): разные адреса, в том числе IPv6 и недостижимые.
+    // The manual run of stage 1 (the part that a program can do): different addresses, also IPv6 and addresses that cannot be reached.
     [Theory]
     [InlineData("8.8.8.8")]
     [InlineData("127.0.0.1")]
@@ -40,7 +40,7 @@ public class Stage1SmokeTests(ITestOutputHelper output)
 
             var back = SnapshotJson.Deserialize(File.ReadAllText(json));
             Assert.Equal(snap.Routes.Count, back.Routes.Count);
-            Assert.Contains("== Маршруты", File.ReadAllText(txt), StringComparison.Ordinal);
+            Assert.Contains("== Routes", File.ReadAllText(txt), StringComparison.Ordinal);
             output.WriteLine($"json={new FileInfo(json).Length} B, txt={new FileInfo(txt).Length} B");
         }
         finally

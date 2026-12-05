@@ -7,7 +7,7 @@ namespace NetLens.Tests;
 [Trait("Category", "Integration")]
 public class RouteReaderIntegrationTests
 {
-    // T-01: множество записей совпадает с Get-NetRoute по (префикс, next hop, интерфейс); порядок не гарантирован.
+    // T-01: the set of entries is the same as Get-NetRoute by (prefix, next hop, interface). The order can change.
     [Fact]
     public void ReadRoutes_MatchesGetNetRoute()
     {

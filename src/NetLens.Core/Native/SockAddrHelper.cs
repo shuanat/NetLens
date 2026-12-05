@@ -9,7 +9,7 @@ internal static unsafe class SockAddrHelper
     private const ushort AfInet = 2;
     private const ushort AfInet6 = 23;
 
-    /// <summary>Разбор SOCKADDR_INET по si_family; для IPv6 возвращает ещё scope id.</summary>
+    /// <summary>Parse SOCKADDR_INET by si_family. For IPv6 it also returns the scope ID.</summary>
     public static (IPAddress Address, uint ScopeId) Parse(in SOCKADDR_INET sa)
     {
         fixed (SOCKADDR_INET* p = &sa)
@@ -24,7 +24,7 @@ internal static unsafe class SockAddrHelper
         }
     }
 
-    /// <summary>Строит SOCKADDR_INET из IPAddress (IPv4 или IPv6).</summary>
+    /// <summary>Build SOCKADDR_INET from an IPAddress (IPv4 or IPv6).</summary>
     public static SOCKADDR_INET From(IPAddress address)
     {
         var sa = default(SOCKADDR_INET);

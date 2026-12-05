@@ -7,7 +7,7 @@ namespace NetLens.Tests;
 [Trait("Category", "Integration")]
 public class ConflictDetectorIntegrationTests(ITestOutputHelper output)
 {
-    // Смоук на реальной машине: не падает, выводит находки для визуальной оценки шума.
+    // Smoke test on a real machine. It does not fail. It prints the findings, so a person can judge the noise.
     [Fact]
     public void Analyze_RealMachine_DoesNotThrow()
     {

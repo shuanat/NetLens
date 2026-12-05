@@ -20,6 +20,7 @@ public sealed class MainViewModel : ViewModelBase
     private readonly NetworkSnapshotBuilder builder;
     private NetworkSnapshot? snapshot;
     private IReadOnlyList<Msg> readErrors = [];
+    private readonly List<string> exportErrors = [];
     private string statusKey = "StatusNoData";
     private object[] statusArgs = [];
     private string routeFilterText = string.Empty;
@@ -114,8 +115,7 @@ public sealed class MainViewModel : ViewModelBase
         if (snapshot is { } snap)
         {
             Replace(Findings, snap.Findings.Select(f => new FindingRow(f)));
-            Replace(Errors, readErrors.Select(Loc.Instance.Translate));
-            OnPropertyChanged(nameof(HasErrors));
+            RebuildErrors();
         }
     }
 
@@ -284,7 +284,7 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Вызывается представлением: (предложенное имя, фильтр) → выбранный путь или null.</summary>
+    /// <summary>The view calls this. Input: the suggested name and the filter. Output: the chosen path or null.</summary>
     public Func<string, string, string?>? PickSavePath { get; set; }
 
     public PacketPathViewModel PacketPath { get; }
@@ -350,7 +350,7 @@ public sealed class MainViewModel : ViewModelBase
         get => selectedAdapterChoice;
         set
         {
-            // ComboBox пишет null при очистке списка: игнорируем, чтобы не терять выбор.
+            // The ComboBox writes null when the user clears the list. Ignore it, so the choice stays.
             if (value is not null && Set(ref selectedAdapterChoice, value))
             {
                 RoutesView.Refresh();
@@ -374,17 +374,25 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
+    /// <summary>The list of errors: the read errors and the export errors, in the current language.</summary>
+    private void RebuildErrors()
+    {
+        Replace(Errors, readErrors.Select(Loc.Instance.Translate).Concat(exportErrors.Select(m => Loc.Format("ExportError", m))));
+        OnPropertyChanged(nameof(HasErrors));
+    }
+
     private void Apply(NetworkSnapshot snap, IReadOnlyList<Msg> errors)
     {
         snapshot = snap;
         readErrors = errors;
+        exportErrors.Clear();
         adapterNames = snap.Adapters.GroupBy(a => a.InterfaceLuid).ToDictionary(g => g.Key, g => g.First().Name);
 
         var keepLuid = SelectedAdapterChoice.Luid;
         Replace(Adapters, snap.Adapters.OrderBy(a => a.InterfaceIndex).Select(a => new AdapterRow(a)));
         Replace(Routes, snap.Routes.Select(r => new RouteRow(r, adapterNames.GetValueOrDefault(r.InterfaceLuid, r.InterfaceIndex.ToString(CultureInfo.InvariantCulture)))));
         Replace(Findings, snap.Findings.Select(f => new FindingRow(f)));
-        Replace(Errors, errors.Select(Loc.Instance.Translate));
+        RebuildErrors();
 
         var choices = new List<AdapterChoice> { new(null, Loc.Instance["AllAdapters"]) };
         choices.AddRange(snap.Routes.Select(r => r.InterfaceLuid).Distinct()
@@ -436,8 +444,8 @@ public sealed class MainViewModel : ViewModelBase
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Errors.Add(Loc.Format("ExportError", ex.Message));
-            OnPropertyChanged(nameof(HasErrors));
+            exportErrors.Add(ex.Message);
+            RebuildErrors();
         }
     }
 }

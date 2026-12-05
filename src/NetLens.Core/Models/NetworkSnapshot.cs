@@ -1,6 +1,6 @@
 namespace NetLens.Core.Models;
 
-/// <summary>Версионируемый снимок состояния сети (F-09; основа Snapshot этапа 2).</summary>
+/// <summary>A snapshot of the network state with a schema version (F-09; the base of the stage 2 snapshot).</summary>
 public sealed record NetworkSnapshot(
     int SchemaVersion,
     DateTimeOffset CapturedAtUtc,

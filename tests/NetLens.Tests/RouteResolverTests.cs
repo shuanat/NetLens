@@ -23,7 +23,7 @@ public class RouteResolverTests
     private static OsRoute Os(RouteEntry r, string source) =>
         new(r.Destination, r.PrefixLength, r.NextHop, r.InterfaceLuid, r.InterfaceIndex, IPAddress.Parse(source));
 
-    // T-02: два маршрута на одну подсеть, выигрывает меньшая итоговая метрика (критерий F-05).
+    // T-02: two routes to one subnet. The smaller total metric wins (criterion F-05).
     [Fact]
     public void SamePrefix_LowerTotalMetricWins()
     {
@@ -41,7 +41,7 @@ public class RouteResolverTests
         Assert.Equal("R.EqualPrefix", d.Reason.Code);
     }
 
-    // T-03: длинный префикс важнее меньшей метрики.
+    // T-03: a longer prefix is more important than a smaller metric.
     [Fact]
     public void LongerPrefix_BeatsLowerMetric()
     {
@@ -55,7 +55,7 @@ public class RouteResolverTests
         Assert.Equal("R.LongestPrefix", d.Reason.Code);
     }
 
-    // T-11: IPv6 разрешается так же, адреса другого семейства в кандидаты не попадают.
+    // T-11: IPv6 works the same way. Addresses of the other family are not candidates.
     [Fact]
     public void Ipv6_FamiliesAreNotMixed()
     {
@@ -78,7 +78,7 @@ public class RouteResolverTests
         Assert.False(d.MatchesOsDecision);
     }
 
-    // R-02: если ОС выбрала не то, что дала бы оценка, это видно по флагу и причине.
+    // R-02: if the OS chose a different route than the estimate, the flag and the reason show it.
     [Fact]
     public void OsChoosesDifferently_IsFlagged()
     {

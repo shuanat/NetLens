@@ -2,7 +2,7 @@ using System.Net;
 
 namespace NetLens.Core.Analysis;
 
-/// <summary>Мягкий разбор адреса, введённого пользователем: вместо исключений — подсказка.</summary>
+/// <summary>A soft parse of an address that the user typed. It gives a hint, not an exception.</summary>
 public static class AddressInput
 {
     public static bool TryParse(string? text, out IPAddress? address, out Msg? hint)
@@ -15,7 +15,7 @@ public static class AddressInput
             return false;
         }
 
-        // IPAddress.TryParse принимает "1" как 0.0.0.1: требуем явную форму адреса.
+        // IPAddress.TryParse accepts "1" as 0.0.0.1. Use only the full form of an address.
         var explicitForm = s.Contains(':', StringComparison.Ordinal) || s.Count(c => c == '.') == 3;
         if (!explicitForm || !IPAddress.TryParse(s, out var parsed))
         {

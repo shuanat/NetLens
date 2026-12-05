@@ -8,7 +8,7 @@ using NetLens.Core.Models;
 
 namespace NetLens.Core.Reading;
 
-/// <summary>Чтение маршрутов через GetIpForwardTable2 (ActiveStore).</summary>
+/// <summary>Reads the routes through GetIpForwardTable2 (ActiveStore).</summary>
 public sealed unsafe class IpHelperRouteReader : IRouteReader
 {
     public IReadOnlyList<RouteEntry> ReadRoutes()

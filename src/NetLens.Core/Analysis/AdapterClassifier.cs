@@ -13,7 +13,7 @@ public enum AdapterCategory
     Loopback,
 }
 
-/// <summary>Чистая эвристика определения категории адаптера по имени, описанию и типу. Список ключевых слов пополняется.</summary>
+/// <summary>A pure heuristic that finds the category of an adapter from its name, description, and type. The list of key words can grow.</summary>
 public static class AdapterClassifier
 {
     private const uint IfTypeLoopback = 24;
@@ -69,7 +69,7 @@ public static class AdapterClassifier
         return AdapterCategory.Physical;
     }
 
-    /// <summary>Категории, которые чаще всего создают конфликт подсетей (WSL, Docker, Hyper-V, VPN).</summary>
+    /// <summary>The categories that most often cause a subnet conflict (WSL, Docker, Hyper-V, VPN).</summary>
     public static bool IsConflictProne(AdapterCategory category) =>
         category is AdapterCategory.Wsl or AdapterCategory.Docker or AdapterCategory.HyperV or AdapterCategory.Vpn;
 }

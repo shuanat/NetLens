@@ -86,8 +86,8 @@ public class ExportTests
 
         Assert.Contains("Ethernet [Physical] Up", text, StringComparison.Ordinal);
         Assert.Contains("0.0.0.0/0", text, StringComparison.Ordinal);
-        Assert.Contains("метрика 25 (0+25)", text, StringComparison.Ordinal);
-        Assert.Contains("== Предупреждения (0) ==", text, StringComparison.Ordinal);
+        Assert.Contains("metric 25 (0+25)", text, StringComparison.Ordinal);
+        Assert.Contains("== Warnings (0) ==", text, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public class ExportTests
         var text = TextSnapshotFormatter.Format(snap);
 
         Assert.DoesNotContain("QoS Filter", text, StringComparison.Ordinal);
-        Assert.Contains("(1 из 2)", text, StringComparison.Ordinal);
+        Assert.Contains("(1 of 2)", text, StringComparison.Ordinal);
     }
 }
 
@@ -120,6 +120,6 @@ public class ExportIntegrationTests(ITestOutputHelper output)
         Assert.Equal(snap.Routes.Count, back.Routes.Count);
         Assert.Equal(snap.Adapters.Count, back.Adapters.Count);
         Assert.Equal(snap.Routes.Select(r => r.NextHop), back.Routes.Select(r => r.NextHop));
-        Assert.Contains("== Маршруты", text, StringComparison.Ordinal);
+        Assert.Contains("== Routes", text, StringComparison.Ordinal);
     }
 }

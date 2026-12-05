@@ -2,17 +2,17 @@ using System.Net;
 
 namespace NetLens.Core.Models;
 
-/// <summary>Запись таблицы маршрутов (ActiveStore).</summary>
-/// <param name="Destination">Адрес назначения (префикс).</param>
-/// <param name="PrefixLength">Длина префикса.</param>
-/// <param name="NextHop">Следующий узел; 0.0.0.0 / :: означает on-link.</param>
-/// <param name="InterfaceIndex">Индекс интерфейса.</param>
-/// <param name="InterfaceLuid">LUID интерфейса.</param>
-/// <param name="RouteMetric">Смещение маршрута (поле Metric структуры, RouteMetric в PowerShell).</param>
-/// <param name="InterfaceMetric">Метрика интерфейса из GetIpInterfaceTable; null, если не найдена.</param>
-/// <param name="Protocol">Источник маршрута (NL_ROUTE_PROTOCOL).</param>
-/// <param name="IsPersistent">Записан ли в PersistentStore; null, пока PersistentStore не читается.</param>
-/// <param name="ScopeId">Scope ID IPv6 назначения или следующего узла (link-local), иначе 0.</param>
+/// <summary>An entry of the route table (ActiveStore).</summary>
+/// <param name="Destination">The destination address (prefix).</param>
+/// <param name="PrefixLength">The prefix length.</param>
+/// <param name="NextHop">The next hop. 0.0.0.0 or :: means on-link.</param>
+/// <param name="InterfaceIndex">The interface index.</param>
+/// <param name="InterfaceLuid">The interface LUID.</param>
+/// <param name="RouteMetric">The route metric (the Metric field of the structure, RouteMetric in PowerShell).</param>
+/// <param name="InterfaceMetric">The interface metric from GetIpInterfaceTable. Null if not found.</param>
+/// <param name="Protocol">The source of the route (NL_ROUTE_PROTOCOL).</param>
+/// <param name="IsPersistent">True if the route is in PersistentStore. Null if the program did not read PersistentStore.</param>
+/// <param name="ScopeId">The IPv6 scope ID of the destination or next hop (link-local). Otherwise 0.</param>
 public sealed record RouteEntry(
     IPAddress Destination,
     int PrefixLength,
@@ -25,7 +25,7 @@ public sealed record RouteEntry(
     bool? IsPersistent,
     uint ScopeId)
 {
-    /// <summary>Итоговая метрика = метрика маршрута + метрика интерфейса.</summary>
+    /// <summary>Total metric = route metric + interface metric.</summary>
     public uint? TotalMetric => InterfaceMetric is null ? null : RouteMetric + InterfaceMetric.Value;
 
     public string DestinationPrefix => $"{Destination}/{PrefixLength}";

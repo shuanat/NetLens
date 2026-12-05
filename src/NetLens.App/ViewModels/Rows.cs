@@ -18,13 +18,13 @@ public sealed class AdapterRow(AdapterInfo info)
     public uint? Ipv6Metric => Info.Ipv6?.Metric;
     public uint? Mtu => Normalize(Info.Ipv4?.Mtu ?? Info.Ipv6?.Mtu);
 
-    // Loopback отдаёт MTU = -1 (0xFFFFFFFF): считаем неизвестным.
+    // Loopback gives MTU = -1 (0xFFFFFFFF). Treat it as unknown.
     private static uint? Normalize(uint? mtu) => mtu == uint.MaxValue ? null : mtu;
     public string Addresses => string.Join(", ", Info.Addresses.Select(a => $"{a.Address}/{a.PrefixLength}"));
     public string Gateways => string.Join(", ", Info.Gateways);
     public string Dns => string.Join(", ", Info.DnsServers);
 
-    /// <summary>Служебный интерфейс без IP-стека (NDIS-фильтры и т. п.).</summary>
+    /// <summary>A service interface with no IP stack (NDIS filters and similar).</summary>
     public bool IsService => Info.Ipv4 is null && Info.Ipv6 is null;
 }
 
@@ -41,7 +41,7 @@ public sealed class RouteRow(RouteEntry route, string adapterName)
     public uint? TotalMetric => Route.TotalMetric;
     public string Family => Route.Destination.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork ? "IPv4" : "IPv6";
 
-    /// <summary>Ключ сортировки: семейство, байты адреса, длина префикса.</summary>
+    /// <summary>Sort key: family, address bytes, prefix length.</summary>
     public string SortKey =>
         $"{Family}-{Convert.ToHexString(Route.Destination.GetAddressBytes())}-{Route.PrefixLength:D3}";
 }

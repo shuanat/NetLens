@@ -2,15 +2,15 @@ using System.Net;
 
 namespace NetLens.Core.Models;
 
-/// <summary>Результат запроса «куда пойдёт пакет на адрес X».</summary>
-/// <param name="Destination">Запрошенный адрес.</param>
-/// <param name="Found">Нашла ли ОС маршрут (иначе сеть/хост недостижимы).</param>
-/// <param name="Selected">Маршрут, выбранный ОС (источник истины, R-02); в таблице не найден — null.</param>
-/// <param name="SourceAddress">Адрес источника, который выберет ОС.</param>
-/// <param name="InterfaceIndex">Интерфейс выбранного маршрута.</param>
-/// <param name="Candidates">Маршруты, покрывающие адрес, в порядке собственной оценки (длина префикса, затем итоговая метрика).</param>
+/// <summary>The result of the question "where does the packet to address X go".</summary>
+/// <param name="Destination">The address that the user asked about.</param>
+/// <param name="Found">True if the OS found a route (if not, the OS has no path to the network or host).</param>
+/// <param name="Selected">The route that the OS chose (the truth, R-02). Null if the table does not have it.</param>
+/// <param name="SourceAddress">The source address that the OS selects.</param>
+/// <param name="InterfaceIndex">The interface of the chosen route.</param>
+/// <param name="Candidates">The routes that cover the address, in the order of the own estimate (prefix length, then total metric).</param>
 /// <param name="Reason">Explanation of the choice. The UI translates it.</param>
-/// <param name="MatchesOsDecision">Совпал ли первый кандидат собственной оценки с выбором ОС.</param>
+/// <param name="MatchesOsDecision">True if the first candidate of the own estimate is the choice of the OS.</param>
 public sealed record RouteDecision(
     IPAddress Destination,
     bool Found,

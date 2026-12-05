@@ -10,11 +10,11 @@ public enum FamilyFilter
     IPv6,
 }
 
-/// <summary>Чистая логика фильтра таблицы маршрутов (F-04).</summary>
+/// <summary>The pure logic of the route table filter (F-04).</summary>
 public static class RouteFilter
 {
-    /// <param name="adapterName">Имя адаптера маршрута для поиска по тексту (может быть null).</param>
-    /// <param name="adapterLuid">Если задан, остаются только маршруты этого адаптера.</param>
+    /// <param name="adapterName">The adapter name of the route, for the text search (can be null).</param>
+    /// <param name="adapterLuid">If set, only the routes of this adapter stay.</param>
     public static bool Matches(RouteEntry route, string? text, FamilyFilter family, ulong? adapterLuid, string? adapterName)
     {
         ArgumentNullException.ThrowIfNull(route);

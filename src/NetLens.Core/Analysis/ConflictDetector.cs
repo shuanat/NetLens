@@ -4,7 +4,7 @@ using NetLens.Core.Models;
 
 namespace NetLens.Core.Analysis;
 
-/// <summary>Правила F-06: несколько маршрутов по умолчанию, маршрут через неактивный интерфейс, пересечение подсетей.</summary>
+/// <summary>The F-06 rules: more than one default route, a route through an inactive interface, and subnets that overlap.</summary>
 public static class ConflictDetector
 {
     private const string StatusUp = "Up";

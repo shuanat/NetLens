@@ -4,7 +4,7 @@ namespace NetLens.Core.Analysis;
 
 public static class PrefixMath
 {
-    /// <summary>Покрывает ли префикс network/length адрес address (семейства должны совпадать).</summary>
+    /// <summary>True if the prefix network/length covers the address. The families must be the same.</summary>
     public static bool Covers(IPAddress network, int length, IPAddress address)
     {
         if (network.AddressFamily != address.AddressFamily)
@@ -37,13 +37,13 @@ public static class PrefixMath
         return (a[full] & mask) == (b[full] & mask);
     }
 
-    /// <summary>Пересекаются ли две подсети одного семейства.</summary>
+    /// <summary>True if two subnets of the same family overlap.</summary>
     public static bool Overlaps(IPAddress netA, int lenA, IPAddress netB, int lenB) =>
         netA.AddressFamily == netB.AddressFamily
         && Covers(netA, Math.Min(lenA, lenB), netB)
         && Covers(netB, Math.Min(lenA, lenB), netA);
 
-    /// <summary>Сетевой адрес: address, обнулённый после length бит.</summary>
+    /// <summary>The network address: the address with all bits after length set to zero.</summary>
     public static IPAddress Network(IPAddress address, int length)
     {
         var bytes = address.GetAddressBytes();
@@ -56,7 +56,7 @@ public static class PrefixMath
         return new IPAddress(bytes);
     }
 
-    /// <summary>Служебные адреса: loopback, link-local, multicast, широковещательный. Исключаются из проверок конфликтов.</summary>
+    /// <summary>Special addresses: loopback, link-local, multicast, and broadcast. The conflict checks skip them.</summary>
     public static bool IsSpecial(IPAddress address)
     {
         if (IPAddress.IsLoopback(address) || address.IsIPv6LinkLocal || address.IsIPv6Multicast)

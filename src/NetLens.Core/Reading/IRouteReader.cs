@@ -4,6 +4,6 @@ namespace NetLens.Core.Reading;
 
 public interface IRouteReader
 {
-    /// <summary>Читает активную таблицу маршрутов IPv4 и IPv6.</summary>
+    /// <summary>Reads the active route table for IPv4 and IPv6.</summary>
     IReadOnlyList<RouteEntry> ReadRoutes();
 }

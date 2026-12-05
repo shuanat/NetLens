@@ -10,7 +10,7 @@ namespace NetLens.App.ViewModels;
 
 public sealed record CandidateRow(string Destination, string NextHop, string Adapter, uint? TotalMetric, bool IsOsChoice);
 
-/// <summary>Панель «Куда пойдёт пакет» (F-05).</summary>
+/// <summary>The panel "Where does the packet go" (F-05).</summary>
 public sealed class PacketPathViewModel : ViewModelBase
 {
     private readonly RouteResolver resolver;
@@ -45,7 +45,7 @@ public sealed class PacketPathViewModel : ViewModelBase
     public string SourceText { get => sourceText; private set => Set(ref sourceText, value); }
     public string Reason => reasonMessage is { } m ? Loc.Instance.Translate(m) : reason;
 
-    /// <summary>Выбор ОС не совпал с собственной оценкой (R-02).</summary>
+    /// <summary>The choice of the OS is not the same as the own estimate (R-02).</summary>
     public bool Mismatch { get => mismatch; private set => Set(ref mismatch, value); }
 
     private async Task CheckAsync()

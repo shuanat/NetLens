@@ -9,7 +9,7 @@ namespace NetLens.Tests;
 [Trait("Category", "Integration")]
 public class RouteResolverIntegrationTests
 {
-    // Интерфейс и source IP совпадают с Find-NetRoute.
+    // The interface and the source IP are the same as Find-NetRoute.
     [Theory]
     [InlineData("8.8.8.8")]
     [InlineData("127.0.0.1")]
@@ -28,7 +28,7 @@ public class RouteResolverIntegrationTests
     [Fact]
     public void Resolve_Unreachable_DoesNotThrow()
     {
-        // Интерфейс-локальный широковещательный адрес IPv6 без нужного интерфейса — ОС может вернуть ошибку; исключения быть не должно.
+        // An interface-local broadcast IPv6 address with no interface that fits can give an OS error. There must be no exception.
         var resolver = new RouteResolver(new IpHelperRouteReader(), new IpHelperOsRouteLookup());
         var d = resolver.Resolve(IPAddress.Parse("::1"));
         Assert.NotNull(d.Reason);
