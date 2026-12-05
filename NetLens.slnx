@@ -3,4 +3,7 @@
     <Project Path="src/NetLens.App/NetLens.App.csproj" />
     <Project Path="src/NetLens.Core/NetLens.Core.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NetLens.Tests/NetLens.Tests.csproj" />
+  </Folder>
 </Solution>
