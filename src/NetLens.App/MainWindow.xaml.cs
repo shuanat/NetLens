@@ -1,6 +1,8 @@
 using System.Windows;
 using Microsoft.Win32;
+using NetLens.App.Localization;
 using NetLens.App.ViewModels;
+using NetLens.Core.Monitoring;
 using NetLens.Core.Analysis;
 using NetLens.Core.Reading;
 
@@ -12,9 +14,24 @@ public partial class MainWindow : Window, IChangeDialogs
     {
         InitializeComponent();
 
-        var vm = new MainViewModel(new IpHelperAdapterReader(), new PersistentAwareRouteReader(new IpHelperRouteReader(), new CimPersistentRouteSource()), new IpHelperOsRouteLookup())
+        var events = new NetworkEventSource();
+        var vm = new MainViewModel(new IpHelperAdapterReader(), new PersistentAwareRouteReader(new IpHelperRouteReader(), new CimPersistentRouteSource()), new IpHelperOsRouteLookup(), events)
         {
             PickSavePath = PickSavePath,
+        };
+        try
+        {
+            events.Start();
+        }
+        catch (InvalidOperationException ex)
+        {
+            vm.Monitor.EventsError = Loc.Format("EvUnavailable", ex.Message);
+        }
+
+        Closed += (_, _) =>
+        {
+            vm.Monitor.Dispose();
+            events.Dispose();
         };
         vm.Change.Dialogs = this;
         DataContext = vm;

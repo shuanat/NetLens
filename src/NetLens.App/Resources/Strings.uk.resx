@@ -199,4 +199,57 @@
   <data name="M.F.Inactive.More" xml:space="preserve"><value> і ще {0}</value></data>
   <data name="M.F.Overlap.Title" xml:space="preserve"><value>Підмережі, що перетинаються</value></data>
   <data name="M.F.Overlap.Details" xml:space="preserve"><value>{0} [{1}]: {2} перетинається з {3} [{4}]: {5}.</value></data>
+  <data name="TabMonitor" xml:space="preserve"><value>Моніторинг</value></data>
+  <data name="MonTraffic" xml:space="preserve"><value>Трафік</value></data>
+  <data name="MonProbes" xml:space="preserve"><value>Проби (пінг)</value></data>
+  <data name="MonConnections" xml:space="preserve"><value>З'єднання</value></data>
+  <data name="MonEvents" xml:space="preserve"><value>Події системи</value></data>
+  <data name="MonAdapter" xml:space="preserve"><value>Адаптер:</value></data>
+  <data name="MonReceive" xml:space="preserve"><value>Приймання</value></data>
+  <data name="MonSend" xml:space="preserve"><value>Передавання</value></data>
+  <data name="MonNow" xml:space="preserve"><value>зараз</value></data>
+  <data name="MonPeak" xml:space="preserve"><value>пік</value></data>
+  <data name="MonNoTraffic" xml:space="preserve"><value>Адаптер не вибрано або даних ще немає.</value></data>
+  <data name="ProbeNote" xml:space="preserve"><value>Програма не надсилає пінги, доки ви не натиснете «Старт».</value></data>
+  <data name="ProbeAddGateways" xml:space="preserve"><value>Додати шлюзи</value></data>
+  <data name="ProbeAddDns" xml:space="preserve"><value>Додати DNS-сервери</value></data>
+  <data name="ProbeHost" xml:space="preserve"><value>Хост або IP-адреса:</value></data>
+  <data name="ProbeAdd" xml:space="preserve"><value>Додати</value></data>
+  <data name="ProbeRemove" xml:space="preserve"><value>Видалити</value></data>
+  <data name="ProbeStart" xml:space="preserve"><value>Старт</value></data>
+  <data name="ProbeStop" xml:space="preserve"><value>Стоп</value></data>
+  <data name="ErrProbeTarget" xml:space="preserve"><value>Не вдається додати ціль: адреса неправильна, вона вже є в списку або список заповнено.</value></data>
+  <data name="ColTarget" xml:space="preserve"><value>Ціль</value></data>
+  <data name="ColHost" xml:space="preserve"><value>Адреса</value></data>
+  <data name="ColSent" xml:space="preserve"><value>Надіслано</value></data>
+  <data name="ColLoss" xml:space="preserve"><value>Втрати, %</value></data>
+  <data name="ColLastMs" xml:space="preserve"><value>Останній, мс</value></data>
+  <data name="ColMinMs" xml:space="preserve"><value>Мін, мс</value></data>
+  <data name="ColAvgMs" xml:space="preserve"><value>Серед., мс</value></data>
+  <data name="ColMaxMs" xml:space="preserve"><value>Макс, мс</value></data>
+  <data name="ColResult" xml:space="preserve"><value>Останній результат</value></data>
+  <data name="ColProto" xml:space="preserve"><value>Протокол</value></data>
+  <data name="ColLocal" xml:space="preserve"><value>Локальна адреса</value></data>
+  <data name="ColRemote" xml:space="preserve"><value>Віддалена адреса</value></data>
+  <data name="ColState" xml:space="preserve"><value>Стан</value></data>
+  <data name="ColPid" xml:space="preserve"><value>PID</value></data>
+  <data name="ColProcess" xml:space="preserve"><value>Процес</value></data>
+  <data name="ConnFilter" xml:space="preserve"><value>Фільтр:</value></data>
+  <data name="ConnPause" xml:space="preserve"><value>Пауза</value></data>
+  <data name="ConnResume" xml:space="preserve"><value>Продовжити</value></data>
+  <data name="ConnCount" xml:space="preserve"><value>З'єднань: {0}</value></data>
+  <data name="ConnError" xml:space="preserve"><value>Не вдається прочитати з'єднання: {0}</value></data>
+  <data name="EvKindRoute" xml:space="preserve"><value>Маршрут</value></data>
+  <data name="EvKindInterface" xml:space="preserve"><value>Інтерфейс</value></data>
+  <data name="EvKindAddress" xml:space="preserve"><value>Адреса</value></data>
+  <data name="EvChanged" xml:space="preserve"><value>Змінено</value></data>
+  <data name="EvAdded" xml:space="preserve"><value>Додано</value></data>
+  <data name="EvRemoved" xml:space="preserve"><value>Видалено</value></data>
+  <data name="ColEvent" xml:space="preserve"><value>Подія</value></data>
+  <data name="ColChange" xml:space="preserve"><value>Зміна</value></data>
+  <data name="ColDetails" xml:space="preserve"><value>Подробиці</value></data>
+  <data name="ColImportant" xml:space="preserve"><value>Важливо</value></data>
+  <data name="EvClear" xml:space="preserve"><value>Очистити</value></data>
+  <data name="EvEmpty" xml:space="preserve"><value>Подій поки немає.</value></data>
+  <data name="EvUnavailable" xml:space="preserve"><value>Не вдається підписатися на події системи: {0}</value></data>
 </root>

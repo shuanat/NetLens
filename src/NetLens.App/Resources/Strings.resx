@@ -199,4 +199,57 @@
   <data name="M.F.Inactive.More" xml:space="preserve"><value> and {0} more</value></data>
   <data name="M.F.Overlap.Title" xml:space="preserve"><value>Overlapping subnets</value></data>
   <data name="M.F.Overlap.Details" xml:space="preserve"><value>{0} [{1}]: {2} overlaps with {3} [{4}]: {5}.</value></data>
+  <data name="TabMonitor" xml:space="preserve"><value>Monitoring</value></data>
+  <data name="MonTraffic" xml:space="preserve"><value>Traffic</value></data>
+  <data name="MonProbes" xml:space="preserve"><value>Probes (ping)</value></data>
+  <data name="MonConnections" xml:space="preserve"><value>Connections</value></data>
+  <data name="MonEvents" xml:space="preserve"><value>System events</value></data>
+  <data name="MonAdapter" xml:space="preserve"><value>Adapter:</value></data>
+  <data name="MonReceive" xml:space="preserve"><value>Receive</value></data>
+  <data name="MonSend" xml:space="preserve"><value>Send</value></data>
+  <data name="MonNow" xml:space="preserve"><value>now</value></data>
+  <data name="MonPeak" xml:space="preserve"><value>peak</value></data>
+  <data name="MonNoTraffic" xml:space="preserve"><value>No adapter selected, or no data yet.</value></data>
+  <data name="ProbeNote" xml:space="preserve"><value>The program sends no ping until you click Start.</value></data>
+  <data name="ProbeAddGateways" xml:space="preserve"><value>Add gateways</value></data>
+  <data name="ProbeAddDns" xml:space="preserve"><value>Add DNS servers</value></data>
+  <data name="ProbeHost" xml:space="preserve"><value>Host or IP address:</value></data>
+  <data name="ProbeAdd" xml:space="preserve"><value>Add</value></data>
+  <data name="ProbeRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="ProbeStart" xml:space="preserve"><value>Start</value></data>
+  <data name="ProbeStop" xml:space="preserve"><value>Stop</value></data>
+  <data name="ErrProbeTarget" xml:space="preserve"><value>The program cannot add this target. The address is not valid, it is already in the list, or the list is full.</value></data>
+  <data name="ColTarget" xml:space="preserve"><value>Target</value></data>
+  <data name="ColHost" xml:space="preserve"><value>Address</value></data>
+  <data name="ColSent" xml:space="preserve"><value>Sent</value></data>
+  <data name="ColLoss" xml:space="preserve"><value>Loss, %</value></data>
+  <data name="ColLastMs" xml:space="preserve"><value>Last, ms</value></data>
+  <data name="ColMinMs" xml:space="preserve"><value>Min, ms</value></data>
+  <data name="ColAvgMs" xml:space="preserve"><value>Avg, ms</value></data>
+  <data name="ColMaxMs" xml:space="preserve"><value>Max, ms</value></data>
+  <data name="ColResult" xml:space="preserve"><value>Last result</value></data>
+  <data name="ColProto" xml:space="preserve"><value>Protocol</value></data>
+  <data name="ColLocal" xml:space="preserve"><value>Local address</value></data>
+  <data name="ColRemote" xml:space="preserve"><value>Remote address</value></data>
+  <data name="ColState" xml:space="preserve"><value>State</value></data>
+  <data name="ColPid" xml:space="preserve"><value>PID</value></data>
+  <data name="ColProcess" xml:space="preserve"><value>Process</value></data>
+  <data name="ConnFilter" xml:space="preserve"><value>Filter:</value></data>
+  <data name="ConnPause" xml:space="preserve"><value>Pause</value></data>
+  <data name="ConnResume" xml:space="preserve"><value>Resume</value></data>
+  <data name="ConnCount" xml:space="preserve"><value>Connections: {0}</value></data>
+  <data name="ConnError" xml:space="preserve"><value>The program cannot read the connections: {0}</value></data>
+  <data name="EvKindRoute" xml:space="preserve"><value>Route</value></data>
+  <data name="EvKindInterface" xml:space="preserve"><value>Interface</value></data>
+  <data name="EvKindAddress" xml:space="preserve"><value>Address</value></data>
+  <data name="EvChanged" xml:space="preserve"><value>Changed</value></data>
+  <data name="EvAdded" xml:space="preserve"><value>Added</value></data>
+  <data name="EvRemoved" xml:space="preserve"><value>Removed</value></data>
+  <data name="ColEvent" xml:space="preserve"><value>Event</value></data>
+  <data name="ColChange" xml:space="preserve"><value>Change</value></data>
+  <data name="ColDetails" xml:space="preserve"><value>Details</value></data>
+  <data name="ColImportant" xml:space="preserve"><value>Important</value></data>
+  <data name="EvClear" xml:space="preserve"><value>Clear</value></data>
+  <data name="EvEmpty" xml:space="preserve"><value>No events yet.</value></data>
+  <data name="EvUnavailable" xml:space="preserve"><value>The program cannot subscribe to system events: {0}</value></data>
 </root>

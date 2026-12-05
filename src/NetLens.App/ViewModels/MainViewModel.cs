@@ -11,6 +11,7 @@ using NetLens.Core.Changes;
 using NetLens.Core.Analysis;
 using NetLens.Core.Export;
 using NetLens.Core.Models;
+using NetLens.Core.Monitoring;
 using NetLens.Core.Reading;
 
 namespace NetLens.App.ViewModels;
@@ -31,7 +32,7 @@ public sealed class MainViewModel : ViewModelBase
     private AdapterRow? selectedAdapter;
     private RouteRow? selectedRoute;
 
-    public MainViewModel(IAdapterReader adapterReader, IRouteReader routeReader, IOsRouteLookup osLookup)
+    public MainViewModel(IAdapterReader adapterReader, IRouteReader routeReader, IOsRouteLookup osLookup, NetworkEventSource? events = null)
     {
         builder = new NetworkSnapshotBuilder(adapterReader, routeReader);
         PacketPath = new PacketPathViewModel(routeReader, osLookup, () => adapterNames);
@@ -63,7 +64,64 @@ public sealed class MainViewModel : ViewModelBase
                 c.RaiseCanExecuteChanged();
             }
         };
+        Monitor = new MonitorViewModel(
+            new TrafficSampler(new IpHelperCounterReader()), new ProbeRunner(new SystemPingTransport()), new ConnectionReader(), events,
+            () => adapterNames, () => snapshot);
+        Change.BusyChanged += RefreshAfterBusy;
+        if (events is not null)
+        {
+            events.Changed += () => System.Windows.Application.Current?.Dispatcher.BeginInvoke(OnSystemChanged);
+        }
+
         Loc.Instance.PropertyChanged += (_, _) => OnLanguageChanged();
+    }
+
+    public MonitorViewModel Monitor { get; }
+
+    private bool autoRefreshing;
+    private bool autoRefreshPending;
+
+    // The system reported a change (N-03). A refresh waits while a change runs, so it never hides the result of the change.
+    private void OnSystemChanged()
+    {
+        if (Change.IsBusy || autoRefreshing)
+        {
+            autoRefreshPending = true;
+            return;
+        }
+
+        _ = AutoRefreshAsync();
+    }
+
+    private void RefreshAfterBusy()
+    {
+        if (!Change.IsBusy && autoRefreshPending && !autoRefreshing)
+        {
+            _ = AutoRefreshAsync();
+        }
+    }
+
+    private async Task AutoRefreshAsync()
+    {
+        autoRefreshing = true;
+        autoRefreshPending = false;
+        var adapterLuid = SelectedAdapter?.Info.InterfaceLuid;
+        var route = SelectedRoute?.Route;
+        try
+        {
+            await RefreshAsync();
+            SelectedAdapter = Adapters.FirstOrDefault(a => a.Info.InterfaceLuid == adapterLuid);
+            SelectedRoute = route is null ? null : Routes.FirstOrDefault(r => r.Route == route);
+        }
+        finally
+        {
+            autoRefreshing = false;
+        }
+
+        if (autoRefreshPending && !Change.IsBusy)
+        {
+            _ = AutoRefreshAsync();
+        }
     }
 
     public ChangeViewModel Change { get; }
