@@ -347,4 +347,6 @@
   <data name="ProfileSaved" xml:space="preserve"><value>Profil „{0}“ gespeichert ({1} Adapter).</value></data>
   <data name="ErrNoProfile" xml:space="preserve"><value>Wählen Sie zuerst ein Profil.</value></data>
   <data name="ProfileLoadError" xml:space="preserve"><value>Das Profil kann nicht geladen werden: {0}</value></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>Profil löschen</value></data>
+  <data name="ProfileDeleteConfirm" xml:space="preserve"><value>Das Profil „{0}“ löschen? Es kann nicht wiederhergestellt werden. Das Netzwerk ändert sich nicht.</value></data>
 </root>

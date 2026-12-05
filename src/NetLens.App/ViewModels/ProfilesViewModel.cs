@@ -63,7 +63,17 @@ public sealed class ProfilesViewModel : ViewModelBase
     public async Task ReloadAsync()
     {
         var keep = Selected?.Name;
-        var list = await Task.Run(store.List);
+        IReadOnlyList<ProfileInfo> list;
+        try
+        {
+            list = await Task.Run(store.List);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            change.Report(Loc.Format("ProfileLoadError", ex.Message), warning: true);
+            return;
+        }
+
         Profiles.Clear();
         foreach (var info in list)
         {
@@ -126,7 +136,18 @@ public sealed class ProfilesViewModel : ViewModelBase
             return;
         }
 
-        var result = ProfileApplyPlanner.Build(current, profile);
+        ProfileApplyResult result;
+        try
+        {
+            result = ProfileApplyPlanner.Build(current, profile);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or NullReferenceException)
+        {
+            // A file that was edited by hand can hold values that the planner cannot use. This is not a crash of the program.
+            change.Report(Loc.Format("ProfileLoadError", ex.Message), warning: true);
+            return;
+        }
+
         if (result.Warnings.Count > 0)
         {
             change.Report(string.Join(" ", result.Warnings.Select(Loc.Instance.Translate)), warning: true);
@@ -147,10 +168,20 @@ public sealed class ProfilesViewModel : ViewModelBase
 
     private async Task DeleteAsync()
     {
-        if (Selected is { } row)
+        if (Selected is not { } row || change.Dialogs?.Confirm("ProfileDeleteTitle", Loc.Format("ProfileDeleteConfirm", row.Name)) != true)
+        {
+            return;
+        }
+
+        try
         {
             await Task.Run(() => store.Delete(row.Name));
-            await ReloadAsync();
         }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            change.Report(Loc.Format("ProfileSaveError", ex.Message), warning: true);
+        }
+
+        await ReloadAsync();
     }
 }

@@ -20,6 +20,9 @@ public interface IChangeDialogs
     /// <summary>Ask the user for text values. Returns null if the user cancels.</summary>
     IReadOnlyList<string>? Prompt(string titleKey, IReadOnlyList<PromptField> fields);
 
+    /// <summary>Ask a yes or no question. Returns true when the user chooses yes.</summary>
+    bool Confirm(string titleKey, string text);
+
     /// <summary>Show the preview (F-12). Returns null if the user cancels.</summary>
     PreviewDecision? ShowPreview(ChangePreview preview);
 }

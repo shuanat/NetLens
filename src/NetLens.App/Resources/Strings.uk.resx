@@ -347,4 +347,6 @@
   <data name="ProfileSaved" xml:space="preserve"><value>Профіль «{0}» збережено (адаптерів: {1}).</value></data>
   <data name="ErrNoProfile" xml:space="preserve"><value>Спочатку виберіть профіль.</value></data>
   <data name="ProfileLoadError" xml:space="preserve"><value>Не вдалося завантажити профіль: {0}</value></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>Видалення профілю</value></data>
+  <data name="ProfileDeleteConfirm" xml:space="preserve"><value>Видалити профіль «{0}»? Відновити його буде неможливо. Мережа не зміниться.</value></data>
 </root>

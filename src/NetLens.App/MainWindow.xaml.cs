@@ -52,6 +52,9 @@ public partial class MainWindow : Window, IChangeDialogs
         return window.ShowDialog() == true ? window.Values : null;
     }
 
+    public bool Confirm(string titleKey, string text) =>
+        MessageBox.Show(this, text, Loc.Instance[titleKey], MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
+
     public PreviewDecision? ShowPreview(ChangePreview preview)
     {
         var window = new PreviewWindow(this, preview);

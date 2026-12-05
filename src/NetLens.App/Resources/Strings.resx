@@ -347,4 +347,6 @@
   <data name="ProfileSaved" xml:space="preserve"><value>Profile "{0}" saved ({1} adapters).</value></data>
   <data name="ErrNoProfile" xml:space="preserve"><value>Select a profile first.</value></data>
   <data name="ProfileLoadError" xml:space="preserve"><value>Cannot load the profile: {0}</value></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>Delete profile</value></data>
+  <data name="ProfileDeleteConfirm" xml:space="preserve"><value>Delete the profile "{0}"? The program cannot restore it. The network does not change.</value></data>
 </root>

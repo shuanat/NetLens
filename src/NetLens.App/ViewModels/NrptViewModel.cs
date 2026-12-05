@@ -26,6 +26,7 @@ public sealed class NrptViewModel : ViewModelBase
     private DateTimeOffset readAt;
     private string? error;
     private bool loaded;
+    private bool requested;
 
     public NrptViewModel(INrptReader reader)
     {
@@ -41,8 +42,9 @@ public sealed class NrptViewModel : ViewModelBase
 
     public void EnsureLoaded()
     {
-        if (!loaded)
+        if (!requested)
         {
+            requested = true;
             RefreshCommand.Execute(null);
         }
     }

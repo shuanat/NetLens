@@ -61,7 +61,7 @@ public sealed class FirewallViewModel : ViewModelBase
         this.time = time ?? TimeProvider.System;
         RulesView = CollectionViewSource.GetDefaultView(Rows);
         RulesView.Filter = Matches;
-        RefreshCommand = new RelayCommand(async () => { _ = await ReadAsync(force: true); });
+        RefreshCommand = new RelayCommand(async () => { _ = await ReadAsync(); });
         Loc.Instance.PropertyChanged += (_, _) => Rebuild();
     }
 
@@ -77,7 +77,7 @@ public sealed class FirewallViewModel : ViewModelBase
         {
             if (Set(ref isTabActive, value) && value && data is null && running is null)
             {
-                _ = ReadAsync(force: false);
+                _ = ReadAsync();
             }
         }
     }
@@ -96,11 +96,11 @@ public sealed class FirewallViewModel : ViewModelBase
 
     /// <summary>The rules for the packet panel. Gives the last read when it is fresh, else reads again. Null when the read fails.</summary>
     public Task<FirewallSnapshot?> GetSnapshotAsync() =>
-        data is not null && time.GetUtcNow() - readAt < MaxAge ? Task.FromResult<FirewallSnapshot?>(data) : ReadAsync(force: false);
+        data is not null && time.GetUtcNow() - readAt < MaxAge ? Task.FromResult<FirewallSnapshot?>(data) : ReadAsync();
 
-    private async Task<FirewallSnapshot?> ReadAsync(bool force)
+    private async Task<FirewallSnapshot?> ReadAsync()
     {
-        if (running is { } active && !force)
+        if (running is { } active)
         {
             return (await active).Snapshot;
         }

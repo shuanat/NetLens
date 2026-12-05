@@ -290,6 +290,11 @@ public static class FirewallEvaluator
 
     private static Match AddressEntry(string entry, IPAddress address, FirewallContext facts)
     {
+        if (entry.Length == 0)
+        {
+            return Match.Maybe;
+        }
+
         switch (entry.ToLowerInvariant())
         {
             case "localsubnet":
@@ -392,7 +397,7 @@ public static class FirewallEvaluator
         {
             return Path.GetFullPath(expanded);
         }
-        catch (ArgumentException)
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or IOException)
         {
             return expanded;
         }

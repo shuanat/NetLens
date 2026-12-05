@@ -347,4 +347,6 @@
   <data name="ProfileSaved" xml:space="preserve"><value>Профиль «{0}» сохранён (адаптеров: {1}).</value></data>
   <data name="ErrNoProfile" xml:space="preserve"><value>Сначала выберите профиль.</value></data>
   <data name="ProfileLoadError" xml:space="preserve"><value>Не удалось загрузить профиль: {0}</value></data>
+  <data name="ProfileDeleteTitle" xml:space="preserve"><value>Удаление профиля</value></data>
+  <data name="ProfileDeleteConfirm" xml:space="preserve"><value>Удалить профиль «{0}»? Восстановить его будет нельзя. Сеть не изменится.</value></data>
 </root>

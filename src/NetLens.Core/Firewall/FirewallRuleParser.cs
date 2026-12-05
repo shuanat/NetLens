@@ -33,7 +33,8 @@ internal static class FirewallRuleParser
         string? service = null;
         string? package = null;
         List<string> localAddresses = [], remoteAddresses = [], localPorts = [], remotePorts = [], icmp = [];
-        var unsupported = false;
+        // The program knows the format of version 2. A rule of another version can use keys with other meaning, so it is "cannot check".
+        var unsupported = !parts[0].StartsWith("v2.", StringComparison.Ordinal);
 
         foreach (var part in parts.Skip(1))
         {

@@ -107,6 +107,11 @@ public sealed partial class ProfileStore
 
             var loaded = JsonSerializer.Deserialize<NetworkProfile>(File.ReadAllText(info.FullName), SnapshotJson.SharedOptions)
                 ?? throw new JsonException("The profile is empty.");
+            if (loaded.Adapters is null || loaded.Routes is null)
+            {
+                throw new JsonException("The profile has no adapters or no routes.");
+            }
+
             if (loaded.SchemaVersion > NetworkProfile.CurrentSchemaVersion)
             {
                 throw new JsonException($"Schema version {loaded.SchemaVersion} is newer than the supported version ({NetworkProfile.CurrentSchemaVersion}).");
