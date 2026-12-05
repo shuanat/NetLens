@@ -4,6 +4,7 @@ using NetLens.App.Localization;
 using NetLens.App.ViewModels;
 using NetLens.Core.Monitoring;
 using NetLens.Core.Analysis;
+using NetLens.Core.Firewall;
 using NetLens.Core.Reading;
 
 namespace NetLens.App;
@@ -15,10 +16,12 @@ public partial class MainWindow : Window, IChangeDialogs
         InitializeComponent();
 
         var events = new NetworkEventSource();
-        var vm = new MainViewModel(new IpHelperAdapterReader(), new PersistentAwareRouteReader(new IpHelperRouteReader(), new CimPersistentRouteSource()), new IpHelperOsRouteLookup(), events)
+        var vm = new MainViewModel(new IpHelperAdapterReader(), new PersistentAwareRouteReader(new IpHelperRouteReader(), new CimPersistentRouteSource()), new IpHelperOsRouteLookup(),
+            new FirewallReader(), new IpHelperNeighborReader(), new CimNrptReader(), events)
         {
             PickSavePath = PickSavePath,
         };
+        vm.PacketPath.PickProgramPath = PickProgramPath;
         try
         {
             events.Start();
@@ -39,6 +42,7 @@ public partial class MainWindow : Window, IChangeDialogs
         {
             vm.RefreshCommand.Execute(null);
             vm.Journal.ReloadCommand.Execute(null);
+            vm.Profiles.ReloadCommand.Execute(null);
         };
     }
 
@@ -52,6 +56,12 @@ public partial class MainWindow : Window, IChangeDialogs
     {
         var window = new PreviewWindow(this, preview);
         return window.ShowDialog() == true ? window.Decision : null;
+    }
+
+    private string? PickProgramPath()
+    {
+        var dialog = new OpenFileDialog { Filter = Loc.Instance["FilterPrograms"], CheckFileExists = true };
+        return dialog.ShowDialog(this) == true ? dialog.FileName : null;
     }
 
     private string? PickSavePath(string fileName, string filter)

@@ -41,7 +41,7 @@
   <data name="AllAdapters" xml:space="preserve"><value>Все адаптеры</value></data>
   <data name="DestinationAddress" xml:space="preserve"><value>Адрес назначения:</value></data>
   <data name="Check" xml:space="preserve"><value>Проверить</value></data>
-  <data name="PacketNote" xml:space="preserve"><value>Анализируется только IP-маршрутизация; правила DNS (NRPT) и фильтры файрвола не учитываются.</value></data>
+  <data name="PacketNote" xml:space="preserve"><value>Программа показывает IP-маршрут. Для правил файрвола и NRPT она даёт оценку. Другие фильтры могут изменить реальный результат.</value></data>
   <data name="RouteLabel" xml:space="preserve"><value>Маршрут:</value></data>
   <data name="AdapterLabel" xml:space="preserve"><value>Адаптер:</value></data>
   <data name="SourceIp" xml:space="preserve"><value>IP источника:</value></data>
@@ -264,4 +264,87 @@
   <data name="M.W.FirewallOff" xml:space="preserve"><value>Файрвол выключен для профиля {0}. Он ничего не блокирует.</value></data>
   <data name="M.W.ProgramSpecific" xml:space="preserve"><value>Правил для этого трафика, привязанных к одной программе: {0}. Программа не указана, поэтому они не использованы.</value></data>
   <data name="M.PR.AdapterMissing" xml:space="preserve"><value>Адаптера «{0}» из профиля нет на этом компьютере. Программа его пропустила.</value></data>
+  <data name="TabFirewall" xml:space="preserve"><value>Файрвол</value></data>
+  <data name="TabMap" xml:space="preserve"><value>Схема сети</value></data>
+  <data name="MonNeighbors" xml:space="preserve"><value>Соседи (ARP/NDP)</value></data>
+  <data name="MonNrpt" xml:space="preserve"><value>NRPT</value></data>
+  <data name="PktPort" xml:space="preserve"><value>Порт</value></data>
+  <data name="PktProtocol" xml:space="preserve"><value>Протокол</value></data>
+  <data name="PktDomain" xml:space="preserve"><value>Имя домена (для NRPT)</value></data>
+  <data name="PktProgram" xml:space="preserve"><value>Программа (.exe)</value></data>
+  <data name="PktBrowse" xml:space="preserve"><value>Обзор…</value></data>
+  <data name="PktFwHeader" xml:space="preserve"><value>Оценка файрвола</value></data>
+  <data name="PktFwAllowed" xml:space="preserve"><value>Разрешено</value></data>
+  <data name="PktFwBlocked" xml:space="preserve"><value>Заблокировано</value></data>
+  <data name="PktFwUnknown" xml:space="preserve"><value>Определить нельзя</value></data>
+  <data name="PktFwDefault" xml:space="preserve"><value>Правило не определяет результат. Действует действие профиля по умолчанию.</value></data>
+  <data name="PktEstimateTag" xml:space="preserve"><value>(оценка)</value></data>
+  <data name="PktEstimateNote" xml:space="preserve"><value>Это оценка. Групповая политика, другие фильтры и защитное ПО могут изменить реальный результат.</value></data>
+  <data name="PktFwUnavailable" xml:space="preserve"><value>Программа не может прочитать файрвол. Подробности на вкладке «Файрвол».</value></data>
+  <data name="PktNrptHeader" xml:space="preserve"><value>Оценка NRPT</value></data>
+  <data name="PktNrptNone" xml:space="preserve"><value>Правило NRPT для этого имени не найдено. Запрос идёт на DNS-серверы адаптера.</value></data>
+  <data name="PktNrptMatch" xml:space="preserve"><value>Правило для {0} отправляет запрос на: {1}</value></data>
+  <data name="PktNrptExempt" xml:space="preserve"><value>Правило для {0} — исключение. Запрос идёт на DNS-серверы адаптера.</value></data>
+  <data name="PktNrptUnavailable" xml:space="preserve"><value>Программа не может прочитать правила NRPT. Подробности на вкладке NRPT.</value></data>
+  <data name="PktPortBad" xml:space="preserve"><value>«{0}» — не порт. Введите число от 1 до 65535.</value></data>
+  <data name="FilterPrograms" xml:space="preserve"><value>Программы (*.exe)|*.exe|Все файлы (*.*)|*.*</value></data>
+  <data name="FwSearch" xml:space="preserve"><value>Поиск</value></data>
+  <data name="FwAnyDirection" xml:space="preserve"><value>Любое направление</value></data>
+  <data name="FwAnyAction" xml:space="preserve"><value>Любое действие</value></data>
+  <data name="FwAnyProfile" xml:space="preserve"><value>Любой профиль</value></data>
+  <data name="FwIn" xml:space="preserve"><value>Входящее</value></data>
+  <data name="FwOut" xml:space="preserve"><value>Исходящее</value></data>
+  <data name="FwAllow" xml:space="preserve"><value>Разрешить</value></data>
+  <data name="FwBlock" xml:space="preserve"><value>Блокировать</value></data>
+  <data name="FwAll" xml:space="preserve"><value>Все</value></data>
+  <data name="FwAny" xml:space="preserve"><value>Любой</value></data>
+  <data name="FwDomain" xml:space="preserve"><value>Домен</value></data>
+  <data name="FwPrivate" xml:space="preserve"><value>Частная</value></data>
+  <data name="FwPublic" xml:space="preserve"><value>Общедоступная</value></data>
+  <data name="FwEnabledOnly" xml:space="preserve"><value>Только включённые правила</value></data>
+  <data name="FwCount" xml:space="preserve"><value>{0} из {1} правил</value></data>
+  <data name="FwLoading" xml:space="preserve"><value>Чтение файрвола…</value></data>
+  <data name="FwProfileLine" xml:space="preserve"><value>{0}: {1}, входящий {2}, исходящий {3}{4}</value></data>
+  <data name="FwOn" xml:space="preserve"><value>включён</value></data>
+  <data name="FwOffState" xml:space="preserve"><value>выключен</value></data>
+  <data name="FwActive" xml:space="preserve"><value> (активная сеть)</value></data>
+  <data name="FwDefaultIs" xml:space="preserve"><value>по умолчанию: {0}</value></data>
+  <data name="FwReadError" xml:space="preserve"><value>Не удалось прочитать файрвол: {0}</value></data>
+  <data name="ColDirection" xml:space="preserve"><value>Направление</value></data>
+  <data name="ColAction" xml:space="preserve"><value>Действие</value></data>
+  <data name="ColEnabled" xml:space="preserve"><value>Вкл.</value></data>
+  <data name="ColProfiles" xml:space="preserve"><value>Профили</value></data>
+  <data name="ColLocalPorts" xml:space="preserve"><value>Локальные порты</value></data>
+  <data name="ColRemotePorts" xml:space="preserve"><value>Удалённые порты</value></data>
+  <data name="ColRemoteAddresses" xml:space="preserve"><value>Удалённые адреса</value></data>
+  <data name="ColProgram" xml:space="preserve"><value>Программа</value></data>
+  <data name="ColGroup" xml:space="preserve"><value>Группа</value></data>
+  <data name="NbAddress" xml:space="preserve"><value>Адрес</value></data>
+  <data name="NbMac" xml:space="preserve"><value>MAC-адрес</value></data>
+  <data name="NbState" xml:space="preserve"><value>Состояние</value></data>
+  <data name="NbRouter" xml:space="preserve"><value>Маршрутизатор</value></data>
+  <data name="NbAdapter" xml:space="preserve"><value>Адаптер</value></data>
+  <data name="NbCount" xml:space="preserve"><value>{0} из {1} соседей</value></data>
+  <data name="NbState0" xml:space="preserve"><value>Недоступен</value></data>
+  <data name="NbState1" xml:space="preserve"><value>Не завершено</value></data>
+  <data name="NbState2" xml:space="preserve"><value>Проверка</value></data>
+  <data name="NbState3" xml:space="preserve"><value>Задержка</value></data>
+  <data name="NbState4" xml:space="preserve"><value>Устарел</value></data>
+  <data name="NbState5" xml:space="preserve"><value>Доступен</value></data>
+  <data name="NbState6" xml:space="preserve"><value>Постоянный</value></data>
+  <data name="NrNamespaces" xml:space="preserve"><value>Пространства имён</value></data>
+  <data name="NrServers" xml:space="preserve"><value>DNS-серверы</value></data>
+  <data name="NrDa" xml:space="preserve"><value>Direct Access</value></data>
+  <data name="NrNone" xml:space="preserve"><value>На этом компьютере нет правил NRPT.</value></data>
+  <data name="MapNote" xml:space="preserve"><value>Активные адаптеры, их подсети и шлюзы. Красная рамка отмечает адаптер с предупреждением.</value></data>
+  <data name="ProfilesHeader" xml:space="preserve"><value>Сетевые профили</value></data>
+  <data name="ProfileCreate" xml:space="preserve"><value>Сохранить текущее состояние…</value></data>
+  <data name="ProfileApply" xml:space="preserve"><value>Применить…</value></data>
+  <data name="ProfileDelete" xml:space="preserve"><value>Удалить</value></data>
+  <data name="FieldProfileName" xml:space="preserve"><value>Имя профиля</value></data>
+  <data name="ProfileNameBad" xml:space="preserve"><value>«{0}» — недопустимое имя профиля. Используйте буквы, цифры, пробелы и символы . _ - (не более 64).</value></data>
+  <data name="ProfileSaveError" xml:space="preserve"><value>Не удалось сохранить профиль: {0}</value></data>
+  <data name="ProfileSaved" xml:space="preserve"><value>Профиль «{0}» сохранён (адаптеров: {1}).</value></data>
+  <data name="ErrNoProfile" xml:space="preserve"><value>Сначала выберите профиль.</value></data>
+  <data name="ProfileLoadError" xml:space="preserve"><value>Не удалось загрузить профиль: {0}</value></data>
 </root>

@@ -41,7 +41,7 @@
   <data name="AllAdapters" xml:space="preserve"><value>All adapters</value></data>
   <data name="DestinationAddress" xml:space="preserve"><value>Destination address:</value></data>
   <data name="Check" xml:space="preserve"><value>Check</value></data>
-  <data name="PacketNote" xml:space="preserve"><value>The program checks only IP routes. It does not check DNS rules (NRPT) or firewall filters.</value></data>
+  <data name="PacketNote" xml:space="preserve"><value>The program shows the IP route. It also gives an estimate for the firewall rules and the NRPT rules. Other filters can change the real result.</value></data>
   <data name="RouteLabel" xml:space="preserve"><value>Route:</value></data>
   <data name="AdapterLabel" xml:space="preserve"><value>Adapter:</value></data>
   <data name="SourceIp" xml:space="preserve"><value>Source IP:</value></data>
@@ -264,4 +264,87 @@
   <data name="M.W.FirewallOff" xml:space="preserve"><value>The firewall is off for the profile {0}. It blocks nothing.</value></data>
   <data name="M.W.ProgramSpecific" xml:space="preserve"><value>{0} rules that match this traffic are for one program. You gave no program, so the program did not use them.</value></data>
   <data name="M.PR.AdapterMissing" xml:space="preserve"><value>The adapter "{0}" of the profile is not on this computer. The program skipped it.</value></data>
+  <data name="TabFirewall" xml:space="preserve"><value>Firewall</value></data>
+  <data name="TabMap" xml:space="preserve"><value>Network map</value></data>
+  <data name="MonNeighbors" xml:space="preserve"><value>Neighbors (ARP/NDP)</value></data>
+  <data name="MonNrpt" xml:space="preserve"><value>NRPT</value></data>
+  <data name="PktPort" xml:space="preserve"><value>Port</value></data>
+  <data name="PktProtocol" xml:space="preserve"><value>Protocol</value></data>
+  <data name="PktDomain" xml:space="preserve"><value>Domain name (for NRPT)</value></data>
+  <data name="PktProgram" xml:space="preserve"><value>Program (.exe)</value></data>
+  <data name="PktBrowse" xml:space="preserve"><value>Browse…</value></data>
+  <data name="PktFwHeader" xml:space="preserve"><value>Firewall estimate</value></data>
+  <data name="PktFwAllowed" xml:space="preserve"><value>Allowed</value></data>
+  <data name="PktFwBlocked" xml:space="preserve"><value>Blocked</value></data>
+  <data name="PktFwUnknown" xml:space="preserve"><value>Cannot decide</value></data>
+  <data name="PktFwDefault" xml:space="preserve"><value>No rule decides. The default action of the profile applies.</value></data>
+  <data name="PktEstimateTag" xml:space="preserve"><value>(estimate)</value></data>
+  <data name="PktEstimateNote" xml:space="preserve"><value>This is an estimate. Group policy, other filters, and security software can change the real result.</value></data>
+  <data name="PktFwUnavailable" xml:space="preserve"><value>The program cannot read the firewall. See the Firewall tab.</value></data>
+  <data name="PktNrptHeader" xml:space="preserve"><value>NRPT estimate</value></data>
+  <data name="PktNrptNone" xml:space="preserve"><value>No NRPT rule matches this name. The query uses the DNS servers of the adapter.</value></data>
+  <data name="PktNrptMatch" xml:space="preserve"><value>The rule for {0} sends the query to: {1}</value></data>
+  <data name="PktNrptExempt" xml:space="preserve"><value>The rule for {0} is an exemption. The query uses the DNS servers of the adapter.</value></data>
+  <data name="PktNrptUnavailable" xml:space="preserve"><value>The program cannot read the NRPT rules. See the NRPT tab.</value></data>
+  <data name="PktPortBad" xml:space="preserve"><value>"{0}" is not a port. Use a number from 1 to 65535.</value></data>
+  <data name="FilterPrograms" xml:space="preserve"><value>Programs (*.exe)|*.exe|All files (*.*)|*.*</value></data>
+  <data name="FwSearch" xml:space="preserve"><value>Search</value></data>
+  <data name="FwAnyDirection" xml:space="preserve"><value>Any direction</value></data>
+  <data name="FwAnyAction" xml:space="preserve"><value>Any action</value></data>
+  <data name="FwAnyProfile" xml:space="preserve"><value>Any profile</value></data>
+  <data name="FwIn" xml:space="preserve"><value>Inbound</value></data>
+  <data name="FwOut" xml:space="preserve"><value>Outbound</value></data>
+  <data name="FwAllow" xml:space="preserve"><value>Allow</value></data>
+  <data name="FwBlock" xml:space="preserve"><value>Block</value></data>
+  <data name="FwAll" xml:space="preserve"><value>All</value></data>
+  <data name="FwAny" xml:space="preserve"><value>Any</value></data>
+  <data name="FwDomain" xml:space="preserve"><value>Domain</value></data>
+  <data name="FwPrivate" xml:space="preserve"><value>Private</value></data>
+  <data name="FwPublic" xml:space="preserve"><value>Public</value></data>
+  <data name="FwEnabledOnly" xml:space="preserve"><value>Enabled rules only</value></data>
+  <data name="FwCount" xml:space="preserve"><value>{0} of {1} rules</value></data>
+  <data name="FwLoading" xml:space="preserve"><value>The program reads the firewall…</value></data>
+  <data name="FwProfileLine" xml:space="preserve"><value>{0}: {1}, inbound {2}, outbound {3}{4}</value></data>
+  <data name="FwOn" xml:space="preserve"><value>on</value></data>
+  <data name="FwOffState" xml:space="preserve"><value>off</value></data>
+  <data name="FwActive" xml:space="preserve"><value> (active network)</value></data>
+  <data name="FwDefaultIs" xml:space="preserve"><value>default: {0}</value></data>
+  <data name="FwReadError" xml:space="preserve"><value>Cannot read the firewall: {0}</value></data>
+  <data name="ColDirection" xml:space="preserve"><value>Direction</value></data>
+  <data name="ColAction" xml:space="preserve"><value>Action</value></data>
+  <data name="ColEnabled" xml:space="preserve"><value>On</value></data>
+  <data name="ColProfiles" xml:space="preserve"><value>Profiles</value></data>
+  <data name="ColLocalPorts" xml:space="preserve"><value>Local ports</value></data>
+  <data name="ColRemotePorts" xml:space="preserve"><value>Remote ports</value></data>
+  <data name="ColRemoteAddresses" xml:space="preserve"><value>Remote addresses</value></data>
+  <data name="ColProgram" xml:space="preserve"><value>Program</value></data>
+  <data name="ColGroup" xml:space="preserve"><value>Group</value></data>
+  <data name="NbAddress" xml:space="preserve"><value>Address</value></data>
+  <data name="NbMac" xml:space="preserve"><value>MAC address</value></data>
+  <data name="NbState" xml:space="preserve"><value>State</value></data>
+  <data name="NbRouter" xml:space="preserve"><value>Router</value></data>
+  <data name="NbAdapter" xml:space="preserve"><value>Adapter</value></data>
+  <data name="NbCount" xml:space="preserve"><value>{0} of {1} neighbors</value></data>
+  <data name="NbState0" xml:space="preserve"><value>Unreachable</value></data>
+  <data name="NbState1" xml:space="preserve"><value>Incomplete</value></data>
+  <data name="NbState2" xml:space="preserve"><value>Probe</value></data>
+  <data name="NbState3" xml:space="preserve"><value>Delay</value></data>
+  <data name="NbState4" xml:space="preserve"><value>Stale</value></data>
+  <data name="NbState5" xml:space="preserve"><value>Reachable</value></data>
+  <data name="NbState6" xml:space="preserve"><value>Permanent</value></data>
+  <data name="NrNamespaces" xml:space="preserve"><value>Namespaces</value></data>
+  <data name="NrServers" xml:space="preserve"><value>DNS servers</value></data>
+  <data name="NrDa" xml:space="preserve"><value>Direct Access</value></data>
+  <data name="NrNone" xml:space="preserve"><value>This computer has no NRPT rules.</value></data>
+  <data name="MapNote" xml:space="preserve"><value>Active adapters, their subnets, and their gateways. A red border marks an adapter with a warning.</value></data>
+  <data name="ProfilesHeader" xml:space="preserve"><value>Network profiles</value></data>
+  <data name="ProfileCreate" xml:space="preserve"><value>Save current state…</value></data>
+  <data name="ProfileApply" xml:space="preserve"><value>Apply…</value></data>
+  <data name="ProfileDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="FieldProfileName" xml:space="preserve"><value>Profile name</value></data>
+  <data name="ProfileNameBad" xml:space="preserve"><value>"{0}" is not a valid profile name. Use letters, digits, spaces, and the characters . _ - (64 characters at most).</value></data>
+  <data name="ProfileSaveError" xml:space="preserve"><value>Cannot save the profile: {0}</value></data>
+  <data name="ProfileSaved" xml:space="preserve"><value>Profile "{0}" saved ({1} adapters).</value></data>
+  <data name="ErrNoProfile" xml:space="preserve"><value>Select a profile first.</value></data>
+  <data name="ProfileLoadError" xml:space="preserve"><value>Cannot load the profile: {0}</value></data>
 </root>

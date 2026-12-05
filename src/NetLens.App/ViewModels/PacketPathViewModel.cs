@@ -3,6 +3,7 @@ using System.Globalization;
 using NetLens.App.Localization;
 using NetLens.App.Mvvm;
 using NetLens.Core.Analysis;
+using NetLens.Core.Firewall;
 using NetLens.Core.Models;
 using NetLens.Core.Reading;
 
@@ -26,11 +27,132 @@ public sealed class PacketPathViewModel : ViewModelBase
     private string reason = string.Empty;
     private bool mismatch;
 
-    public PacketPathViewModel(IRouteReader routes, IOsRouteLookup os, Func<IReadOnlyDictionary<ulong, string>> adapterNames)
+    private readonly Func<NetworkSnapshot?> snapshot;
+    private readonly Func<Task<FirewallSnapshot?>> firewall;
+    private readonly Func<Task<IReadOnlyList<NrptRule>?>> nrpt;
+    private string portText = string.Empty;
+    private int protocolIndex;
+    private string programPath = string.Empty;
+    private string domainText = string.Empty;
+    private FirewallVerdict? verdict;
+    private bool hasFirewall;
+    private bool firewallUnavailable;
+    private NrptMatch? nrptMatch;
+    private bool hasNrpt;
+    private bool nrptUnavailable;
+
+    public PacketPathViewModel(
+        IRouteReader routes, IOsRouteLookup os, Func<IReadOnlyDictionary<ulong, string>> adapterNames,
+        Func<NetworkSnapshot?> snapshot, Func<Task<FirewallSnapshot?>> firewall, Func<Task<IReadOnlyList<NrptRule>?>> nrpt)
     {
         resolver = new RouteResolver(routes, os);
         this.adapterNames = adapterNames;
+        this.snapshot = snapshot;
+        this.firewall = firewall;
+        this.nrpt = nrpt;
         CheckCommand = new RelayCommand(CheckAsync);
+        BrowseCommand = new RelayCommand(() =>
+        {
+            if (PickProgramPath?.Invoke() is { } path)
+            {
+                ProgramPath = path;
+            }
+
+            return Task.CompletedTask;
+        });
+        Loc.Instance.PropertyChanged += (_, _) => RaiseEstimate();
+    }
+
+    /// <summary>The view sets this. It shows the file dialog and gives the path, or null.</summary>
+    public Func<string?>? PickProgramPath { get; set; }
+
+    public RelayCommand BrowseCommand { get; }
+    public string PortText { get => portText; set => Set(ref portText, value); }
+    public int ProtocolIndex { get => protocolIndex; set => Set(ref protocolIndex, value); }
+    public string ProgramPath { get => programPath; set => Set(ref programPath, value); }
+    public string DomainText { get => domainText; set => Set(ref domainText, value); }
+
+    public bool HasFirewall { get => hasFirewall; private set => Set(ref hasFirewall, value); }
+    public bool FirewallUnavailable { get => firewallUnavailable; private set => Set(ref firewallUnavailable, value); }
+    public FirewallVerdictKind? FirewallKind => verdict?.Kind;
+
+    public string FirewallText => verdict is null ? string.Empty : Loc.Instance[verdict.Kind switch
+    {
+        FirewallVerdictKind.Allowed => "PktFwAllowed",
+        FirewallVerdictKind.Blocked => "PktFwBlocked",
+        _ => "PktFwUnknown",
+    }];
+
+    public string FirewallRuleText => verdict is null ? string.Empty
+        : verdict.Rule is { } r ? (string.IsNullOrEmpty(r.Group) ? r.DisplayName : $"{r.DisplayName} ({r.Group})")
+        : Loc.Instance["PktFwDefault"];
+
+    public ObservableCollection<string> FirewallReasons { get; } = [];
+
+    public bool HasNrpt { get => hasNrpt; private set => Set(ref hasNrpt, value); }
+    public bool NrptUnavailable { get => nrptUnavailable; private set => Set(ref nrptUnavailable, value); }
+
+    public string NrptText => nrptMatch is not { } m ? Loc.Instance["PktNrptNone"]
+        : m.IsExemption ? Loc.Format("PktNrptExempt", m.MatchedNamespace)
+        : Loc.Format("PktNrptMatch", m.MatchedNamespace, string.Join(", ", m.Servers));
+
+    private void RaiseEstimate()
+    {
+        FirewallReasons.Clear();
+        foreach (var reason in verdict?.Reasons ?? [])
+        {
+            FirewallReasons.Add(Loc.Instance.Translate(reason));
+        }
+
+        OnPropertyChanged(nameof(FirewallText));
+        OnPropertyChanged(nameof(FirewallRuleText));
+        OnPropertyChanged(nameof(NrptText));
+        OnPropertyChanged(nameof(FirewallKind));
+    }
+
+    /// <summary>The facts about this computer that a firewall rule can name: the local subnets, the gateways, and the DNS servers.</summary>
+    internal static FirewallContext ContextOf(NetworkSnapshot? snap) => snap is null ? FirewallContext.Empty : new(
+        [.. snap.Adapters.SelectMany(a => a.Addresses).Where(a => !PrefixMath.IsSpecial(a.Address))
+            .Select(a => (PrefixMath.Network(a.Address, a.PrefixLength), a.PrefixLength)).Distinct()],
+        [.. snap.Adapters.SelectMany(a => a.Gateways).Distinct()],
+        [.. snap.Adapters.SelectMany(a => a.DnsServers).Distinct()]);
+
+    private async Task EstimateAsync(System.Net.IPAddress address, int? port)
+    {
+        var fw = await firewall();
+        FirewallUnavailable = fw is null;
+        verdict = null;
+        if (fw is not null)
+        {
+            var protocol = protocolIndex switch
+            {
+                1 => "UDP",
+                2 => address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6 ? "ICMPv6" : "ICMPv4",
+                _ => "TCP",
+            };
+            var path = programPath.Trim();
+            var query = new FirewallQuery(FirewallDirection.Outbound, protocol, address, RemotePort: protocolIndex == 2 ? null : port, ProgramPath: path.Length == 0 ? null : path);
+            var context = ContextOf(snapshot());
+            verdict = await Task.Run(() => FirewallEvaluator.Evaluate(fw, query, context));
+        }
+
+        HasFirewall = verdict is not null;
+        RaiseEstimate();
+    }
+
+    private async Task NrptEstimateAsync()
+    {
+        nrptMatch = null;
+        var name = domainText.Trim();
+        HasNrpt = name.Length > 0;
+        if (name.Length > 0)
+        {
+            var rules = await nrpt();
+            NrptUnavailable = rules is null;
+            nrptMatch = rules is null ? null : NrptEvaluator.Find(rules, name);
+        }
+
+        OnPropertyChanged(nameof(NrptText));
     }
 
     public RelayCommand CheckCommand { get; }
@@ -60,6 +182,19 @@ public sealed class PacketPathViewModel : ViewModelBase
             return;
         }
 
+        int? port = null;
+        if (PortText.Trim().Length > 0)
+        {
+            if (!int.TryParse(PortText.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var parsed) || parsed is < 1 or > 65535)
+            {
+                Hint = Loc.Format("PktPortBad", PortText.Trim());
+                HasResult = false;
+                return;
+            }
+
+            port = parsed;
+        }
+
         Hint = null;
         RouteDecision decision;
         try
@@ -74,6 +209,8 @@ public sealed class PacketPathViewModel : ViewModelBase
         }
 
         Show(decision);
+        await EstimateAsync(address!, port);
+        await NrptEstimateAsync();
     }
 
     private void Show(RouteDecision d)

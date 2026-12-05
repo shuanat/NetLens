@@ -1,0 +1,79 @@
+using System.Collections.ObjectModel;
+using NetLens.App.Localization;
+using NetLens.App.Mvvm;
+using NetLens.Core.Models;
+using NetLens.Core.Reading;
+
+namespace NetLens.App.ViewModels;
+
+public sealed class NrptRow(NrptRule rule)
+{
+    public NrptRule Rule { get; } = rule;
+    public string Name => string.IsNullOrEmpty(Rule.DisplayName) ? Rule.Name : Rule.DisplayName;
+    public string Namespaces => string.Join(", ", Rule.Namespaces);
+    public string Servers => string.Join(", ", Rule.NameServers);
+    public bool DirectAccess => Rule.DirectAccessEnabled;
+}
+
+/// <summary>The sub-tab "NRPT" (F-33): the DNS rules by name suffix. The packet panel uses the same read.</summary>
+public sealed class NrptViewModel : ViewModelBase
+{
+    private static readonly TimeSpan MaxAge = TimeSpan.FromSeconds(30);
+
+    private readonly INrptReader reader;
+    private readonly TimeProvider time = TimeProvider.System;
+    private IReadOnlyList<NrptRule>? rules;
+    private DateTimeOffset readAt;
+    private string? error;
+    private bool loaded;
+
+    public NrptViewModel(INrptReader reader)
+    {
+        this.reader = reader;
+        RefreshCommand = new RelayCommand(async () => { _ = await ReadAsync(); });
+    }
+
+    public ObservableCollection<NrptRow> Rows { get; } = [];
+    public RelayCommand RefreshCommand { get; }
+    public string? Error { get => error; private set { if (Set(ref error, value)) { OnPropertyChanged(nameof(HasError)); } } }
+    public bool HasError => error is not null;
+    public bool IsEmpty => loaded && !HasError && Rows.Count == 0;
+
+    public void EnsureLoaded()
+    {
+        if (!loaded)
+        {
+            RefreshCommand.Execute(null);
+        }
+    }
+
+    /// <summary>The rules for the packet panel. Null when the read fails.</summary>
+    public async Task<IReadOnlyList<NrptRule>?> GetRulesAsync() =>
+        rules is not null && time.GetUtcNow() - readAt < MaxAge ? rules : await ReadAsync();
+
+    private async Task<IReadOnlyList<NrptRule>?> ReadAsync()
+    {
+        try
+        {
+            var read = await Task.Run(reader.ReadRules);
+            rules = read;
+            readAt = time.GetUtcNow();
+            Rows.Clear();
+            foreach (var r in read)
+            {
+                Rows.Add(new NrptRow(r));
+            }
+
+            Error = null;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            rules = null;
+            Error = Loc.Instance.Translate(Core.Msg.Of("B.Nrpt", ex.Message));
+        }
+
+        loaded = true;
+        OnPropertyChanged(nameof(IsEmpty));
+        return rules;
+    }
+}

@@ -10,6 +10,7 @@ using NetLens.Core;
 using NetLens.Core.Changes;
 using NetLens.Core.Analysis;
 using NetLens.Core.Export;
+using NetLens.Core.Firewall;
 using NetLens.Core.Models;
 using NetLens.Core.Monitoring;
 using NetLens.Core.Reading;
@@ -32,10 +33,15 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     private AdapterRow? selectedAdapter;
     private RouteRow? selectedRoute;
 
-    public MainViewModel(IAdapterReader adapterReader, IRouteReader routeReader, IOsRouteLookup osLookup, NetworkEventSource? events = null)
+    public MainViewModel(
+        IAdapterReader adapterReader, IRouteReader routeReader, IOsRouteLookup osLookup,
+        IFirewallReader firewallReader, INeighborReader neighborReader, INrptReader nrptReader, NetworkEventSource? events = null)
     {
         builder = new NetworkSnapshotBuilder(adapterReader, routeReader);
-        PacketPath = new PacketPathViewModel(routeReader, osLookup, () => adapterNames);
+        Firewall = new FirewallViewModel(firewallReader);
+        Neighbors = new NeighborsViewModel(neighborReader, () => adapterNames);
+        Nrpt = new NrptViewModel(nrptReader);
+        PacketPath = new PacketPathViewModel(routeReader, osLookup, () => adapterNames, () => snapshot, Firewall.GetSnapshotAsync, Nrpt.GetRulesAsync);
         AdapterChoices.Add(new AdapterChoice(null, Loc.Instance["AllAdapters"]));
         selectedAdapterChoice = AdapterChoices[0];
         AdaptersView = CollectionViewSource.GetDefaultView(Adapters);
@@ -67,6 +73,22 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         Monitor = new MonitorViewModel(
             new TrafficSampler(new IpHelperCounterReader()), new ProbeRunner(new SystemPingTransport()), new ConnectionReader(), events,
             () => adapterNames, () => snapshot);
+        Profiles = new ProfilesViewModel(new ProfileStore(ProfileStore.DefaultDirectory), Change, () => snapshot, ProfileAdapters);
+        Monitor.PropertyChanged += (_, e) =>
+        {
+            if (Monitor.IsTabActive && e.PropertyName is nameof(MonitorViewModel.SectionIndex) or nameof(MonitorViewModel.IsTabActive))
+            {
+                switch (Monitor.SectionIndex)
+                {
+                    case NeighborsSection:
+                        Neighbors.EnsureLoaded();
+                        break;
+                    case NrptSection:
+                        Nrpt.EnsureLoaded();
+                        break;
+                }
+            }
+        };
         Change.BusyChanged += RefreshAfterBusy;
         if (events is not null)
         {
@@ -79,6 +101,24 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     }
 
     public MonitorViewModel Monitor { get; }
+    public FirewallViewModel Firewall { get; }
+    public NeighborsViewModel Neighbors { get; }
+    public NrptViewModel Nrpt { get; }
+    public ProfilesViewModel Profiles { get; }
+
+    // The order of the sub-tabs of the monitoring tab.
+    private const int NeighborsSection = 4;
+    private const int NrptSection = 5;
+
+    /// <summary>The map of the network (F-08). Null before the first read.</summary>
+    public NetworkMap? Map { get => map; private set => Set(ref map, value); }
+
+    private NetworkMap? map;
+
+    // A profile holds the selected adapter. With no selection it holds every adapter that has an IP stack, except loopback.
+    private IReadOnlyCollection<ulong> ProfileAdapters() =>
+        SelectedAdapter is { } a ? [a.Info.InterfaceLuid]
+        : [.. Adapters.Where(r => !r.IsService && AdapterClassifier.Classify(r.Info) != AdapterCategory.Loopback).Select(r => r.Info.InterfaceLuid)];
 
     public void Dispose()
     {
@@ -461,6 +501,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         Replace(Routes, snap.Routes.Select(r => new RouteRow(r, adapterNames.GetValueOrDefault(r.InterfaceLuid, r.InterfaceIndex.ToString(CultureInfo.InvariantCulture)))));
         Replace(Findings, snap.Findings.Select(f => new FindingRow(f)));
         RebuildErrors();
+        Map = NetworkMapBuilder.Build(snap);
 
         var choices = new List<AdapterChoice> { new(null, Loc.Instance["AllAdapters"]) };
         choices.AddRange(snap.Routes.Select(r => r.InterfaceLuid).Distinct()
