@@ -21,7 +21,9 @@ public class AdapterReaderIntegrationTests
             Assert.True(byIndex.TryGetValue(index, out var a), $"нет адаптера {index}");
             Assert.Equal(e.GetProperty("Name").GetString(), a!.Name);
             Assert.Equal(e.GetProperty("MacAddress").GetString(), a.MacAddress);
-            Assert.Equal(e.GetProperty("Status").GetString(), a.Status, ignoreCase: true);
+            // Get-NetAdapter уточняет Down как Disconnected/Disabled/Not Present; сверяем только Up и не-Up.
+            var psUp = string.Equals(e.GetProperty("Status").GetString(), "Up", StringComparison.OrdinalIgnoreCase);
+            Assert.Equal(psUp, string.Equals(a.Status, "Up", StringComparison.Ordinal));
         }
     }
 
