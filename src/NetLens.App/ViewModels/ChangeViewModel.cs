@@ -126,10 +126,10 @@ public sealed class ChangeViewModel : ViewModelBase
                     Report(Loc.Instance["ChangeCancelled"], warning: false);
                     return;
                 case SessionStartOutcome.Rejected:
-                    Report(Loc.Format("ChangeRejected", string.Join(" ", start.Issues.Select(i => i.Message))), warning: true);
+                    Report(Loc.Format("ChangeRejected", string.Join(" ", start.Issues.Select(i => Loc.Instance.Translate(i.Message)))), warning: true);
                     return;
                 case SessionStartOutcome.Failed:
-                    Report(Loc.Format("ChangeFailed", start.Message ?? string.Empty), warning: true);
+                    Report(Loc.Format("ChangeFailed", start.Message is { } sm ? Loc.Instance.Translate(sm) : string.Empty), warning: true);
                     return;
             }
 
@@ -177,12 +177,12 @@ public sealed class ChangeViewModel : ViewModelBase
             ExecutionState.Confirmed => Loc.Instance["ResultConfirmed"],
             ExecutionState.RolledBack => Loc.Instance["ResultRolledBack"],
             ExecutionState.AutoRolledBack => Loc.Instance["ResultAutoRolledBack"],
-            _ => Loc.Format("ResultFailed", result.ApplyError ?? string.Empty),
+            _ => Loc.Format("ResultFailed", result.ApplyError is { } ae ? Loc.Instance.Translate(ae) : string.Empty),
         };
         var warning = result.State is ExecutionState.Failed;
         if (result.RollbackIncomplete)
         {
-            text += " " + Loc.Format("RollbackIncomplete", string.Join(" ", result.RollbackErrors));
+            text += " " + Loc.Format("RollbackIncomplete", string.Join(" ", result.RollbackErrors.Select(Loc.Instance.Translate)));
             warning = true;
         }
 

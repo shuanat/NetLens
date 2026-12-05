@@ -9,7 +9,7 @@ namespace NetLens.Core.Models;
 /// <param name="SourceAddress">Адрес источника, который выберет ОС.</param>
 /// <param name="InterfaceIndex">Интерфейс выбранного маршрута.</param>
 /// <param name="Candidates">Маршруты, покрывающие адрес, в порядке собственной оценки (длина префикса, затем итоговая метрика).</param>
-/// <param name="Reason">Текстовое объяснение выбора.</param>
+/// <param name="Reason">Explanation of the choice. The UI translates it.</param>
 /// <param name="MatchesOsDecision">Совпал ли первый кандидат собственной оценки с выбором ОС.</param>
 public sealed record RouteDecision(
     IPAddress Destination,
@@ -18,5 +18,5 @@ public sealed record RouteDecision(
     IPAddress? SourceAddress,
     uint? InterfaceIndex,
     IReadOnlyList<RouteEntry> Candidates,
-    string Reason,
+    Msg Reason,
     bool MatchesOsDecision);

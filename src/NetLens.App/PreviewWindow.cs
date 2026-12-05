@@ -66,7 +66,7 @@ internal sealed class PreviewWindow : Window
                     Severity.Warning => ("SeverityWarning", Brushes.DarkGoldenrod),
                     _ => ("SeverityInfo", Brushes.Gray),
                 };
-                content.Children.Add(new TextBlock { Text = $"{Loc.Instance[key]}: {issue.Message}", Foreground = brush, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 1) });
+                content.Children.Add(new TextBlock { Text = $"{Loc.Instance[key]}: {Loc.Instance.Translate(issue.Message)}", Foreground = brush, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 1) });
             }
         }
 

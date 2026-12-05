@@ -16,11 +16,13 @@ public sealed class PacketPathViewModel : ViewModelBase
     private readonly RouteResolver resolver;
     private readonly Func<IReadOnlyDictionary<ulong, string>> adapterNames;
     private string destinationText = string.Empty;
-    private string? hint;
+    private Core.Msg? hintMessage;
+    private string? hintText;
     private bool hasResult;
     private string summary = string.Empty;
     private string adapterText = string.Empty;
     private string sourceText = string.Empty;
+    private Core.Msg? reasonMessage;
     private string reason = string.Empty;
     private bool mismatch;
 
@@ -35,13 +37,13 @@ public sealed class PacketPathViewModel : ViewModelBase
     public ObservableCollection<CandidateRow> Candidates { get; } = [];
 
     public string DestinationText { get => destinationText; set => Set(ref destinationText, value); }
-    public string? Hint { get => hint; private set { if (Set(ref hint, value)) { OnPropertyChanged(nameof(HasHint)); } } }
-    public bool HasHint => Hint is not null;
+    public string? Hint { get => hintMessage is { } m ? Loc.Instance.Translate(m) : hintText; private set { hintText = value; hintMessage = null; OnPropertyChanged(nameof(Hint)); OnPropertyChanged(nameof(HasHint)); } }
+    public bool HasHint => hintMessage is not null || hintText is not null;
     public bool HasResult { get => hasResult; private set => Set(ref hasResult, value); }
     public string Summary { get => summary; private set => Set(ref summary, value); }
     public string AdapterText { get => adapterText; private set => Set(ref adapterText, value); }
     public string SourceText { get => sourceText; private set => Set(ref sourceText, value); }
-    public string Reason { get => reason; private set => Set(ref reason, value); }
+    public string Reason => reasonMessage is { } m ? Loc.Instance.Translate(m) : reason;
 
     /// <summary>Выбор ОС не совпал с собственной оценкой (R-02).</summary>
     public bool Mismatch { get => mismatch; private set => Set(ref mismatch, value); }
@@ -50,7 +52,10 @@ public sealed class PacketPathViewModel : ViewModelBase
     {
         if (!AddressInput.TryParse(DestinationText, out var address, out var problem))
         {
-            Hint = problem;
+            hintMessage = problem;
+            hintText = null;
+            OnPropertyChanged(nameof(Hint));
+            OnPropertyChanged(nameof(HasHint));
             HasResult = false;
             return;
         }
@@ -95,7 +100,8 @@ public sealed class PacketPathViewModel : ViewModelBase
                 : Loc.Instance["PacketNotInTable"];
         AdapterText = d.Selected is { } sel ? Name(sel.InterfaceLuid, sel.InterfaceIndex) : (d.InterfaceIndex is { } i ? Loc.Format("PacketIfaceOnly", i) : "—");
         SourceText = d.SourceAddress?.ToString() ?? "—";
-        Reason = d.Reason;
+        reasonMessage = d.Reason;
+        OnPropertyChanged(nameof(Reason));
         Mismatch = d.Found && !d.MatchesOsDecision;
         HasResult = true;
     }

@@ -6,6 +6,7 @@ using System.Windows.Data;
 using System.Net.Sockets;
 using NetLens.App.Localization;
 using NetLens.App.Mvvm;
+using NetLens.Core;
 using NetLens.Core.Changes;
 using NetLens.Core.Analysis;
 using NetLens.Core.Export;
@@ -18,6 +19,7 @@ public sealed class MainViewModel : ViewModelBase
 {
     private readonly NetworkSnapshotBuilder builder;
     private NetworkSnapshot? snapshot;
+    private IReadOnlyList<Msg> readErrors = [];
     private string statusKey = "StatusNoData";
     private object[] statusArgs = [];
     private string routeFilterText = string.Empty;
@@ -109,6 +111,12 @@ public sealed class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(StatusText));
         OnPropertyChanged(nameof(FindingsHeader));
         OnPropertyChanged(nameof(LanguageCode));
+        if (snapshot is { } snap)
+        {
+            Replace(Findings, snap.Findings.Select(f => new FindingRow(f)));
+            Replace(Errors, readErrors.Select(Loc.Instance.Translate));
+            OnPropertyChanged(nameof(HasErrors));
+        }
     }
 
     private void SetStatus(string key, params object[] args)
@@ -282,7 +290,7 @@ public sealed class MainViewModel : ViewModelBase
     public PacketPathViewModel PacketPath { get; }
     public ObservableCollection<AdapterRow> Adapters { get; } = [];
     public ObservableCollection<RouteRow> Routes { get; } = [];
-    public ObservableCollection<Finding> Findings { get; } = [];
+    public ObservableCollection<FindingRow> Findings { get; } = [];
     public ObservableCollection<string> Errors { get; } = [];
     public ObservableCollection<AdapterChoice> AdapterChoices { get; } = [];
     public ICollectionView AdaptersView { get; }
@@ -366,16 +374,17 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
-    private void Apply(NetworkSnapshot snap, IReadOnlyList<string> errors)
+    private void Apply(NetworkSnapshot snap, IReadOnlyList<Msg> errors)
     {
         snapshot = snap;
+        readErrors = errors;
         adapterNames = snap.Adapters.GroupBy(a => a.InterfaceLuid).ToDictionary(g => g.Key, g => g.First().Name);
 
         var keepLuid = SelectedAdapterChoice.Luid;
         Replace(Adapters, snap.Adapters.OrderBy(a => a.InterfaceIndex).Select(a => new AdapterRow(a)));
         Replace(Routes, snap.Routes.Select(r => new RouteRow(r, adapterNames.GetValueOrDefault(r.InterfaceLuid, r.InterfaceIndex.ToString(CultureInfo.InvariantCulture)))));
-        Replace(Findings, snap.Findings);
-        Replace(Errors, errors);
+        Replace(Findings, snap.Findings.Select(f => new FindingRow(f)));
+        Replace(Errors, errors.Select(Loc.Instance.Translate));
 
         var choices = new List<AdapterChoice> { new(null, Loc.Instance["AllAdapters"]) };
         choices.AddRange(snap.Routes.Select(r => r.InterfaceLuid).Distinct()

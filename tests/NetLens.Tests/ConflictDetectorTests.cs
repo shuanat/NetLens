@@ -23,7 +23,7 @@ public class ConflictDetectorTests
         var f = Assert.Single(ConflictDetector.Analyze(adapters, routes));
 
         Assert.Equal("F06-DEFAULT-MULTI", f.Code);
-        Assert.Contains("Побеждает: Ethernet", f.Details, StringComparison.Ordinal);
+        Assert.Contains("Winner: Ethernet", f.Details, StringComparison.Ordinal);
         Assert.Equal([1UL, 2UL], f.RelatedInterfaceLuids.OrderBy(x => x));
     }
 

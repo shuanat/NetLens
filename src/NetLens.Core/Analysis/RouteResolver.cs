@@ -26,7 +26,7 @@ public sealed class RouteResolver(IRouteReader routes, IOsRouteLookup os)
         if (osRoute is null)
         {
             return new RouteDecision(destination, false, null, null, null, candidates,
-                "ОС не нашла маршрут: сеть или узел недостижимы.", false);
+                Msg.Of("R.NoRoute"), false);
         }
 
         var selected = candidates.FirstOrDefault(r => IsSame(r, osRoute));
@@ -44,33 +44,32 @@ public sealed class RouteResolver(IRouteReader routes, IOsRouteLookup os)
         && r.Destination.Equals(o.Destination)
         && r.NextHop.Equals(o.NextHop);
 
-    private static string Explain(OsRoute os, RouteEntry? selected, List<RouteEntry> candidates, bool matches)
+    private static Msg Explain(OsRoute os, RouteEntry? selected, List<RouteEntry> candidates, bool matches)
     {
-        var inv = CultureInfo.InvariantCulture;
         if (selected is null)
         {
-            return string.Create(inv, $"ОС выбрала {os.Destination}/{os.PrefixLength} через интерфейс {os.InterfaceIndex}, но такой записи нет в прочитанной таблице (таблица могла измениться).");
+            return Msg.Of("R.NotInTable", os.Destination, os.PrefixLength, os.InterfaceIndex);
         }
 
         if (!matches)
         {
             var mine = candidates[0];
-            return string.Create(inv, $"ОС выбрала {selected.DestinationPrefix} (интерфейс {selected.InterfaceIndex}), хотя по префиксу и метрике первым был {mine.DestinationPrefix} (интерфейс {mine.InterfaceIndex}). Возможные причины: состояние интерфейса, политика или изменение таблицы.");
+            return Msg.Of("R.Mismatch", selected.DestinationPrefix, selected.InterfaceIndex, mine.DestinationPrefix, mine.InterfaceIndex);
         }
 
         var rivals = candidates.Skip(1).ToList();
         if (rivals.Count == 0)
         {
-            return string.Create(inv, $"Единственный подходящий маршрут: {selected.DestinationPrefix}.");
+            return Msg.Of("R.Single", selected.DestinationPrefix);
         }
 
         var samePrefix = rivals.Where(r => r.PrefixLength == selected.PrefixLength).ToList();
         if (samePrefix.Count == 0)
         {
-            return string.Create(inv, $"Выбран самый длинный подходящий префикс /{selected.PrefixLength} ({selected.DestinationPrefix}); остальные кандидаты имеют префикс короче.");
+            return Msg.Of("R.LongestPrefix", selected.PrefixLength, selected.DestinationPrefix);
         }
 
         var other = samePrefix[0];
-        return string.Create(inv, $"Префиксы равны (/{selected.PrefixLength}), побеждает меньшая итоговая метрика: {selected.TotalMetric} (маршрут {selected.RouteMetric} + интерфейс {selected.InterfaceMetric}) против {other.TotalMetric}.");
+        return Msg.Of("R.EqualPrefix", selected.PrefixLength, selected.TotalMetric, selected.RouteMetric, selected.InterfaceMetric, other.TotalMetric);
     }
 }

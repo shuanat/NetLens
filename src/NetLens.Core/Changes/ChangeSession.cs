@@ -19,7 +19,7 @@ public enum SessionStartOutcome
     Failed,
 }
 
-public sealed record SessionStart(SessionStartOutcome Outcome, IReadOnlyList<ValidationIssue> Issues, string? Message);
+public sealed record SessionStart(SessionStartOutcome Outcome, IReadOnlyList<ValidationIssue> Issues, Msg? Message);
 
 /// <summary>
 /// The UI side of one change (F-13, F-14, F-15): it saves the snapshot, starts the helper,
@@ -89,7 +89,7 @@ public sealed class ChangeSession(
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return Stop(new SessionStart(SessionStartOutcome.Failed, [], "The program cannot save the snapshot: " + ex.Message));
+            return Stop(new SessionStart(SessionStartOutcome.Failed, [], Msg.Of("S.SnapshotSave", ex.Message)));
         }
 
         try
@@ -102,7 +102,7 @@ public sealed class ChangeSession(
         }
         catch (Exception ex) when (ex is IOException or Win32Exception or InvalidOperationException or TimeoutException or UnauthorizedAccessException)
         {
-            return Stop(new SessionStart(SessionStartOutcome.Failed, [], "The program cannot start the helper: " + ex.Message));
+            return Stop(new SessionStart(SessionStartOutcome.Failed, [], Msg.Of("S.HelperStart", ex.Message)));
         }
 
         HelperMessage answer;
@@ -114,8 +114,8 @@ public sealed class ChangeSession(
         {
             // The helper rolls back by itself when the connection closes before the answer.
             await client.DisposeAsync().ConfigureAwait(false);
-            await FinishAsync(new ExecutionResult(ExecutionState.Failed, 0, "The connection to the helper failed: " + ex.Message, [], RollbackIncomplete: false)).ConfigureAwait(false);
-            return new SessionStart(SessionStartOutcome.Failed, [], "The connection to the helper failed: " + ex.Message);
+            await FinishAsync(new ExecutionResult(ExecutionState.Failed, 0, Msg.Of("S.ConnectionFailed", ex.Message), [], RollbackIncomplete: false)).ConfigureAwait(false);
+            return new SessionStart(SessionStartOutcome.Failed, [], Msg.Of("S.ConnectionFailed", ex.Message));
         }
 
         if (answer is PlanRejected rejected)
@@ -152,7 +152,7 @@ public sealed class ChangeSession(
         catch (Exception ex) when (ex is IOException or InvalidDataException)
         {
             // The helper process ended before it sent the result. The helper rolls back before it ends, but the program did not see the end.
-            result = new ExecutionResult(ExecutionState.Failed, 0, "The helper closed the connection before it sent the result: " + ex.Message, [], RollbackIncomplete: true);
+            result = new ExecutionResult(ExecutionState.Failed, 0, Msg.Of("S.ClosedBeforeResult", ex.Message), [], RollbackIncomplete: true);
         }
 
         await client!.DisposeAsync().ConfigureAwait(false);
@@ -161,14 +161,14 @@ public sealed class ChangeSession(
 
     private Task FinishAsync(ExecutionResult result)
     {
-        var errors = string.Join(" ", new[] { result.ApplyError }.Concat(result.RollbackErrors).Where(e => !string.IsNullOrEmpty(e)));
+        var messages = (result.ApplyError is { } apply ? new[] { apply } : []).Concat(result.RollbackErrors).ToList();
         Append(result.State switch
         {
             ExecutionState.Confirmed => ChangeStatus.Confirmed,
             ExecutionState.RolledBack => ChangeStatus.RolledBack,
             ExecutionState.AutoRolledBack => ChangeStatus.AutoRolledBack,
             _ => ChangeStatus.Failed,
-        }, errors.Length == 0 ? null : errors);
+        }, messages.Count == 0 ? null : Msg.EncodeList(messages));
         SetState(result.State);
         completion.TrySetResult(result);
         return Task.CompletedTask;

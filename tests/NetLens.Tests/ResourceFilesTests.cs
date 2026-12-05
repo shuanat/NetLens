@@ -51,6 +51,24 @@ public partial class ResourceFilesTests
     }
 
     [Fact]
+    public void EveryCoreMessage_HasATranslation_WithTheEnglishText()
+    {
+        foreach (var language in Languages)
+        {
+            var strings = Load(language);
+            foreach (var (code, english) in NetLens.Core.CoreMessages.English)
+            {
+                Assert.True(strings.ContainsKey("M." + code), $"{language}:M.{code} is missing");
+                Assert.Equal(Placeholders(english), Placeholders(strings["M." + code]));
+                if (language.Length == 0)
+                {
+                    Assert.Equal(english, strings["M." + code]);
+                }
+            }
+        }
+    }
+
+    [Fact]
     public void EveryKeyUsedInTheApp_ExistsInEnglish()
     {
         var english = Load("").Keys.ToHashSet();

@@ -48,7 +48,7 @@ public class RouteFilterTests
         var (snap, errors) = new NetworkSnapshotBuilder(new ThrowingAdapters(), new OkRoutes()).CaptureTolerant();
 
         Assert.Single(errors);
-        Assert.Contains("Адаптеры", errors[0], StringComparison.Ordinal);
+        Assert.Equal("B.Adapters", errors[0].Code);
         Assert.Empty(snap.Adapters);
         Assert.Single(snap.Routes);
     }

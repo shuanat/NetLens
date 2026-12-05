@@ -27,7 +27,7 @@ public sealed unsafe class IpHelperAdapterReader : IAdapterReader
         {
             if (status != WIN32_ERROR.NO_ERROR)
             {
-                throw new InvalidOperationException($"GetIfTable2 вернул {(uint)status}.");
+                throw new InvalidOperationException($"GetIfTable2 returned {(uint)status}.");
             }
 
             var result = new List<AdapterInfo>();
@@ -79,7 +79,7 @@ public sealed unsafe class IpHelperAdapterReader : IAdapterReader
         {
             if (status != WIN32_ERROR.NO_ERROR)
             {
-                throw new InvalidOperationException($"GetIpInterfaceTable вернул {(uint)status}.");
+                throw new InvalidOperationException($"GetIpInterfaceTable returned {(uint)status}.");
             }
 
             var map = new Dictionary<(ulong, ushort), IpStackInfo>();
@@ -108,7 +108,7 @@ public sealed unsafe class IpHelperAdapterReader : IAdapterReader
         {
             if (status != WIN32_ERROR.NO_ERROR)
             {
-                throw new InvalidOperationException($"GetUnicastIpAddressTable вернул {(uint)status}.");
+                throw new InvalidOperationException($"GetUnicastIpAddressTable returned {(uint)status}.");
             }
 
             var map = new Dictionary<ulong, List<IpAddressInfo>>();

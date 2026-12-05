@@ -21,7 +21,7 @@ public sealed unsafe class IpHelperRouteReader : IRouteReader
         {
             if (status != WIN32_ERROR.NO_ERROR)
             {
-                throw new InvalidOperationException($"GetIpForwardTable2 вернул {(uint)status}.");
+                throw new InvalidOperationException($"GetIpForwardTable2 returned {(uint)status}.");
             }
 
             var rows = table->Table.AsSpan((int)table->NumEntries);
@@ -65,7 +65,7 @@ public sealed unsafe class IpHelperRouteReader : IRouteReader
         {
             if (status != WIN32_ERROR.NO_ERROR)
             {
-                throw new InvalidOperationException($"GetIpInterfaceTable вернул {(uint)status}.");
+                throw new InvalidOperationException($"GetIpInterfaceTable returned {(uint)status}.");
             }
 
             var map = new Dictionary<(ulong, ushort), uint>();

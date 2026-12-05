@@ -44,6 +44,23 @@ public sealed class Loc : INotifyPropertyChanged
     /// <summary>The text for a key. A missing key gives the key itself, so a gap is visible.</summary>
     public string this[string key] => Manager.GetString(key, culture) ?? key;
 
+    /// <summary>The text of a message from Core in the current language. A missing translation gives the English text.</summary>
+    public string Translate(Core.Msg message) => Translate(message.Code, message.Args);
+
+    public string Translate(string code, IReadOnlyList<string> args)
+    {
+        var template = Manager.GetString("M." + code, culture);
+        return template is null
+            ? Core.CoreMessages.EnglishFormat(code, args)
+            : string.Format(culture, template, [.. args]);
+    }
+
+    /// <summary>The text of a journal error. New entries hold messages from Core, old entries hold plain text.</summary>
+    public string TranslateStored(string? error) =>
+        error is null ? string.Empty
+        : Core.Msg.TryDecodeList(error, out var list) ? string.Join(" ", list.Select(Translate))
+        : error;
+
     public static string Format(string key, params object[] args) =>
         string.Format(Instance.culture, Instance[key], args);
 

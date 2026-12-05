@@ -37,11 +37,11 @@ public static class ChangePlanner
         var issues = new List<ValidationIssue>();
         if (operations.Count == 0)
         {
-            issues.Add(new ValidationIssue(-1, Severity.Error, "The plan has no operations."));
+            issues.Add(new ValidationIssue(-1, Severity.Error, Msg.Of("P.NoOps")));
         }
         else if (operations.Count > ChangeValidator.MaxOperations)
         {
-            issues.Add(new ValidationIssue(-1, Severity.Error, $"The plan can have {ChangeValidator.MaxOperations} operations at most."));
+            issues.Add(new ValidationIssue(-1, Severity.Error, Msg.Of("P.TooMany", ChangeValidator.MaxOperations)));
         }
 
         var rollback = new List<NetworkOperation>();
@@ -65,7 +65,7 @@ public static class ChangePlanner
                 steps.Add(inverse);
                 if (inverse is null)
                 {
-                    issues.Add(new ValidationIssue(i, Severity.Warning, "The program cannot restore the old state of this change. Roll back by hand."));
+                    issues.Add(new ValidationIssue(i, Severity.Warning, Msg.Of("P.NoRollback")));
                 }
                 else
                 {

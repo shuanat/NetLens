@@ -36,7 +36,7 @@ public sealed class HelperHost(Func<NetworkSnapshot> readState, INetworkMutation
         if (request.AutoRollbackSeconds is { } seconds
             && (seconds < HelperProtocol.MinAutoRollbackSeconds || seconds > HelperProtocol.MaxAutoRollbackSeconds))
         {
-            await TrySendAsync(pipe, new PlanRejected([new ValidationIssue(-1, Severity.Error, "The rollback time is not in the allowed range.")])).ConfigureAwait(false);
+            await TrySendAsync(pipe, new PlanRejected([new ValidationIssue(-1, Severity.Error, Msg.Of("H.BadRollbackTime"))])).ConfigureAwait(false);
             return ExitRejected;
         }
 
@@ -48,7 +48,7 @@ public sealed class HelperHost(Func<NetworkSnapshot> readState, INetworkMutation
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or Microsoft.Management.Infrastructure.CimException)
         {
-            await TrySendAsync(pipe, new PlanRejected([new ValidationIssue(-1, Severity.Error, "The helper cannot read the network: " + ex.Message)])).ConfigureAwait(false);
+            await TrySendAsync(pipe, new PlanRejected([new ValidationIssue(-1, Severity.Error, Msg.Of("H.ReadFailed", ex.Message))])).ConfigureAwait(false);
             return ExitFailed;
         }
 

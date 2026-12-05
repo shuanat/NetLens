@@ -22,14 +22,14 @@ public sealed class NetworkSnapshotBuilder(IAdapterReader adapters, IRouteReader
     }
 
     /// <summary>
-    /// Читает адаптеры и маршруты независимо: сбой одного чтения не отменяет другое (N-06).
-    /// Для упавшей части возвращается пустой список и сообщение об ошибке.
+    /// Reads adapters and routes on their own: if one read fails, the other still runs (N-06).
+    /// A failed part gives an empty list and an error message.
     /// </summary>
-    public (NetworkSnapshot Snapshot, IReadOnlyList<string> Errors) CaptureTolerant()
+    public (NetworkSnapshot Snapshot, IReadOnlyList<Msg> Errors) CaptureTolerant()
     {
-        var errors = new List<string>();
-        var a = Try("Адаптеры", adapters.ReadAdapters, errors);
-        var r = Try("Маршруты", routes.ReadRoutes, errors);
+        var errors = new List<Msg>();
+        var a = Try("B.Adapters", adapters.ReadAdapters, errors);
+        var r = Try("B.Routes", routes.ReadRoutes, errors);
         var snapshot = new NetworkSnapshot(
             NetworkSnapshot.CurrentSchemaVersion,
             clock.GetUtcNow(),
@@ -40,7 +40,7 @@ public sealed class NetworkSnapshotBuilder(IAdapterReader adapters, IRouteReader
         return (snapshot, errors);
     }
 
-    private static IReadOnlyList<T> Try<T>(string what, Func<IReadOnlyList<T>> read, List<string> errors)
+    private static IReadOnlyList<T> Try<T>(string what, Func<IReadOnlyList<T>> read, List<Msg> errors)
     {
         try
         {
@@ -48,7 +48,7 @@ public sealed class NetworkSnapshotBuilder(IAdapterReader adapters, IRouteReader
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or System.Net.NetworkInformation.NetworkInformationException)
         {
-            errors.Add($"{what}: {ex.Message}");
+            errors.Add(Msg.Of(what, ex.Message));
             return [];
         }
     }

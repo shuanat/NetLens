@@ -26,7 +26,7 @@ public sealed unsafe class IpHelperOsRouteLookup : IOsRouteLookup
 
         if (status != WIN32_ERROR.NO_ERROR)
         {
-            throw new InvalidOperationException($"GetBestRoute2 вернул {(uint)status}.");
+            throw new InvalidOperationException($"GetBestRoute2 returned {(uint)status}.");
         }
 
         var (prefix, _) = SockAddrHelper.Parse(route.DestinationPrefix.Prefix);

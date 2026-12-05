@@ -38,7 +38,7 @@ public class RouteResolverTests
         Assert.Same(low, d.Selected);
         Assert.Equal(IPAddress.Parse("192.168.1.10"), d.SourceAddress);
         Assert.Equal(3, d.Candidates.Count);
-        Assert.Contains("меньшая итоговая метрика", d.Reason, StringComparison.Ordinal);
+        Assert.Equal("R.EqualPrefix", d.Reason.Code);
     }
 
     // T-03: длинный префикс важнее меньшей метрики.
@@ -52,7 +52,7 @@ public class RouteResolverTests
 
         Assert.Same(specific, d.Selected);
         Assert.True(d.MatchesOsDecision);
-        Assert.Contains("длинный", d.Reason, StringComparison.Ordinal);
+        Assert.Equal("R.LongestPrefix", d.Reason.Code);
     }
 
     // T-11: IPv6 разрешается так же, адреса другого семейства в кандидаты не попадают.
@@ -89,7 +89,7 @@ public class RouteResolverTests
 
         Assert.Same(other, d.Selected);
         Assert.False(d.MatchesOsDecision);
-        Assert.Contains("хотя", d.Reason, StringComparison.Ordinal);
+        Assert.Equal("R.Mismatch", d.Reason.Code);
     }
 
     [Theory]

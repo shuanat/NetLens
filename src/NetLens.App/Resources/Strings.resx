@@ -137,4 +137,66 @@
   <data name="StatusFailed" xml:space="preserve"><value>Failed</value></data>
   <data name="ChangeBusy" xml:space="preserve"><value>Another change is in progress. Wait until it ends.</value></data>
   <data name="HelperMissing" xml:space="preserve"><value>The program cannot find the helper program file (NetLens.Helper.exe). Without it, the program cannot change the network.</value></data>
+  <data name="M.V.NoAdapter" xml:space="preserve"><value>The interface with LUID {0} does not exist.</value></data>
+  <data name="M.V.Loopback" xml:space="preserve"><value>The loopback interface cannot change.</value></data>
+  <data name="M.V.RouteExists" xml:space="preserve"><value>The route {0}/{1} through {2} exists on this interface.</value></data>
+  <data name="M.V.RouteMissing" xml:space="preserve"><value>The route {0}/{1} through {2} does not exist on this interface.</value></data>
+  <data name="M.V.DefaultRouteDelete" xml:space="preserve"><value>This operation deletes a default route. The computer can lose the path to other networks.</value></data>
+  <data name="M.V.MetricRange" xml:space="preserve"><value>The interface metric must be from 1 to {0}.</value></data>
+  <data name="M.V.MtuRange" xml:space="preserve"><value>The MTU must be from {0} to 65535.</value></data>
+  <data name="M.V.NoStack" xml:space="preserve"><value>The interface has no stack for the address family {0}.</value></data>
+  <data name="M.V.RouteMetricRange" xml:space="preserve"><value>The route metric must be from 0 to {0}.</value></data>
+  <data name="M.V.DestFamily" xml:space="preserve"><value>The destination must be an IPv4 or IPv6 address.</value></data>
+  <data name="M.V.FamilyMismatch" xml:space="preserve"><value>The destination and the next hop must use the same address family.</value></data>
+  <data name="M.V.PrefixRange" xml:space="preserve"><value>The prefix length must be from 0 to {0}.</value></data>
+  <data name="M.V.HostBits" xml:space="preserve"><value>The destination {0} has host bits set for the prefix length {1}.</value></data>
+  <data name="M.V.DestSpecial" xml:space="preserve"><value>The destination cannot be a loopback, multicast, or broadcast address.</value></data>
+  <data name="M.V.HopSpecial" xml:space="preserve"><value>The next hop cannot be a multicast or broadcast address.</value></data>
+  <data name="M.V.DnsMissing" xml:space="preserve"><value>The DNS server list is missing.</value></data>
+  <data name="M.V.DnsCount" xml:space="preserve"><value>The DNS server list can have {0} entries at most.</value></data>
+  <data name="M.V.DnsDuplicate" xml:space="preserve"><value>The DNS server list has the same address more than one time.</value></data>
+  <data name="M.V.DnsBad" xml:space="preserve"><value>{0} is not a valid DNS server address.</value></data>
+  <data name="M.V.NoIpv4" xml:space="preserve"><value>The interface has no IPv4 stack.</value></data>
+  <data name="M.V.StaticCount" xml:space="preserve"><value>A static configuration needs 1 to 8 IPv4 addresses.</value></data>
+  <data name="M.V.StaticBadAddress" xml:space="preserve"><value>{0}/{1} is not a valid IPv4 address with a prefix length from 1 to 32.</value></data>
+  <data name="M.V.StaticUnusable" xml:space="preserve"><value>{0} is not an address that an interface can use.</value></data>
+  <data name="M.V.StaticNetworkAddr" xml:space="preserve"><value>{0} is the network address of its subnet.</value></data>
+  <data name="M.V.StaticBroadcast" xml:space="preserve"><value>{0} is the broadcast address of its subnet.</value></data>
+  <data name="M.V.StaticInUse" xml:space="preserve"><value>The address {0} is in use on the interface {1}.</value></data>
+  <data name="M.V.StaticDuplicate" xml:space="preserve"><value>The static configuration has the same address more than one time.</value></data>
+  <data name="M.V.GatewayBad" xml:space="preserve"><value>{0} is not a valid IPv4 gateway.</value></data>
+  <data name="M.V.GatewayIsAddress" xml:space="preserve"><value>The gateway cannot be one of the addresses of the interface.</value></data>
+  <data name="M.V.GatewayOutside" xml:space="preserve"><value>The gateway {0} is not in a subnet of the interface.</value></data>
+  <data name="M.V.OpUnsupported" xml:space="preserve"><value>The operation type {0} is not supported.</value></data>
+  <data name="M.P.NoOps" xml:space="preserve"><value>The plan has no operations.</value></data>
+  <data name="M.P.TooMany" xml:space="preserve"><value>The plan can have {0} operations at most.</value></data>
+  <data name="M.P.NoRollback" xml:space="preserve"><value>The program cannot restore the old state of this change. Roll back by hand.</value></data>
+  <data name="M.E.InvalidPlan" xml:space="preserve"><value>The plan is not valid.</value></data>
+  <data name="M.E.OpFailed" xml:space="preserve"><value>Operation {0} failed: {1}</value></data>
+  <data name="M.E.NoInverse" xml:space="preserve"><value>Operation {0} has no inverse operation. Undo it by hand.</value></data>
+  <data name="M.E.UndoFailed" xml:space="preserve"><value>Undo of operation {0} failed: {1}</value></data>
+  <data name="M.S.SnapshotSave" xml:space="preserve"><value>The program cannot save the snapshot: {0}</value></data>
+  <data name="M.S.HelperStart" xml:space="preserve"><value>The program cannot start the helper: {0}</value></data>
+  <data name="M.S.ConnectionFailed" xml:space="preserve"><value>The connection to the helper failed: {0}</value></data>
+  <data name="M.S.ClosedBeforeResult" xml:space="preserve"><value>The helper closed the connection before it sent the result: {0}</value></data>
+  <data name="M.H.BadRollbackTime" xml:space="preserve"><value>The rollback time is not in the allowed range.</value></data>
+  <data name="M.H.ReadFailed" xml:space="preserve"><value>The helper cannot read the network: {0}</value></data>
+  <data name="M.A.AddrEmpty" xml:space="preserve"><value>Enter an IPv4 or IPv6 address, for example 8.8.8.8 or 2001:4860:4860::8888.</value></data>
+  <data name="M.A.AddrBad" xml:space="preserve"><value>This does not look like an IP address. IPv4 format: 192.168.1.10. IPv6 format: fe80::1.</value></data>
+  <data name="M.B.Adapters" xml:space="preserve"><value>Adapters: {0}</value></data>
+  <data name="M.B.Routes" xml:space="preserve"><value>Routes: {0}</value></data>
+  <data name="M.R.NoRoute" xml:space="preserve"><value>The OS found no route: the network or host cannot be reached.</value></data>
+  <data name="M.R.NotInTable" xml:space="preserve"><value>The OS chose {0}/{1} through interface {2}, but this entry is not in the table that the program read. The table may have changed.</value></data>
+  <data name="M.R.Mismatch" xml:space="preserve"><value>The OS chose {0} (interface {1}), although {2} (interface {3}) was first by prefix and metric. Possible causes: interface state, policy, or a change of the table.</value></data>
+  <data name="M.R.Single" xml:space="preserve"><value>The only matching route is {0}.</value></data>
+  <data name="M.R.LongestPrefix" xml:space="preserve"><value>The OS chose the longest matching prefix /{0} ({1}). The other candidates have a shorter prefix.</value></data>
+  <data name="M.R.EqualPrefix" xml:space="preserve"><value>The prefixes are equal (/{0}). The smaller total metric wins: {1} (route {2} + interface {3}) against {4}.</value></data>
+  <data name="M.F.DefaultMulti.Title" xml:space="preserve"><value>Several default routes ({0})</value></data>
+  <data name="M.F.DefaultMulti.Line" xml:space="preserve"><value>{0}: through {1}, total metric {2}</value></data>
+  <data name="M.F.DefaultMulti.Details" xml:space="preserve"><value>{0}. Winner: {1}.</value></data>
+  <data name="M.F.Inactive.Title" xml:space="preserve"><value>Routes through the inactive interface {0}</value></data>
+  <data name="M.F.Inactive.Details" xml:space="preserve"><value>The interface state is {0}, but the table has routes: {1}{2}.</value></data>
+  <data name="M.F.Inactive.More" xml:space="preserve"><value> and {0} more</value></data>
+  <data name="M.F.Overlap.Title" xml:space="preserve"><value>Overlapping subnets</value></data>
+  <data name="M.F.Overlap.Details" xml:space="preserve"><value>{0} [{1}]: {2} overlaps with {3} [{4}]: {5}.</value></data>
 </root>

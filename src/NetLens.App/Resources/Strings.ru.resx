@@ -137,4 +137,66 @@
   <data name="StatusFailed" xml:space="preserve"><value>Ошибка</value></data>
   <data name="ChangeBusy" xml:space="preserve"><value>Другое изменение ещё выполняется. Дождитесь его окончания.</value></data>
   <data name="HelperMissing" xml:space="preserve"><value>Файл вспомогательной программы (NetLens.Helper.exe) не найден. Без него программа не может менять сеть.</value></data>
+  <data name="M.V.NoAdapter" xml:space="preserve"><value>Интерфейса с LUID {0} не существует.</value></data>
+  <data name="M.V.Loopback" xml:space="preserve"><value>Интерфейс замыкания на себя (loopback) нельзя изменять.</value></data>
+  <data name="M.V.RouteExists" xml:space="preserve"><value>Маршрут {0}/{1} через {2} уже есть на этом интерфейсе.</value></data>
+  <data name="M.V.RouteMissing" xml:space="preserve"><value>Маршрута {0}/{1} через {2} на этом интерфейсе нет.</value></data>
+  <data name="M.V.DefaultRouteDelete" xml:space="preserve"><value>Эта операция удаляет маршрут по умолчанию. Компьютер может потерять путь в другие сети.</value></data>
+  <data name="M.V.MetricRange" xml:space="preserve"><value>Метрика интерфейса должна быть от 1 до {0}.</value></data>
+  <data name="M.V.MtuRange" xml:space="preserve"><value>MTU должен быть от {0} до 65535.</value></data>
+  <data name="M.V.NoStack" xml:space="preserve"><value>У интерфейса нет стека для семейства адресов {0}.</value></data>
+  <data name="M.V.RouteMetricRange" xml:space="preserve"><value>Метрика маршрута должна быть от 0 до {0}.</value></data>
+  <data name="M.V.DestFamily" xml:space="preserve"><value>Назначение должно быть адресом IPv4 или IPv6.</value></data>
+  <data name="M.V.FamilyMismatch" xml:space="preserve"><value>Назначение и next hop должны быть из одного семейства адресов.</value></data>
+  <data name="M.V.PrefixRange" xml:space="preserve"><value>Длина префикса должна быть от 0 до {0}.</value></data>
+  <data name="M.V.HostBits" xml:space="preserve"><value>В назначении {0} для длины префикса {1} заданы биты узла.</value></data>
+  <data name="M.V.DestSpecial" xml:space="preserve"><value>Назначением не может быть адрес loopback, multicast или широковещательный.</value></data>
+  <data name="M.V.HopSpecial" xml:space="preserve"><value>Next hop не может быть адресом multicast или широковещательным.</value></data>
+  <data name="M.V.DnsMissing" xml:space="preserve"><value>Не задан список DNS-серверов.</value></data>
+  <data name="M.V.DnsCount" xml:space="preserve"><value>В списке DNS-серверов может быть не больше {0} записей.</value></data>
+  <data name="M.V.DnsDuplicate" xml:space="preserve"><value>В списке DNS-серверов один адрес повторяется.</value></data>
+  <data name="M.V.DnsBad" xml:space="preserve"><value>{0} — недопустимый адрес DNS-сервера.</value></data>
+  <data name="M.V.NoIpv4" xml:space="preserve"><value>У интерфейса нет стека IPv4.</value></data>
+  <data name="M.V.StaticCount" xml:space="preserve"><value>Для статической настройки нужно от 1 до 8 адресов IPv4.</value></data>
+  <data name="M.V.StaticBadAddress" xml:space="preserve"><value>{0}/{1} — недопустимый адрес IPv4 с длиной префикса от 1 до 32.</value></data>
+  <data name="M.V.StaticUnusable" xml:space="preserve"><value>{0} нельзя использовать как адрес интерфейса.</value></data>
+  <data name="M.V.StaticNetworkAddr" xml:space="preserve"><value>{0} — адрес сети своей подсети.</value></data>
+  <data name="M.V.StaticBroadcast" xml:space="preserve"><value>{0} — широковещательный адрес своей подсети.</value></data>
+  <data name="M.V.StaticInUse" xml:space="preserve"><value>Адрес {0} уже используется на интерфейсе {1}.</value></data>
+  <data name="M.V.StaticDuplicate" xml:space="preserve"><value>В статической настройке один адрес повторяется.</value></data>
+  <data name="M.V.GatewayBad" xml:space="preserve"><value>{0} — недопустимый шлюз IPv4.</value></data>
+  <data name="M.V.GatewayIsAddress" xml:space="preserve"><value>Шлюз не может совпадать с одним из адресов интерфейса.</value></data>
+  <data name="M.V.GatewayOutside" xml:space="preserve"><value>Шлюз {0} не входит ни в одну подсеть интерфейса.</value></data>
+  <data name="M.V.OpUnsupported" xml:space="preserve"><value>Тип операции {0} не поддерживается.</value></data>
+  <data name="M.P.NoOps" xml:space="preserve"><value>В плане нет операций.</value></data>
+  <data name="M.P.TooMany" xml:space="preserve"><value>В плане может быть не больше {0} операций.</value></data>
+  <data name="M.P.NoRollback" xml:space="preserve"><value>Программа не может вернуть прежнее состояние после этого изменения. Откатите вручную.</value></data>
+  <data name="M.E.InvalidPlan" xml:space="preserve"><value>План недопустим.</value></data>
+  <data name="M.E.OpFailed" xml:space="preserve"><value>Операция {0} не выполнена: {1}</value></data>
+  <data name="M.E.NoInverse" xml:space="preserve"><value>У операции {0} нет обратной операции. Отмените её вручную.</value></data>
+  <data name="M.E.UndoFailed" xml:space="preserve"><value>Не удалось отменить операцию {0}: {1}</value></data>
+  <data name="M.S.SnapshotSave" xml:space="preserve"><value>Программа не смогла сохранить снимок: {0}</value></data>
+  <data name="M.S.HelperStart" xml:space="preserve"><value>Программа не смогла запустить помощника: {0}</value></data>
+  <data name="M.S.ConnectionFailed" xml:space="preserve"><value>Не удалось подключиться к помощнику: {0}</value></data>
+  <data name="M.S.ClosedBeforeResult" xml:space="preserve"><value>Помощник закрыл соединение, не передав результат: {0}</value></data>
+  <data name="M.H.BadRollbackTime" xml:space="preserve"><value>Время отката вне допустимого диапазона.</value></data>
+  <data name="M.H.ReadFailed" xml:space="preserve"><value>Помощник не смог прочитать сеть: {0}</value></data>
+  <data name="M.A.AddrEmpty" xml:space="preserve"><value>Введите адрес IPv4 или IPv6, например 8.8.8.8 или 2001:4860:4860::8888.</value></data>
+  <data name="M.A.AddrBad" xml:space="preserve"><value>Это не похоже на IP-адрес. Формат IPv4: 192.168.1.10, IPv6: fe80::1.</value></data>
+  <data name="M.B.Adapters" xml:space="preserve"><value>Адаптеры: {0}</value></data>
+  <data name="M.B.Routes" xml:space="preserve"><value>Маршруты: {0}</value></data>
+  <data name="M.R.NoRoute" xml:space="preserve"><value>ОС не нашла маршрут: сеть или узел недостижимы.</value></data>
+  <data name="M.R.NotInTable" xml:space="preserve"><value>ОС выбрала {0}/{1} через интерфейс {2}, но такой записи нет в прочитанной таблице. Таблица могла измениться.</value></data>
+  <data name="M.R.Mismatch" xml:space="preserve"><value>ОС выбрала {0} (интерфейс {1}), хотя по префиксу и метрике первым был {2} (интерфейс {3}). Возможные причины: состояние интерфейса, политика или изменение таблицы.</value></data>
+  <data name="M.R.Single" xml:space="preserve"><value>Единственный подходящий маршрут: {0}.</value></data>
+  <data name="M.R.LongestPrefix" xml:space="preserve"><value>ОС выбрала самый длинный подходящий префикс /{0} ({1}); у остальных кандидатов префикс короче.</value></data>
+  <data name="M.R.EqualPrefix" xml:space="preserve"><value>Префиксы равны (/{0}), побеждает меньшая итоговая метрика: {1} (маршрут {2} + интерфейс {3}) против {4}.</value></data>
+  <data name="M.F.DefaultMulti.Title" xml:space="preserve"><value>Несколько маршрутов по умолчанию ({0})</value></data>
+  <data name="M.F.DefaultMulti.Line" xml:space="preserve"><value>{0}: через {1}, итоговая метрика {2}</value></data>
+  <data name="M.F.DefaultMulti.Details" xml:space="preserve"><value>{0}. Побеждает: {1}.</value></data>
+  <data name="M.F.Inactive.Title" xml:space="preserve"><value>Маршруты через неактивный интерфейс {0}</value></data>
+  <data name="M.F.Inactive.Details" xml:space="preserve"><value>Состояние интерфейса: {0}, но в таблице есть маршруты: {1}{2}.</value></data>
+  <data name="M.F.Inactive.More" xml:space="preserve"><value> и ещё {0}</value></data>
+  <data name="M.F.Overlap.Title" xml:space="preserve"><value>Пересекающиеся подсети</value></data>
+  <data name="M.F.Overlap.Details" xml:space="preserve"><value>{0} [{1}]: {2} пересекается с {3} [{4}]: {5}.</value></data>
 </root>

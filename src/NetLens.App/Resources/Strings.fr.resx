@@ -137,4 +137,66 @@
   <data name="StatusFailed" xml:space="preserve"><value>Échec</value></data>
   <data name="ChangeBusy" xml:space="preserve"><value>Une autre modification est en cours. Attendez qu'elle se termine.</value></data>
   <data name="HelperMissing" xml:space="preserve"><value>Le fichier du composant auxiliaire (NetLens.Helper.exe) est introuvable. Sans lui, le programme ne peut pas modifier le réseau.</value></data>
+  <data name="M.V.NoAdapter" xml:space="preserve"><value>L'interface avec le LUID {0} n'existe pas.</value></data>
+  <data name="M.V.Loopback" xml:space="preserve"><value>L'interface de bouclage ne peut pas être modifiée.</value></data>
+  <data name="M.V.RouteExists" xml:space="preserve"><value>La route {0}/{1} via {2} existe déjà sur cette interface.</value></data>
+  <data name="M.V.RouteMissing" xml:space="preserve"><value>La route {0}/{1} via {2} n'existe pas sur cette interface.</value></data>
+  <data name="M.V.DefaultRouteDelete" xml:space="preserve"><value>Cette opération supprime une route par défaut. L'ordinateur peut perdre l'accès aux autres réseaux.</value></data>
+  <data name="M.V.MetricRange" xml:space="preserve"><value>La métrique d'interface doit être comprise entre 1 et {0}.</value></data>
+  <data name="M.V.MtuRange" xml:space="preserve"><value>Le MTU doit être compris entre {0} et 65535.</value></data>
+  <data name="M.V.NoStack" xml:space="preserve"><value>L'interface n'a pas de pile pour la famille d'adresses {0}.</value></data>
+  <data name="M.V.RouteMetricRange" xml:space="preserve"><value>La métrique de route doit être comprise entre 0 et {0}.</value></data>
+  <data name="M.V.DestFamily" xml:space="preserve"><value>La destination doit être une adresse IPv4 ou IPv6.</value></data>
+  <data name="M.V.FamilyMismatch" xml:space="preserve"><value>La destination et le prochain saut doivent utiliser la même famille d'adresses.</value></data>
+  <data name="M.V.PrefixRange" xml:space="preserve"><value>La longueur du préfixe doit être comprise entre 0 et {0}.</value></data>
+  <data name="M.V.HostBits" xml:space="preserve"><value>La destination {0} a des bits d'hôte définis pour la longueur de préfixe {1}.</value></data>
+  <data name="M.V.DestSpecial" xml:space="preserve"><value>La destination ne peut pas être une adresse de bouclage, multicast ou de diffusion.</value></data>
+  <data name="M.V.HopSpecial" xml:space="preserve"><value>Le prochain saut ne peut pas être une adresse multicast ou de diffusion.</value></data>
+  <data name="M.V.DnsMissing" xml:space="preserve"><value>La liste des serveurs DNS est absente.</value></data>
+  <data name="M.V.DnsCount" xml:space="preserve"><value>La liste des serveurs DNS peut avoir {0} entrées au maximum.</value></data>
+  <data name="M.V.DnsDuplicate" xml:space="preserve"><value>La liste des serveurs DNS contient plusieurs fois la même adresse.</value></data>
+  <data name="M.V.DnsBad" xml:space="preserve"><value>{0} n'est pas une adresse de serveur DNS valide.</value></data>
+  <data name="M.V.NoIpv4" xml:space="preserve"><value>L'interface n'a pas de pile IPv4.</value></data>
+  <data name="M.V.StaticCount" xml:space="preserve"><value>Une configuration statique nécessite de 1 à 8 adresses IPv4.</value></data>
+  <data name="M.V.StaticBadAddress" xml:space="preserve"><value>{0}/{1} n'est pas une adresse IPv4 valide avec une longueur de préfixe de 1 à 32.</value></data>
+  <data name="M.V.StaticUnusable" xml:space="preserve"><value>{0} n'est pas une adresse utilisable par une interface.</value></data>
+  <data name="M.V.StaticNetworkAddr" xml:space="preserve"><value>{0} est l'adresse réseau de son sous-réseau.</value></data>
+  <data name="M.V.StaticBroadcast" xml:space="preserve"><value>{0} est l'adresse de diffusion de son sous-réseau.</value></data>
+  <data name="M.V.StaticInUse" xml:space="preserve"><value>L'adresse {0} est déjà utilisée sur l'interface {1}.</value></data>
+  <data name="M.V.StaticDuplicate" xml:space="preserve"><value>La configuration statique contient plusieurs fois la même adresse.</value></data>
+  <data name="M.V.GatewayBad" xml:space="preserve"><value>{0} n'est pas une passerelle IPv4 valide.</value></data>
+  <data name="M.V.GatewayIsAddress" xml:space="preserve"><value>La passerelle ne peut pas être une des adresses de l'interface.</value></data>
+  <data name="M.V.GatewayOutside" xml:space="preserve"><value>La passerelle {0} n'est dans aucun sous-réseau de l'interface.</value></data>
+  <data name="M.V.OpUnsupported" xml:space="preserve"><value>Le type d'opération {0} n'est pas pris en charge.</value></data>
+  <data name="M.P.NoOps" xml:space="preserve"><value>Le plan ne contient aucune opération.</value></data>
+  <data name="M.P.TooMany" xml:space="preserve"><value>Le plan peut avoir {0} opérations au maximum.</value></data>
+  <data name="M.P.NoRollback" xml:space="preserve"><value>Le programme ne peut pas restaurer l'ancien état de cette modification. Annulez-la manuellement.</value></data>
+  <data name="M.E.InvalidPlan" xml:space="preserve"><value>Le plan n'est pas valide.</value></data>
+  <data name="M.E.OpFailed" xml:space="preserve"><value>L'opération {0} a échoué : {1}</value></data>
+  <data name="M.E.NoInverse" xml:space="preserve"><value>L'opération {0} n'a pas d'opération inverse. Annulez-la manuellement.</value></data>
+  <data name="M.E.UndoFailed" xml:space="preserve"><value>L'annulation de l'opération {0} a échoué : {1}</value></data>
+  <data name="M.S.SnapshotSave" xml:space="preserve"><value>Le programme ne peut pas enregistrer l'instantané : {0}</value></data>
+  <data name="M.S.HelperStart" xml:space="preserve"><value>Le programme ne peut pas démarrer l'assistant : {0}</value></data>
+  <data name="M.S.ConnectionFailed" xml:space="preserve"><value>La connexion à l'assistant a échoué : {0}</value></data>
+  <data name="M.S.ClosedBeforeResult" xml:space="preserve"><value>L'assistant a fermé la connexion avant d'envoyer le résultat : {0}</value></data>
+  <data name="M.H.BadRollbackTime" xml:space="preserve"><value>Le délai de retour arrière est hors de la plage autorisée.</value></data>
+  <data name="M.H.ReadFailed" xml:space="preserve"><value>L'assistant ne peut pas lire le réseau : {0}</value></data>
+  <data name="M.A.AddrEmpty" xml:space="preserve"><value>Saisissez une adresse IPv4 ou IPv6, par exemple 8.8.8.8 ou 2001:4860:4860::8888.</value></data>
+  <data name="M.A.AddrBad" xml:space="preserve"><value>Ce n'est pas une adresse IP. Format IPv4 : 192.168.1.10. Format IPv6 : fe80::1.</value></data>
+  <data name="M.B.Adapters" xml:space="preserve"><value>Adaptateurs : {0}</value></data>
+  <data name="M.B.Routes" xml:space="preserve"><value>Routes : {0}</value></data>
+  <data name="M.R.NoRoute" xml:space="preserve"><value>Le système n'a trouvé aucune route : le réseau ou l'hôte est inaccessible.</value></data>
+  <data name="M.R.NotInTable" xml:space="preserve"><value>Le système a choisi {0}/{1} via l'interface {2}, mais cette entrée n'est pas dans la table lue par le programme. La table a peut-être changé.</value></data>
+  <data name="M.R.Mismatch" xml:space="preserve"><value>Le système a choisi {0} (interface {1}), bien que {2} (interface {3}) soit premier par préfixe et métrique. Causes possibles : état de l'interface, stratégie ou modification de la table.</value></data>
+  <data name="M.R.Single" xml:space="preserve"><value>La seule route correspondante est {0}.</value></data>
+  <data name="M.R.LongestPrefix" xml:space="preserve"><value>Le système a choisi le préfixe correspondant le plus long /{0} ({1}). Les autres candidats ont un préfixe plus court.</value></data>
+  <data name="M.R.EqualPrefix" xml:space="preserve"><value>Les préfixes sont égaux (/{0}). La métrique totale la plus petite l'emporte : {1} (route {2} + interface {3}) contre {4}.</value></data>
+  <data name="M.F.DefaultMulti.Title" xml:space="preserve"><value>Plusieurs routes par défaut ({0})</value></data>
+  <data name="M.F.DefaultMulti.Line" xml:space="preserve"><value>{0} : via {1}, métrique totale {2}</value></data>
+  <data name="M.F.DefaultMulti.Details" xml:space="preserve"><value>{0}. Gagnante : {1}.</value></data>
+  <data name="M.F.Inactive.Title" xml:space="preserve"><value>Routes via l'interface inactive {0}</value></data>
+  <data name="M.F.Inactive.Details" xml:space="preserve"><value>L'état de l'interface est {0}, mais la table contient des routes : {1}{2}.</value></data>
+  <data name="M.F.Inactive.More" xml:space="preserve"><value> et {0} de plus</value></data>
+  <data name="M.F.Overlap.Title" xml:space="preserve"><value>Sous-réseaux qui se chevauchent</value></data>
+  <data name="M.F.Overlap.Details" xml:space="preserve"><value>{0} [{1}] : {2} chevauche {3} [{4}] : {5}.</value></data>
 </root>

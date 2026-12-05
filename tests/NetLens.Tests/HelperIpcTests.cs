@@ -1,4 +1,5 @@
 using System.IO.Pipes;
+using NetLens.Core;
 using System.Net;
 using System.Net.Sockets;
 using System.Security.AccessControl;
@@ -54,10 +55,11 @@ public class HelperProtocolTests
     [Fact]
     public async Task ResultMessage_SurvivesRoundTrip()
     {
-        var result = new ExecutionResult(ExecutionState.AutoRolledBack, 2, "boom", ["x"], true);
+        var result = new ExecutionResult(ExecutionState.AutoRolledBack, 2, Msg.Of("E.OpFailed", 1, "boom"), [Msg.Of("E.InvalidPlan")], true);
         var back = Assert.IsType<FinalResult>(await RoundTrip(new FinalResult(result)));
         Assert.Equal(result.State, back.Result.State);
-        Assert.Equal("boom", back.Result.ApplyError);
+        Assert.Equal(result.ApplyError!.Args, back.Result.ApplyError!.Args);
+        Assert.Equal("E.OpFailed", back.Result.ApplyError.Code);
         Assert.True(back.Result.RollbackIncomplete);
     }
 

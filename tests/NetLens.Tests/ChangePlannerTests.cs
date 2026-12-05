@@ -15,7 +15,7 @@ public class ChangeValidatorTests
         [Make.Route("0.0.0.0", 0, "192.168.1.1", 1, 0), Make.Route("10.5.0.0", 16, "192.168.1.1", 1, 5)]);
 
     private static string[] Errors(NetworkOperation op) =>
-        [.. ChangeValidator.Validate(op, State()).Where(i => i.Severity == Severity.Error).Select(i => i.Message)];
+        [.. ChangeValidator.Validate(op, State()).Where(i => i.Severity == Severity.Error).Select(i => i.Message.English)];
 
     [Fact]
     public void AddRoute_Valid_HasNoIssue() =>

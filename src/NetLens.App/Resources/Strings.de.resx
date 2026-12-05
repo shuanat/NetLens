@@ -137,4 +137,66 @@
   <data name="StatusFailed" xml:space="preserve"><value>Fehlgeschlagen</value></data>
   <data name="ChangeBusy" xml:space="preserve"><value>Eine andere Änderung läuft noch. Warten Sie, bis sie endet.</value></data>
   <data name="HelperMissing" xml:space="preserve"><value>Die Datei des Hilfsprogramms (NetLens.Helper.exe) fehlt. Ohne sie kann das Programm das Netzwerk nicht ändern.</value></data>
+  <data name="M.V.NoAdapter" xml:space="preserve"><value>Die Schnittstelle mit der LUID {0} existiert nicht.</value></data>
+  <data name="M.V.Loopback" xml:space="preserve"><value>Die Loopback-Schnittstelle kann nicht geändert werden.</value></data>
+  <data name="M.V.RouteExists" xml:space="preserve"><value>Die Route {0}/{1} über {2} existiert bereits auf dieser Schnittstelle.</value></data>
+  <data name="M.V.RouteMissing" xml:space="preserve"><value>Die Route {0}/{1} über {2} existiert auf dieser Schnittstelle nicht.</value></data>
+  <data name="M.V.DefaultRouteDelete" xml:space="preserve"><value>Dieser Vorgang löscht eine Standardroute. Der Computer kann den Weg zu anderen Netzwerken verlieren.</value></data>
+  <data name="M.V.MetricRange" xml:space="preserve"><value>Die Schnittstellenmetrik muss zwischen 1 und {0} liegen.</value></data>
+  <data name="M.V.MtuRange" xml:space="preserve"><value>Die MTU muss zwischen {0} und 65535 liegen.</value></data>
+  <data name="M.V.NoStack" xml:space="preserve"><value>Die Schnittstelle hat keinen Stack für die Adressfamilie {0}.</value></data>
+  <data name="M.V.RouteMetricRange" xml:space="preserve"><value>Die Routenmetrik muss zwischen 0 und {0} liegen.</value></data>
+  <data name="M.V.DestFamily" xml:space="preserve"><value>Das Ziel muss eine IPv4- oder IPv6-Adresse sein.</value></data>
+  <data name="M.V.FamilyMismatch" xml:space="preserve"><value>Ziel und nächster Hop müssen dieselbe Adressfamilie verwenden.</value></data>
+  <data name="M.V.PrefixRange" xml:space="preserve"><value>Die Präfixlänge muss zwischen 0 und {0} liegen.</value></data>
+  <data name="M.V.HostBits" xml:space="preserve"><value>Das Ziel {0} hat für die Präfixlänge {1} gesetzte Host-Bits.</value></data>
+  <data name="M.V.DestSpecial" xml:space="preserve"><value>Das Ziel darf keine Loopback-, Multicast- oder Broadcast-Adresse sein.</value></data>
+  <data name="M.V.HopSpecial" xml:space="preserve"><value>Der nächste Hop darf keine Multicast- oder Broadcast-Adresse sein.</value></data>
+  <data name="M.V.DnsMissing" xml:space="preserve"><value>Die Liste der DNS-Server fehlt.</value></data>
+  <data name="M.V.DnsCount" xml:space="preserve"><value>Die DNS-Serverliste kann höchstens {0} Einträge haben.</value></data>
+  <data name="M.V.DnsDuplicate" xml:space="preserve"><value>Die DNS-Serverliste enthält dieselbe Adresse mehrmals.</value></data>
+  <data name="M.V.DnsBad" xml:space="preserve"><value>{0} ist keine gültige DNS-Serveradresse.</value></data>
+  <data name="M.V.NoIpv4" xml:space="preserve"><value>Die Schnittstelle hat keinen IPv4-Stack.</value></data>
+  <data name="M.V.StaticCount" xml:space="preserve"><value>Eine statische Konfiguration benötigt 1 bis 8 IPv4-Adressen.</value></data>
+  <data name="M.V.StaticBadAddress" xml:space="preserve"><value>{0}/{1} ist keine gültige IPv4-Adresse mit einer Präfixlänge von 1 bis 32.</value></data>
+  <data name="M.V.StaticUnusable" xml:space="preserve"><value>{0} ist keine Adresse, die eine Schnittstelle verwenden kann.</value></data>
+  <data name="M.V.StaticNetworkAddr" xml:space="preserve"><value>{0} ist die Netzadresse ihres Subnetzes.</value></data>
+  <data name="M.V.StaticBroadcast" xml:space="preserve"><value>{0} ist die Broadcast-Adresse ihres Subnetzes.</value></data>
+  <data name="M.V.StaticInUse" xml:space="preserve"><value>Die Adresse {0} wird bereits auf der Schnittstelle {1} verwendet.</value></data>
+  <data name="M.V.StaticDuplicate" xml:space="preserve"><value>Die statische Konfiguration enthält dieselbe Adresse mehrmals.</value></data>
+  <data name="M.V.GatewayBad" xml:space="preserve"><value>{0} ist kein gültiges IPv4-Gateway.</value></data>
+  <data name="M.V.GatewayIsAddress" xml:space="preserve"><value>Das Gateway darf keine der Adressen der Schnittstelle sein.</value></data>
+  <data name="M.V.GatewayOutside" xml:space="preserve"><value>Das Gateway {0} liegt in keinem Subnetz der Schnittstelle.</value></data>
+  <data name="M.V.OpUnsupported" xml:space="preserve"><value>Der Vorgangstyp {0} wird nicht unterstützt.</value></data>
+  <data name="M.P.NoOps" xml:space="preserve"><value>Der Plan enthält keine Vorgänge.</value></data>
+  <data name="M.P.TooMany" xml:space="preserve"><value>Der Plan kann höchstens {0} Vorgänge enthalten.</value></data>
+  <data name="M.P.NoRollback" xml:space="preserve"><value>Das Programm kann den alten Zustand dieser Änderung nicht wiederherstellen. Machen Sie sie manuell rückgängig.</value></data>
+  <data name="M.E.InvalidPlan" xml:space="preserve"><value>Der Plan ist ungültig.</value></data>
+  <data name="M.E.OpFailed" xml:space="preserve"><value>Vorgang {0} ist fehlgeschlagen: {1}</value></data>
+  <data name="M.E.NoInverse" xml:space="preserve"><value>Vorgang {0} hat keinen Umkehrvorgang. Machen Sie ihn manuell rückgängig.</value></data>
+  <data name="M.E.UndoFailed" xml:space="preserve"><value>Das Rückgängigmachen von Vorgang {0} ist fehlgeschlagen: {1}</value></data>
+  <data name="M.S.SnapshotSave" xml:space="preserve"><value>Das Programm kann den Snapshot nicht speichern: {0}</value></data>
+  <data name="M.S.HelperStart" xml:space="preserve"><value>Das Programm kann den Helfer nicht starten: {0}</value></data>
+  <data name="M.S.ConnectionFailed" xml:space="preserve"><value>Die Verbindung zum Helfer ist fehlgeschlagen: {0}</value></data>
+  <data name="M.S.ClosedBeforeResult" xml:space="preserve"><value>Der Helfer hat die Verbindung geschlossen, bevor er das Ergebnis gesendet hat: {0}</value></data>
+  <data name="M.H.BadRollbackTime" xml:space="preserve"><value>Die Rücksetzzeit liegt außerhalb des zulässigen Bereichs.</value></data>
+  <data name="M.H.ReadFailed" xml:space="preserve"><value>Der Helfer kann das Netzwerk nicht lesen: {0}</value></data>
+  <data name="M.A.AddrEmpty" xml:space="preserve"><value>Geben Sie eine IPv4- oder IPv6-Adresse ein, zum Beispiel 8.8.8.8 oder 2001:4860:4860::8888.</value></data>
+  <data name="M.A.AddrBad" xml:space="preserve"><value>Das sieht nicht wie eine IP-Adresse aus. IPv4-Format: 192.168.1.10. IPv6-Format: fe80::1.</value></data>
+  <data name="M.B.Adapters" xml:space="preserve"><value>Adapter: {0}</value></data>
+  <data name="M.B.Routes" xml:space="preserve"><value>Routen: {0}</value></data>
+  <data name="M.R.NoRoute" xml:space="preserve"><value>Das Betriebssystem hat keine Route gefunden: Netzwerk oder Host ist nicht erreichbar.</value></data>
+  <data name="M.R.NotInTable" xml:space="preserve"><value>Das Betriebssystem hat {0}/{1} über die Schnittstelle {2} gewählt, aber dieser Eintrag fehlt in der gelesenen Tabelle. Die Tabelle kann sich geändert haben.</value></data>
+  <data name="M.R.Mismatch" xml:space="preserve"><value>Das Betriebssystem hat {0} (Schnittstelle {1}) gewählt, obwohl {2} (Schnittstelle {3}) nach Präfix und Metrik zuerst kam. Mögliche Ursachen: Schnittstellenstatus, Richtlinie oder eine Änderung der Tabelle.</value></data>
+  <data name="M.R.Single" xml:space="preserve"><value>Die einzige passende Route ist {0}.</value></data>
+  <data name="M.R.LongestPrefix" xml:space="preserve"><value>Das Betriebssystem hat das längste passende Präfix /{0} ({1}) gewählt. Die anderen Kandidaten haben ein kürzeres Präfix.</value></data>
+  <data name="M.R.EqualPrefix" xml:space="preserve"><value>Die Präfixe sind gleich (/{0}). Die kleinere Gesamtmetrik gewinnt: {1} (Route {2} + Schnittstelle {3}) gegen {4}.</value></data>
+  <data name="M.F.DefaultMulti.Title" xml:space="preserve"><value>Mehrere Standardrouten ({0})</value></data>
+  <data name="M.F.DefaultMulti.Line" xml:space="preserve"><value>{0}: über {1}, Gesamtmetrik {2}</value></data>
+  <data name="M.F.DefaultMulti.Details" xml:space="preserve"><value>{0}. Gewinner: {1}.</value></data>
+  <data name="M.F.Inactive.Title" xml:space="preserve"><value>Routen über die inaktive Schnittstelle {0}</value></data>
+  <data name="M.F.Inactive.Details" xml:space="preserve"><value>Der Schnittstellenstatus ist {0}, aber die Tabelle enthält Routen: {1}{2}.</value></data>
+  <data name="M.F.Inactive.More" xml:space="preserve"><value> und {0} weitere</value></data>
+  <data name="M.F.Overlap.Title" xml:space="preserve"><value>Überlappende Subnetze</value></data>
+  <data name="M.F.Overlap.Details" xml:space="preserve"><value>{0} [{1}]: {2} überlappt mit {3} [{4}]: {5}.</value></data>
 </root>

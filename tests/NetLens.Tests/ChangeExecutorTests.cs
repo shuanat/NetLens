@@ -152,7 +152,7 @@ public class ChangeExecutorTests
 
         Assert.Equal(ExecutionState.Failed, state);
         var result = await executor.Completion;
-        Assert.Contains("Operation 2", result.ApplyError);
+        Assert.Contains("Operation 2", result.ApplyError!.English, StringComparison.Ordinal);
         Assert.Equal(1, result.AppliedCount);
         Assert.Equal(3, backend.Calls.Count);
         Assert.Equal(plan.Operations[0], backend.Calls[0]);
@@ -209,7 +209,7 @@ public class ChangeExecutorTests
         Assert.Equal(6, backend.Calls.Count);
         Assert.True(result.RollbackIncomplete);
         Assert.Single(result.RollbackErrors);
-        Assert.Contains("operation 2", result.RollbackErrors[0]);
+        Assert.Contains("operation 2", result.RollbackErrors[0].English, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

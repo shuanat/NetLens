@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using NetLens.App.Localization;
 using NetLens.App.Mvvm;
+using NetLens.Core.Analysis;
 using NetLens.Core.Changes;
 using NetLens.Core.Models;
 
@@ -12,7 +13,7 @@ public sealed class JournalRow(JournalEntry entry)
     public string Time => entry.TimestampUtc.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
     public string Operation => entry.Operation;
     public string Snapshot => entry.SnapshotBeforeId ?? string.Empty;
-    public string Error => entry.Error ?? string.Empty;
+    public string Error => Loc.Instance.TranslateStored(entry.Error);
 
     public string Status => Loc.Instance[entry.Status switch
     {
@@ -22,6 +23,14 @@ public sealed class JournalRow(JournalEntry entry)
         ChangeStatus.AutoRolledBack => "StatusAutoRolledBack",
         _ => "StatusFailed",
     }];
+}
+
+/// <summary>A finding with text in the language of the window.</summary>
+public sealed class FindingRow(Finding finding)
+{
+    public Severity Severity => finding.Severity;
+    public string Title => FindingText.Title(finding, Loc.Instance.Translate);
+    public string Details => FindingText.Details(finding, Loc.Instance.Translate);
 }
 
 public sealed class SnapshotRow(SnapshotInfo info)

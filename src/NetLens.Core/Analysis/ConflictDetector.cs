@@ -37,16 +37,15 @@ public static class ConflictDetector
                 continue;
             }
 
-            var prefix = active[0].DestinationPrefix;
-            var lines = active.Select(r => string.Create(CultureInfo.InvariantCulture,
-                $"{byLuid[r.InterfaceLuid].Name}: через {r.NextHop}, итоговая метрика {r.TotalMetric}"));
-            var winner = byLuid[active[0].InterfaceLuid].Name;
-            yield return new Finding(
-                "F06-DEFAULT-MULTI",
-                Severity.Warning,
-                $"Несколько маршрутов по умолчанию ({prefix})",
-                $"{string.Join("; ", lines)}. Побеждает: {winner}.",
-                active.Select(r => r.InterfaceLuid).Distinct().ToList());
+            var args = new List<string> { active[0].DestinationPrefix, byLuid[active[0].InterfaceLuid].Name };
+            foreach (var r in active)
+            {
+                args.Add(byLuid[r.InterfaceLuid].Name);
+                args.Add(r.NextHop.ToString());
+                args.Add(r.TotalMetric?.ToString(CultureInfo.InvariantCulture) ?? string.Empty);
+            }
+
+            yield return FindingText.Create(FindingText.DefaultMulti, Severity.Warning, args, active.Select(r => r.InterfaceLuid).Distinct().ToList());
         }
     }
 
@@ -60,12 +59,10 @@ public static class ConflictDetector
         {
             var adapter = byLuid[group.Key];
             var list = string.Join(", ", group.Take(5).Select(r => r.DestinationPrefix));
-            var more = group.Count() > 5 ? string.Create(CultureInfo.InvariantCulture, $" и ещё {group.Count() - 5}") : string.Empty;
-            yield return new Finding(
-                "F06-ROUTE-INACTIVE",
-                Severity.Warning,
-                $"Маршруты через неактивный интерфейс {adapter.Name}",
-                string.Create(CultureInfo.InvariantCulture, $"Интерфейс в состоянии {adapter.Status}, но в таблице есть маршруты: {list}{more}."),
+            var more = Math.Max(0, group.Count() - 5);
+            yield return FindingText.Create(
+                FindingText.RouteInactive, Severity.Warning,
+                [adapter.Name, adapter.Status, list, more.ToString(CultureInfo.InvariantCulture)],
                 [group.Key]);
         }
     }
@@ -100,12 +97,13 @@ public static class ConflictDetector
                     continue;
                 }
 
-                yield return new Finding(
-                    virtualConflict ? "F06-OVERLAP-VIRTUAL" : "F06-OVERLAP",
+                yield return FindingText.Create(
+                    virtualConflict ? FindingText.OverlapVirtual : FindingText.Overlap,
                     Severity.Warning,
-                    "Пересекающиеся подсети",
-                    string.Create(CultureInfo.InvariantCulture,
-                        $"{a.Adapter.Name} [{catA}]: {a.Net}/{a.PrefixLength} пересекается с {b.Adapter.Name} [{catB}]: {b.Net}/{b.PrefixLength}."),
+                    [
+                        a.Adapter.Name, catA.ToString(), string.Create(CultureInfo.InvariantCulture, $"{a.Net}/{a.PrefixLength}"),
+                        b.Adapter.Name, catB.ToString(), string.Create(CultureInfo.InvariantCulture, $"{b.Net}/{b.PrefixLength}"),
+                    ],
                     [a.Adapter.InterfaceLuid, b.Adapter.InterfaceLuid]);
             }
         }

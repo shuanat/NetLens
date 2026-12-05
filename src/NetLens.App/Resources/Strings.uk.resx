@@ -137,4 +137,66 @@
   <data name="StatusFailed" xml:space="preserve"><value>Помилка</value></data>
   <data name="ChangeBusy" xml:space="preserve"><value>Інша зміна ще виконується. Дочекайтеся її завершення.</value></data>
   <data name="HelperMissing" xml:space="preserve"><value>Файл допоміжної програми (NetLens.Helper.exe) не знайдено. Без нього програма не може змінювати мережу.</value></data>
+  <data name="M.V.NoAdapter" xml:space="preserve"><value>Інтерфейсу з LUID {0} не існує.</value></data>
+  <data name="M.V.Loopback" xml:space="preserve"><value>Інтерфейс замикання на себе (loopback) не можна змінювати.</value></data>
+  <data name="M.V.RouteExists" xml:space="preserve"><value>Маршрут {0}/{1} через {2} уже є на цьому інтерфейсі.</value></data>
+  <data name="M.V.RouteMissing" xml:space="preserve"><value>Маршруту {0}/{1} через {2} на цьому інтерфейсі немає.</value></data>
+  <data name="M.V.DefaultRouteDelete" xml:space="preserve"><value>Ця операція видаляє маршрут за замовчуванням. Комп'ютер може втратити шлях до інших мереж.</value></data>
+  <data name="M.V.MetricRange" xml:space="preserve"><value>Метрика інтерфейсу має бути від 1 до {0}.</value></data>
+  <data name="M.V.MtuRange" xml:space="preserve"><value>MTU має бути від {0} до 65535.</value></data>
+  <data name="M.V.NoStack" xml:space="preserve"><value>Інтерфейс не має стека для родини адрес {0}.</value></data>
+  <data name="M.V.RouteMetricRange" xml:space="preserve"><value>Метрика маршруту має бути від 0 до {0}.</value></data>
+  <data name="M.V.DestFamily" xml:space="preserve"><value>Призначення має бути адресою IPv4 або IPv6.</value></data>
+  <data name="M.V.FamilyMismatch" xml:space="preserve"><value>Призначення і next hop мають бути з однієї родини адрес.</value></data>
+  <data name="M.V.PrefixRange" xml:space="preserve"><value>Довжина префікса має бути від 0 до {0}.</value></data>
+  <data name="M.V.HostBits" xml:space="preserve"><value>У призначенні {0} для довжини префікса {1} задано біти вузла.</value></data>
+  <data name="M.V.DestSpecial" xml:space="preserve"><value>Призначенням не може бути адреса loopback, multicast або широкомовна.</value></data>
+  <data name="M.V.HopSpecial" xml:space="preserve"><value>Next hop не може бути адресою multicast або широкомовною.</value></data>
+  <data name="M.V.DnsMissing" xml:space="preserve"><value>Не задано список DNS-серверів.</value></data>
+  <data name="M.V.DnsCount" xml:space="preserve"><value>У списку DNS-серверів може бути не більше {0} записів.</value></data>
+  <data name="M.V.DnsDuplicate" xml:space="preserve"><value>У списку DNS-серверів одна адреса повторюється.</value></data>
+  <data name="M.V.DnsBad" xml:space="preserve"><value>{0} — недопустима адреса DNS-сервера.</value></data>
+  <data name="M.V.NoIpv4" xml:space="preserve"><value>Інтерфейс не має стека IPv4.</value></data>
+  <data name="M.V.StaticCount" xml:space="preserve"><value>Для статичного налаштування потрібно від 1 до 8 адрес IPv4.</value></data>
+  <data name="M.V.StaticBadAddress" xml:space="preserve"><value>{0}/{1} — недопустима адреса IPv4 з довжиною префікса від 1 до 32.</value></data>
+  <data name="M.V.StaticUnusable" xml:space="preserve"><value>{0} не можна використовувати як адресу інтерфейсу.</value></data>
+  <data name="M.V.StaticNetworkAddr" xml:space="preserve"><value>{0} — адреса мережі своєї підмережі.</value></data>
+  <data name="M.V.StaticBroadcast" xml:space="preserve"><value>{0} — широкомовна адреса своєї підмережі.</value></data>
+  <data name="M.V.StaticInUse" xml:space="preserve"><value>Адреса {0} уже використовується на інтерфейсі {1}.</value></data>
+  <data name="M.V.StaticDuplicate" xml:space="preserve"><value>У статичному налаштуванні одна адреса повторюється.</value></data>
+  <data name="M.V.GatewayBad" xml:space="preserve"><value>{0} — недопустимий шлюз IPv4.</value></data>
+  <data name="M.V.GatewayIsAddress" xml:space="preserve"><value>Шлюз не може збігатися з однією з адрес інтерфейсу.</value></data>
+  <data name="M.V.GatewayOutside" xml:space="preserve"><value>Шлюз {0} не входить до жодної підмережі інтерфейсу.</value></data>
+  <data name="M.V.OpUnsupported" xml:space="preserve"><value>Тип операції {0} не підтримується.</value></data>
+  <data name="M.P.NoOps" xml:space="preserve"><value>У плані немає операцій.</value></data>
+  <data name="M.P.TooMany" xml:space="preserve"><value>У плані може бути не більше {0} операцій.</value></data>
+  <data name="M.P.NoRollback" xml:space="preserve"><value>Програма не може повернути попередній стан після цієї зміни. Відкотіть вручну.</value></data>
+  <data name="M.E.InvalidPlan" xml:space="preserve"><value>План недопустимий.</value></data>
+  <data name="M.E.OpFailed" xml:space="preserve"><value>Операцію {0} не виконано: {1}</value></data>
+  <data name="M.E.NoInverse" xml:space="preserve"><value>В операції {0} немає зворотної операції. Скасуйте її вручну.</value></data>
+  <data name="M.E.UndoFailed" xml:space="preserve"><value>Не вдалося скасувати операцію {0}: {1}</value></data>
+  <data name="M.S.SnapshotSave" xml:space="preserve"><value>Програма не змогла зберегти знімок: {0}</value></data>
+  <data name="M.S.HelperStart" xml:space="preserve"><value>Програма не змогла запустити помічника: {0}</value></data>
+  <data name="M.S.ConnectionFailed" xml:space="preserve"><value>Не вдалося підключитися до помічника: {0}</value></data>
+  <data name="M.S.ClosedBeforeResult" xml:space="preserve"><value>Помічник закрив з'єднання, не передавши результат: {0}</value></data>
+  <data name="M.H.BadRollbackTime" xml:space="preserve"><value>Час відкату поза допустимим діапазоном.</value></data>
+  <data name="M.H.ReadFailed" xml:space="preserve"><value>Помічник не зміг прочитати мережу: {0}</value></data>
+  <data name="M.A.AddrEmpty" xml:space="preserve"><value>Введіть адресу IPv4 або IPv6, наприклад 8.8.8.8 або 2001:4860:4860::8888.</value></data>
+  <data name="M.A.AddrBad" xml:space="preserve"><value>Це не схоже на IP-адресу. Формат IPv4: 192.168.1.10, IPv6: fe80::1.</value></data>
+  <data name="M.B.Adapters" xml:space="preserve"><value>Адаптери: {0}</value></data>
+  <data name="M.B.Routes" xml:space="preserve"><value>Маршрути: {0}</value></data>
+  <data name="M.R.NoRoute" xml:space="preserve"><value>ОС не знайшла маршрут: мережа або вузол недосяжні.</value></data>
+  <data name="M.R.NotInTable" xml:space="preserve"><value>ОС вибрала {0}/{1} через інтерфейс {2}, але такого запису немає в прочитаній таблиці. Таблиця могла змінитися.</value></data>
+  <data name="M.R.Mismatch" xml:space="preserve"><value>ОС вибрала {0} (інтерфейс {1}), хоча за префіксом і метрикою першим був {2} (інтерфейс {3}). Можливі причини: стан інтерфейсу, політика або зміна таблиці.</value></data>
+  <data name="M.R.Single" xml:space="preserve"><value>Єдиний підходящий маршрут: {0}.</value></data>
+  <data name="M.R.LongestPrefix" xml:space="preserve"><value>ОС вибрала найдовший підходящий префікс /{0} ({1}); в інших кандидатів префікс коротший.</value></data>
+  <data name="M.R.EqualPrefix" xml:space="preserve"><value>Префікси рівні (/{0}), перемагає менша підсумкова метрика: {1} (маршрут {2} + інтерфейс {3}) проти {4}.</value></data>
+  <data name="M.F.DefaultMulti.Title" xml:space="preserve"><value>Кілька маршрутів за замовчуванням ({0})</value></data>
+  <data name="M.F.DefaultMulti.Line" xml:space="preserve"><value>{0}: через {1}, підсумкова метрика {2}</value></data>
+  <data name="M.F.DefaultMulti.Details" xml:space="preserve"><value>{0}. Перемагає: {1}.</value></data>
+  <data name="M.F.Inactive.Title" xml:space="preserve"><value>Маршрути через неактивний інтерфейс {0}</value></data>
+  <data name="M.F.Inactive.Details" xml:space="preserve"><value>Стан інтерфейсу: {0}, але в таблиці є маршрути: {1}{2}.</value></data>
+  <data name="M.F.Inactive.More" xml:space="preserve"><value> і ще {0}</value></data>
+  <data name="M.F.Overlap.Title" xml:space="preserve"><value>Підмережі, що перетинаються</value></data>
+  <data name="M.F.Overlap.Details" xml:space="preserve"><value>{0} [{1}]: {2} перетинається з {3} [{4}]: {5}.</value></data>
 </root>

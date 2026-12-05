@@ -7,7 +7,7 @@ namespace NetLens.Core.Changes;
 
 /// <summary>A problem that the validator found in one operation.</summary>
 /// <param name="OperationIndex">Position of the operation in the plan. -1 means the plan as a whole.</param>
-public sealed record ValidationIssue(int OperationIndex, Severity Severity, string Message);
+public sealed record ValidationIssue(int OperationIndex, Severity Severity, Msg Message);
 
 /// <summary>
 /// Checks an operation against the state of the network. The helper runs the same checks again
@@ -27,19 +27,19 @@ public static class ChangeValidator
         ArgumentNullException.ThrowIfNull(state);
 
         var issues = new List<ValidationIssue>();
-        void Error(string text) => issues.Add(new ValidationIssue(index, Severity.Error, text));
-        void Warn(string text) => issues.Add(new ValidationIssue(index, Severity.Warning, text));
+        void Error(Msg text) => issues.Add(new ValidationIssue(index, Severity.Error, text));
+        void Warn(Msg text) => issues.Add(new ValidationIssue(index, Severity.Warning, text));
 
         var adapter = state.Adapters.FirstOrDefault(a => a.InterfaceLuid == operation.InterfaceLuid);
         if (adapter is null)
         {
-            Error($"The interface with LUID {operation.InterfaceLuid} does not exist.");
+            Error(Msg.Of("V.NoAdapter", operation.InterfaceLuid));
             return issues;
         }
 
         if (adapter.InterfaceType == LoopbackInterfaceType)
         {
-            Error("The loopback interface cannot change.");
+            Error(Msg.Of("V.Loopback"));
             return issues;
         }
 
@@ -50,7 +50,7 @@ public static class ChangeValidator
                 CheckRouteMetric(add.RouteMetric, Error);
                 if (FindRoute(state, add.InterfaceLuid, add.Destination, add.PrefixLength, add.NextHop) is not null)
                 {
-                    Error($"The route {add.Destination}/{add.PrefixLength} through {add.NextHop} exists on this interface.");
+                    Error(Msg.Of("V.RouteExists", add.Destination, add.PrefixLength, add.NextHop));
                 }
 
                 break;
@@ -66,7 +66,7 @@ public static class ChangeValidator
                 if (RequireRoute(state, delete.InterfaceLuid, delete.Destination, delete.PrefixLength, delete.NextHop, Error)
                     && delete.PrefixLength == 0)
                 {
-                    Warn("This operation deletes a default route. The computer can lose the path to other networks.");
+                    Warn(Msg.Of("V.DefaultRouteDelete"));
                 }
 
                 break;
@@ -74,7 +74,7 @@ public static class ChangeValidator
             case SetInterfaceMetricOperation metric:
                 if (RequireStack(adapter, metric.Family, Error) is not null && metric.Metric is { } m && (m < 1 || m > MaxMetric))
                 {
-                    Error($"The interface metric must be from 1 to {MaxMetric}.");
+                    Error(Msg.Of("V.MetricRange", MaxMetric));
                 }
 
                 break;
@@ -85,7 +85,7 @@ public static class ChangeValidator
                     var min = mtu.Family == AddressFamily.InterNetworkV6 ? 1280u : 576u;
                     if (mtu.Mtu < min || mtu.Mtu > 65535)
                     {
-                        Error($"The MTU must be from {min} to 65535.");
+                        Error(Msg.Of("V.MtuRange", min));
                     }
                 }
 
@@ -102,13 +102,13 @@ public static class ChangeValidator
             case EnableDhcpOperation:
                 if (adapter.Ipv4 is null)
                 {
-                    Error("The interface has no IPv4 stack.");
+                    Error(Msg.Of("V.NoIpv4"));
                 }
 
                 break;
 
             default:
-                Error($"The operation type {operation.GetType().Name} is not supported.");
+                Error(Msg.Of("V.OpUnsupported", operation.GetType().Name));
                 break;
         }
 
@@ -120,20 +120,20 @@ public static class ChangeValidator
         state.Routes.FirstOrDefault(r => r.InterfaceLuid == luid && r.PrefixLength == prefix
             && r.Destination.Equals(destination) && r.NextHop.Equals(nextHop));
 
-    private static bool RequireRoute(NetworkSnapshot state, ulong luid, IPAddress destination, int prefix, IPAddress nextHop, Action<string> error)
+    private static bool RequireRoute(NetworkSnapshot state, ulong luid, IPAddress destination, int prefix, IPAddress nextHop, Action<Msg> error)
     {
         // shortcut: only routes that the snapshot shows can change. A route that is only in PersistentStore is not in the snapshot,
         // because the reader marks IsPersistent for active routes only. Remove this limit when the reader lists persistent-only routes.
         if (FindRoute(state, luid, destination, prefix, nextHop) is null)
         {
-            error($"The route {destination}/{prefix} through {nextHop} does not exist on this interface.");
+            error(Msg.Of("V.RouteMissing", destination, prefix, nextHop));
             return false;
         }
 
         return true;
     }
 
-    private static IpStackInfo? RequireStack(AdapterInfo adapter, AddressFamily family, Action<string> error)
+    private static IpStackInfo? RequireStack(AdapterInfo adapter, AddressFamily family, Action<Msg> error)
     {
         var stack = family switch
         {
@@ -143,73 +143,73 @@ public static class ChangeValidator
         };
         if (stack is null)
         {
-            error($"The interface has no stack for the address family {family}.");
+            error(Msg.Of("V.NoStack", family));
         }
 
         return stack;
     }
 
-    private static void CheckRouteMetric(uint metric, Action<string> error)
+    private static void CheckRouteMetric(uint metric, Action<Msg> error)
     {
         if (metric > MaxMetric)
         {
-            error($"The route metric must be from 0 to {MaxMetric}.");
+            error(Msg.Of("V.RouteMetricRange", MaxMetric));
         }
     }
 
-    private static void CheckRouteKey(IPAddress destination, int prefix, IPAddress nextHop, Action<string> error)
+    private static void CheckRouteKey(IPAddress destination, int prefix, IPAddress nextHop, Action<Msg> error)
     {
         if (destination.AddressFamily is not (AddressFamily.InterNetwork or AddressFamily.InterNetworkV6))
         {
-            error("The destination must be an IPv4 or IPv6 address.");
+            error(Msg.Of("V.DestFamily"));
             return;
         }
 
         if (nextHop.AddressFamily != destination.AddressFamily)
         {
-            error("The destination and the next hop must use the same address family.");
+            error(Msg.Of("V.FamilyMismatch"));
             return;
         }
 
         var bits = destination.AddressFamily == AddressFamily.InterNetwork ? 32 : 128;
         if (prefix < 0 || prefix > bits)
         {
-            error($"The prefix length must be from 0 to {bits}.");
+            error(Msg.Of("V.PrefixRange", bits));
             return;
         }
 
         if (!PrefixMath.Network(destination, prefix).Equals(destination))
         {
-            error($"The destination {destination} has host bits set for the prefix length {prefix}.");
+            error(Msg.Of("V.HostBits", destination, prefix));
         }
 
         if (IPAddress.IsLoopback(destination) || IsMulticastOrBroadcast(destination))
         {
-            error("The destination cannot be a loopback, multicast, or broadcast address.");
+            error(Msg.Of("V.DestSpecial"));
         }
 
         if (IsMulticastOrBroadcast(nextHop))
         {
-            error("The next hop cannot be a multicast or broadcast address.");
+            error(Msg.Of("V.HopSpecial"));
         }
     }
 
-    private static void CheckDns(IReadOnlyList<IPAddress> servers, Action<string> error)
+    private static void CheckDns(IReadOnlyList<IPAddress> servers, Action<Msg> error)
     {
         if (servers is null)
         {
-            error("The DNS server list is missing.");
+            error(Msg.Of("V.DnsMissing"));
             return;
         }
 
         if (servers.Count > MaxDnsServers)
         {
-            error($"The DNS server list can have {MaxDnsServers} entries at most.");
+            error(Msg.Of("V.DnsCount", MaxDnsServers));
         }
 
         if (servers.Distinct().Count() != servers.Count)
         {
-            error("The DNS server list has the same address more than one time.");
+            error(Msg.Of("V.DnsDuplicate"));
         }
 
         foreach (var s in servers)
@@ -217,22 +217,22 @@ public static class ChangeValidator
             if (s.AddressFamily is not (AddressFamily.InterNetwork or AddressFamily.InterNetworkV6)
                 || IPAddress.Any.Equals(s) || IPAddress.IPv6Any.Equals(s) || IsMulticastOrBroadcast(s))
             {
-                error($"{s} is not a valid DNS server address.");
+                error(Msg.Of("V.DnsBad", s));
             }
         }
     }
 
-    private static void CheckStaticIp(SetStaticIpOperation op, NetworkSnapshot state, AdapterInfo adapter, Action<string> error)
+    private static void CheckStaticIp(SetStaticIpOperation op, NetworkSnapshot state, AdapterInfo adapter, Action<Msg> error)
     {
         if (adapter.Ipv4 is null)
         {
-            error("The interface has no IPv4 stack.");
+            error(Msg.Of("V.NoIpv4"));
             return;
         }
 
         if (op.Addresses is null || op.Addresses.Count == 0 || op.Addresses.Count > 8)
         {
-            error("A static configuration needs 1 to 8 IPv4 addresses.");
+            error(Msg.Of("V.StaticCount"));
             return;
         }
 
@@ -240,13 +240,13 @@ public static class ChangeValidator
         {
             if (a.Address.AddressFamily != AddressFamily.InterNetwork || a.PrefixLength is < 1 or > 32)
             {
-                error($"{a.Address}/{a.PrefixLength} is not a valid IPv4 address with a prefix length from 1 to 32.");
+                error(Msg.Of("V.StaticBadAddress", a.Address, a.PrefixLength));
                 continue;
             }
 
             if (IPAddress.Any.Equals(a.Address) || PrefixMath.IsSpecial(a.Address))
             {
-                error($"{a.Address} is not an address that an interface can use.");
+                error(Msg.Of("V.StaticUnusable", a.Address));
                 continue;
             }
 
@@ -255,11 +255,11 @@ public static class ChangeValidator
                 var network = PrefixMath.Network(a.Address, a.PrefixLength);
                 if (network.Equals(a.Address))
                 {
-                    error($"{a.Address} is the network address of its subnet.");
+                    error(Msg.Of("V.StaticNetworkAddr", a.Address));
                 }
                 else if (IsLastAddress(a.Address, a.PrefixLength))
                 {
-                    error($"{a.Address} is the broadcast address of its subnet.");
+                    error(Msg.Of("V.StaticBroadcast", a.Address));
                 }
             }
 
@@ -267,28 +267,28 @@ public static class ChangeValidator
                 && x.Addresses.Any(y => y.Address.Equals(a.Address)));
             if (other is not null)
             {
-                error($"The address {a.Address} is in use on the interface {other.Name}.");
+                error(Msg.Of("V.StaticInUse", a.Address, other.Name));
             }
         }
 
         if (op.Addresses.Select(a => a.Address).Distinct().Count() != op.Addresses.Count)
         {
-            error("The static configuration has the same address more than one time.");
+            error(Msg.Of("V.StaticDuplicate"));
         }
 
         if (op.Gateway is { } gw)
         {
             if (gw.AddressFamily != AddressFamily.InterNetwork || IPAddress.Any.Equals(gw) || IsMulticastOrBroadcast(gw))
             {
-                error($"{gw} is not a valid IPv4 gateway.");
+                error(Msg.Of("V.GatewayBad", gw));
             }
             else if (op.Addresses.Any(a => a.Address.Equals(gw)))
             {
-                error("The gateway cannot be one of the addresses of the interface.");
+                error(Msg.Of("V.GatewayIsAddress"));
             }
             else if (!op.Addresses.Any(a => a.PrefixLength is >= 1 and <= 32 && PrefixMath.Covers(PrefixMath.Network(a.Address, a.PrefixLength), a.PrefixLength, gw)))
             {
-                error($"The gateway {gw} is not in a subnet of the interface.");
+                error(Msg.Of("V.GatewayOutside", gw));
             }
         }
     }

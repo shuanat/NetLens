@@ -28,8 +28,8 @@ public enum ExecutionState
 public sealed record ExecutionResult(
     ExecutionState State,
     int AppliedCount,
-    string? ApplyError,
-    IReadOnlyList<string> RollbackErrors,
+    Msg? ApplyError,
+    IReadOnlyList<Msg> RollbackErrors,
     bool RollbackIncomplete);
 
 /// <summary>
@@ -46,7 +46,7 @@ public sealed class ChangeExecutor(INetworkMutationBackend backend, TimeProvider
     private ChangePlan? plan;
     private int applied;
     private ITimer? timer;
-    private string? applyError;
+    private Msg? applyError;
     private bool failedOperationIsMultiStep;
 
     public ExecutionState State
@@ -79,7 +79,7 @@ public sealed class ChangeExecutor(INetworkMutationBackend backend, TimeProvider
 
         if (changePlan.HasErrors || changePlan.StepRollbacks.Count != changePlan.Operations.Count)
         {
-            Finish(ExecutionState.Failed, "The plan is not valid.", [], incomplete: false);
+            Finish(ExecutionState.Failed, Msg.Of("E.InvalidPlan"), [], incomplete: false);
             return (await completion.Task.ConfigureAwait(false)).State;
         }
 
@@ -93,7 +93,7 @@ public sealed class ChangeExecutor(INetworkMutationBackend backend, TimeProvider
             }
             catch (Exception ex)
             {
-                applyError = $"Operation {i + 1} failed: {ex.Message}";
+                applyError = Msg.Of("E.OpFailed", i + 1, ex.Message);
 
                 // A multi-step operation can stop half done. Its inverse restores the whole configuration, so run it too.
                 failedOperationIsMultiStep = changePlan.Operations[i] is SetStaticIpOperation or EnableDhcpOperation;
@@ -159,7 +159,7 @@ public sealed class ChangeExecutor(INetworkMutationBackend backend, TimeProvider
             state = ExecutionState.RollingBack;
         }
 
-        var errors = new List<string>();
+        var errors = new List<Msg>();
         var incomplete = false;
         var steps = plan!.StepRollbacks;
         for (var i = (failedOperationIsMultiStep ? applied : applied - 1); i >= 0; i--)
@@ -167,7 +167,7 @@ public sealed class ChangeExecutor(INetworkMutationBackend backend, TimeProvider
             if (steps[i] is not { } inverse)
             {
                 incomplete = true;
-                errors.Add($"Operation {i + 1} has no inverse operation. Undo it by hand.");
+                errors.Add(Msg.Of("E.NoInverse", i + 1));
                 continue;
             }
 
@@ -178,7 +178,7 @@ public sealed class ChangeExecutor(INetworkMutationBackend backend, TimeProvider
             catch (Exception ex)
             {
                 incomplete = true;
-                errors.Add($"Undo of operation {i + 1} failed: {ex.Message}");
+                errors.Add(Msg.Of("E.UndoFailed", i + 1, ex.Message));
             }
         }
 
@@ -186,7 +186,7 @@ public sealed class ChangeExecutor(INetworkMutationBackend backend, TimeProvider
         return true;
     }
 
-    private void Finish(ExecutionState finalState, string? error, IReadOnlyList<string> rollbackErrors, bool incomplete)
+    private void Finish(ExecutionState finalState, Msg? error, IReadOnlyList<Msg> rollbackErrors, bool incomplete)
     {
         ITimer? toDispose;
         lock (gate)
