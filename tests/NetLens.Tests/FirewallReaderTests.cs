@@ -4,7 +4,7 @@ using NetLens.Core.Firewall;
 
 namespace NetLens.Tests;
 
-public class FirewallReaderTests
+public class FirewallReaderTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     private static FirewallRule Parse(string text, string id = "x") => FirewallRuleParser.Parse(id, text, fromGroupPolicy: false)!;
 
@@ -152,5 +152,56 @@ public class FirewallReaderTests
         // A rule can change between the two reads, so allow a few.
         Assert.True(missing <= 3, $"{missing} rules of PowerShell are missing in the reader.");
         Assert.True(different.Count <= 3, "Different: " + string.Join(", ", different.Take(10)));
+    }
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void Live_ReadTime_ColdAndWarm_ForTheFirstTabOpen()
+    {
+        var reader = new FirewallReader();
+        var cold = Stopwatch.StartNew();
+        var first = reader.Read();
+        cold.Stop();
+        var warm = new List<long>();
+        for (var i = 0; i < 5; i++)
+        {
+            var sw = Stopwatch.StartNew();
+            _ = reader.Read();
+            warm.Add(sw.ElapsedMilliseconds);
+        }
+
+        output.WriteLine($"rules={first.Rules.Count} cold={cold.ElapsedMilliseconds} ms warm(ms)={string.Join(",", warm)}");
+        Assert.True(warm.Max() < 1000, "A warm read of the firewall must take less than 1 s.");
+    }
+
+    // T-20. The script that creates the test rule (with administrator rights) runs this test while the rule exists.
+    // Without the rule there is nothing to compare, and the test does nothing.
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void Live_T20_VerdictMatchesTheTestRule_WhenItExists()
+    {
+        const string RuleName = "NetLens-T20-Test";
+        var snapshot = new FirewallReader().Read();
+        var rule = snapshot.Rules.FirstOrDefault(r => r.DisplayName == RuleName);
+        if (rule is null)
+        {
+            return;
+        }
+
+        var query = new FirewallQuery(FirewallDirection.Outbound, "TCP", System.Net.IPAddress.Parse("198.51.100.1"), RemotePort: 44444);
+        var verdict = FirewallEvaluator.Evaluate(snapshot, query);
+
+        output.WriteLine($"rule action={rule.Action} verdict={verdict.Kind} rule={verdict.Rule?.DisplayName}");
+        Assert.Contains(verdict.Candidates, c => c.DisplayName == RuleName);
+        if (rule.Action == FirewallAction.Block)
+        {
+            Assert.Equal(FirewallVerdictKind.Blocked, verdict.Kind);
+            Assert.Equal(RuleName, verdict.Rule?.DisplayName);
+        }
+        else
+        {
+            // Another block rule that the program cannot check (for example a rule for one user) gives "cannot decide". It never gives "blocked".
+            Assert.NotEqual(FirewallVerdictKind.Blocked, verdict.Kind);
+        }
     }
 }
