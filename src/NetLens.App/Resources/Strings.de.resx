@@ -252,4 +252,6 @@
   <data name="EvClear" xml:space="preserve"><value>Leeren</value></data>
   <data name="EvEmpty" xml:space="preserve"><value>Noch keine Ereignisse.</value></data>
   <data name="EvUnavailable" xml:space="preserve"><value>Die Systemereignisse können nicht abonniert werden: {0}</value></data>
+  <data name="M.B.Neighbors" xml:space="preserve"><value>Nachbarn: {0}</value></data>
+  <data name="M.B.Nrpt" xml:space="preserve"><value>NRPT-Regeln: {0}</value></data>
 </root>

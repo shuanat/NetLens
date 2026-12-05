@@ -109,6 +109,8 @@ public static class CoreMessages
         ["A.AddrBad"] = "This does not look like an IP address. IPv4 format: 192.168.1.10. IPv6 format: fe80::1.",
         ["B.Adapters"] = "Adapters: {0}",
         ["B.Routes"] = "Routes: {0}",
+        ["B.Neighbors"] = "Neighbors: {0}",
+        ["B.Nrpt"] = "NRPT rules: {0}",
 
         // Route explanation
         ["R.NoRoute"] = "The OS found no route: the network or host cannot be reached.",

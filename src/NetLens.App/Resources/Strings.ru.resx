@@ -252,4 +252,6 @@
   <data name="EvClear" xml:space="preserve"><value>Очистить</value></data>
   <data name="EvEmpty" xml:space="preserve"><value>Событий пока нет.</value></data>
   <data name="EvUnavailable" xml:space="preserve"><value>Не удаётся подписаться на события системы: {0}</value></data>
+  <data name="M.B.Neighbors" xml:space="preserve"><value>Соседи: {0}</value></data>
+  <data name="M.B.Nrpt" xml:space="preserve"><value>Правила NRPT: {0}</value></data>
 </root>

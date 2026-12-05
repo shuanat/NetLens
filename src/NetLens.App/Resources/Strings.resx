@@ -252,4 +252,6 @@
   <data name="EvClear" xml:space="preserve"><value>Clear</value></data>
   <data name="EvEmpty" xml:space="preserve"><value>No events yet.</value></data>
   <data name="EvUnavailable" xml:space="preserve"><value>The program cannot subscribe to system events: {0}</value></data>
+  <data name="M.B.Neighbors" xml:space="preserve"><value>Neighbors: {0}</value></data>
+  <data name="M.B.Nrpt" xml:space="preserve"><value>NRPT rules: {0}</value></data>
 </root>

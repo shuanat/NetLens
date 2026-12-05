@@ -7,6 +7,7 @@ namespace NetLens.Core.Cim;
 internal static class CimAccess
 {
     public const string Namespace = @"ROOT\StandardCimv2";
+    public const string DnsNamespace = @"root\Microsoft\Windows\DNS";
     public static readonly TimeSpan OperationTimeout = TimeSpan.FromSeconds(15);
 
     public static CimSession OpenSession() => CimSession.Create(null);
@@ -17,7 +18,7 @@ internal static class CimAccess
     /// Run a WQL query. WQL cannot filter on PolicyStore. The store is a query option (see the CDXML of the PowerShell modules).
     /// A null option name means ActiveStore.
     /// </summary>
-    public static IReadOnlyList<CimInstance> Query(CimSession session, string wql, string? optionName = null, string? optionValue = null)
+    public static IReadOnlyList<CimInstance> Query(CimSession session, string wql, string? optionName = null, string? optionValue = null, string? cimNamespace = null)
     {
         var options = Options();
         if (optionName is not null)
@@ -25,7 +26,7 @@ internal static class CimAccess
             options.SetCustomOption(optionName, optionValue, mustComply: false);
         }
 
-        return [.. session.QueryInstances(Namespace, "WQL", wql, options)];
+        return [.. session.QueryInstances(cimNamespace ?? Namespace, "WQL", wql, options)];
     }
 
     /// <summary>Escape text for a WQL string literal. Only validated addresses and numbers should reach a query.</summary>
