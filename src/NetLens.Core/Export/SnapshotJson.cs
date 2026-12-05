@@ -18,13 +18,13 @@ public static class SnapshotJson
 
     public static string Serialize(NetworkSnapshot snapshot) => JsonSerializer.Serialize(snapshot, Options);
 
-    /// <exception cref="JsonException">Некорректный JSON или версия схемы новее поддерживаемой.</exception>
+    /// <exception cref="JsonException">The JSON is not valid, or the schema version is newer than the supported version.</exception>
     public static NetworkSnapshot Deserialize(string json)
     {
         var snapshot = JsonSerializer.Deserialize<NetworkSnapshot>(json, Options)
-            ?? throw new JsonException("Пустой снимок.");
+            ?? throw new JsonException("The snapshot is empty.");
         return snapshot.SchemaVersion > NetworkSnapshot.CurrentSchemaVersion
-            ? throw new JsonException($"Версия схемы {snapshot.SchemaVersion} новее поддерживаемой ({NetworkSnapshot.CurrentSchemaVersion}).")
+            ? throw new JsonException($"Schema version {snapshot.SchemaVersion} is newer than the supported version ({NetworkSnapshot.CurrentSchemaVersion}).")
             : snapshot;
     }
 }
