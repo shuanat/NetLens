@@ -2,6 +2,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\NetLens.Core\NetLens.Core.csproj" />
+    <!-- The UI starts the helper. The helper file must be in the folder of the application. -->
+    <ProjectReference Include="..\NetLens.Helper\NetLens.Helper.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/NetLens.App/NetLens.App.csproj" />
     <Project Path="src/NetLens.Core/NetLens.Core.csproj" />
+    <Project Path="src/NetLens.Helper/NetLens.Helper.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/NetLens.Tests/NetLens.Tests.csproj" />

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Sockets;
+using System.Text.Json.Serialization;
 
 namespace NetLens.Core.Changes;
 
@@ -10,6 +11,15 @@ public sealed record AddressAndPrefix(IPAddress Address, int PrefixLength);
 /// One change to the network. The operation names its target by InterfaceLuid.
 /// The planner and the helper treat an operation as data only. They never run text from it.
 /// </summary>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "op", UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FailSerialization)]
+[JsonDerivedType(typeof(AddRouteOperation), "addRoute")]
+[JsonDerivedType(typeof(UpdateRouteOperation), "updateRoute")]
+[JsonDerivedType(typeof(DeleteRouteOperation), "deleteRoute")]
+[JsonDerivedType(typeof(SetInterfaceMetricOperation), "setMetric")]
+[JsonDerivedType(typeof(SetInterfaceMtuOperation), "setMtu")]
+[JsonDerivedType(typeof(SetDnsServersOperation), "setDns")]
+[JsonDerivedType(typeof(SetStaticIpOperation), "setStaticIp")]
+[JsonDerivedType(typeof(EnableDhcpOperation), "enableDhcp")]
 public abstract record NetworkOperation(ulong InterfaceLuid);
 
 /// <summary>Add a route. <paramref name="IsPersistent"/> selects PersistentStore (true) or ActiveStore (false).</summary>

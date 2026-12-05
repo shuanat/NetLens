@@ -20,3 +20,4 @@ GetIpForwardEntry2
 SetIpForwardEntry2
 GetIpInterfaceEntry
 ConvertInterfaceLuidToIndex
+GetNamedPipeServerProcessId
