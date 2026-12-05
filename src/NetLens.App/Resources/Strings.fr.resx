@@ -366,4 +366,8 @@
   <data name="M.F.BlockWide" xml:space="preserve"><value>Cette règle de blocage a une portée très large. Les règles d’autorisation critiques (loopback, DHCP, DNS, RDP et ICMPv6) restent autorisées.</value></data>
   <data name="M.F.NothingToClear" xml:space="preserve"><value>NetLens n’a aucune règle de pare-feu. Le nettoyage supprime seulement les objets WFP vides de NetLens.</value></data>
   <data name="M.F.TrialNote" xml:space="preserve"><value>Pendant l’essai, seules les règles nouvelles et activées s’appliquent. Une suppression ou une désactivation prend effet quand vous conservez la modification.</value></data>
+  <data name="M.W.Unavailable" xml:space="preserve"><value>NetLens.Service n'est pas installé ou ne fonctionne pas. Installez ou démarrez le service pour modifier les règles de pare-feu de NetLens.</value></data>
+  <data name="M.W.Busy" xml:space="preserve"><value>Un essai de règles de pare-feu est actif. Conservez-le ou annulez-le d'abord.</value></data>
+  <data name="M.W.Failed" xml:space="preserve"><value>Le service n'a pas pu le faire. Vérifiez l'état du service et réessayez.</value></data>
+  <data name="M.W.TrialLost" xml:space="preserve"><value>L'essai s'est terminé avant votre réponse. Le service a annulé la modification.</value></data>
 </root>

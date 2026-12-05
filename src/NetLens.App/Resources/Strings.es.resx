@@ -366,4 +366,8 @@
   <data name="M.F.BlockWide" xml:space="preserve"><value>Esta regla de bloqueo tiene un alcance muy amplio. Las reglas de permiso críticas (loopback, DHCP, DNS, RDP e ICMPv6) siguen permitidas.</value></data>
   <data name="M.F.NothingToClear" xml:space="preserve"><value>NetLens no tiene reglas de cortafuegos. La limpieza solo elimina los objetos WFP vacíos de NetLens.</value></data>
   <data name="M.F.TrialNote" xml:space="preserve"><value>Durante la prueba solo se aplican las reglas nuevas y las habilitadas. Una eliminación o desactivación surte efecto cuando conserva el cambio.</value></data>
+  <data name="M.W.Unavailable" xml:space="preserve"><value>NetLens.Service no está instalado o no se está ejecutando. Instale o inicie el servicio para cambiar las reglas de firewall de NetLens.</value></data>
+  <data name="M.W.Busy" xml:space="preserve"><value>Hay una prueba de reglas de firewall activa. Consérvela o revíertala primero.</value></data>
+  <data name="M.W.Failed" xml:space="preserve"><value>El servicio no pudo hacerlo. Compruebe el estado del servicio e inténtelo de nuevo.</value></data>
+  <data name="M.W.TrialLost" xml:space="preserve"><value>La prueba terminó antes de su respuesta. El servicio revirtió el cambio.</value></data>
 </root>

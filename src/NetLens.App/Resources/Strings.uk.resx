@@ -366,4 +366,8 @@
   <data name="M.F.BlockWide" xml:space="preserve"><value>Це блокувальне правило має дуже широку область. Критичні дозвільні правила (loopback, DHCP, DNS, RDP та ICMPv6) залишаються дозволеними.</value></data>
   <data name="M.F.NothingToClear" xml:space="preserve"><value>У NetLens немає правил файрвола. Очищення видалить лише порожні об’єкти WFP від NetLens.</value></data>
   <data name="M.F.TrialNote" xml:space="preserve"><value>Під час проби діють лише нові та ввімкнені правила. Видалення або вимкнення набуває чинності, коли ви підтверджуєте зміну.</value></data>
+  <data name="M.W.Unavailable" xml:space="preserve"><value>NetLens.Service не встановлено або не працює. Встановіть або запустіть службу, щоб змінювати правила файрвола NetLens.</value></data>
+  <data name="M.W.Busy" xml:space="preserve"><value>Триває пробне застосування правил файрвола. Спершу збережіть його або відкотіть.</value></data>
+  <data name="M.W.Failed" xml:space="preserve"><value>Служба не змогла це виконати. Перевірте стан служби й повторіть.</value></data>
+  <data name="M.W.TrialLost" xml:space="preserve"><value>Пробне застосування завершилося до вашої відповіді. Служба відкотила зміну.</value></data>
 </root>

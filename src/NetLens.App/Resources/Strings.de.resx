@@ -366,4 +366,8 @@
   <data name="M.F.BlockWide" xml:space="preserve"><value>Diese Sperrregel hat einen sehr weiten Geltungsbereich. Die kritischen Zulassungsregeln (Loopback, DHCP, DNS, RDP und ICMPv6) bleiben erlaubt.</value></data>
   <data name="M.F.NothingToClear" xml:space="preserve"><value>NetLens hat keine Firewall-Regeln. Die Bereinigung entfernt nur die leeren WFP-Objekte von NetLens.</value></data>
   <data name="M.F.TrialNote" xml:space="preserve"><value>Während der Probe gelten nur die neuen und aktivierten Regeln. Ein Entfernen oder Ausschalten wirkt erst, wenn Sie die Änderung behalten.</value></data>
+  <data name="M.W.Unavailable" xml:space="preserve"><value>NetLens.Service ist nicht installiert oder läuft nicht. Installieren oder starten Sie den Dienst, um die Firewallregeln von NetLens zu ändern.</value></data>
+  <data name="M.W.Busy" xml:space="preserve"><value>Ein Test von Firewallregeln ist aktiv. Behalten Sie ihn zuerst oder machen Sie ihn rückgängig.</value></data>
+  <data name="M.W.Failed" xml:space="preserve"><value>Der Dienst konnte das nicht ausführen. Prüfen Sie den Zustand des Dienstes und versuchen Sie es erneut.</value></data>
+  <data name="M.W.TrialLost" xml:space="preserve"><value>Der Test endete vor Ihrer Antwort. Der Dienst hat die Änderung zurückgenommen.</value></data>
 </root>

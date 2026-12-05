@@ -366,4 +366,8 @@
   <data name="M.F.BlockWide" xml:space="preserve"><value>This block rule has a very wide scope. The critical allow rules (loopback, DHCP, DNS, RDP, and ICMPv6) stay allowed.</value></data>
   <data name="M.F.NothingToClear" xml:space="preserve"><value>NetLens has no firewall rules. The cleanup only removes the empty WFP objects of NetLens.</value></data>
   <data name="M.F.TrialNote" xml:space="preserve"><value>During the trial, only the new and the enabled rules apply. A removal or a turn off takes effect when you keep the change.</value></data>
+  <data name="M.W.Unavailable" xml:space="preserve"><value>NetLens.Service is not installed or does not run. Install or start the service to change the firewall rules of NetLens.</value></data>
+  <data name="M.W.Busy" xml:space="preserve"><value>A trial of firewall rules is active. Keep it or roll it back first.</value></data>
+  <data name="M.W.Failed" xml:space="preserve"><value>The service could not do this. Check the state of the service and try again.</value></data>
+  <data name="M.W.TrialLost" xml:space="preserve"><value>The trial ended before you answered. The service rolled the change back.</value></data>
 </root>
