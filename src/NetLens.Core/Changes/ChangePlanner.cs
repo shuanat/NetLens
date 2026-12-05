@@ -11,12 +11,14 @@ namespace NetLens.Core.Changes;
 /// <param name="PreviewCommands">Text for the user (F-12). The program does not run this text.</param>
 /// <param name="ExpectedDiff">The difference between the snapshot and the expected state after the operations.</param>
 /// <param name="Issues">Errors and warnings from the validator and the planner.</param>
+/// <param name="StepRollbacks">The inverse of each operation. Item i undoes operation i. An item is null if the old state is not known.</param>
 public sealed record ChangePlan(
     IReadOnlyList<NetworkOperation> Operations,
     IReadOnlyList<NetworkOperation> RollbackOperations,
     IReadOnlyList<string> PreviewCommands,
     SnapshotDiffResult ExpectedDiff,
-    IReadOnlyList<ValidationIssue> Issues)
+    IReadOnlyList<ValidationIssue> Issues,
+    IReadOnlyList<NetworkOperation?> StepRollbacks)
 {
     public bool HasErrors => Issues.Any(i => i.Severity == Severity.Error);
 }
@@ -43,6 +45,7 @@ public static class ChangePlanner
         }
 
         var rollback = new List<NetworkOperation>();
+        var steps = new List<NetworkOperation?>();
         var preview = new List<string>();
         var state = before;
 
@@ -59,6 +62,7 @@ public static class ChangePlanner
 
                 preview.Add(Describe(operations[i], state));
                 var inverse = Inverse(operations[i], state);
+                steps.Add(inverse);
                 if (inverse is null)
                 {
                     issues.Add(new ValidationIssue(i, Severity.Warning, "The program cannot restore the old state of this change. Roll back by hand."));
@@ -78,7 +82,8 @@ public static class ChangePlanner
             hasErrors ? [] : rollback,
             hasErrors ? [] : preview,
             hasErrors ? SnapshotDiff.Compare(before, before) : SnapshotDiff.Compare(before, state),
-            issues);
+            issues,
+            hasErrors ? [] : steps);
     }
 
     /// <summary>The operation that undoes <paramref name="operation"/>. Null if the old state is not known.</summary>
