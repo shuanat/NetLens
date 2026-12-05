@@ -61,7 +61,7 @@ public sealed class NetworkEventSource : IDisposable
             throw new InvalidOperationException("The source is already started.");
         }
 
-        StartReaderForTests();
+        StartReader();
         routeCallback = OnRoute;
         interfaceCallback = OnInterface;
         addressCallback = OnAddress;
@@ -106,8 +106,8 @@ public sealed class NetworkEventSource : IDisposable
         addressCallback = null;
     }
 
-    /// <summary>Start only the reader task, with no subscription. <see cref="Start"/> calls it.</summary>
-    internal void StartReaderForTests() => reader ??= Task.Run(ReadLoopAsync);
+    /// <summary>Start only the reader task, with no subscription. <see cref="Start"/> calls it. The tests call it alone.</summary>
+    internal void StartReader() => reader ??= Task.Run(ReadLoopAsync);
 
     /// <summary>Put an event in the stream as if the operating system sent it. The tests use it.</summary>
     internal void Publish(NetworkOsEvent e) => channel.Writer.TryWrite(e);

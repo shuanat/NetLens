@@ -83,7 +83,7 @@ public sealed class EventRow(NetworkOsEvent e, bool important, Func<ulong, strin
 
     public string Details => e.Kind switch
     {
-        NetworkOsEventKind.Interface => (e.Family == 23 ? "IPv6" : "IPv4") + (e.Connected is { } c ? $", connected={c}" : string.Empty),
+        NetworkOsEventKind.Interface => e.Family == 23 ? "IPv6" : "IPv4",
         _ => e.Address is null ? string.Empty : $"{e.Address}/{e.PrefixLength}",
     };
 

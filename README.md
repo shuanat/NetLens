@@ -9,6 +9,8 @@ NetLens is a Windows application. It shows and analyzes the local network: adapt
 - It shows warnings: more than one default route, routes on an inactive interface, and subnets that overlap. The warnings also cover WSL, Docker, Hyper-V, and VPN adapters.
 - It exports the state to JSON and to text.
 - It changes network settings: routes (active and persistent), interface metric, MTU, DNS servers, static IPv4 address, and DHCP.
+- It watches the network on the tab "Monitoring". It shows a chart of traffic for each adapter and ping probes to the gateway, the DNS servers, or any host. It also shows the TCP and UDP connections with the process of each, and a list of system events.
+- The tables of adapters and routes refresh when Windows reports a change.
 - The user interface is in English, Ukrainian, Russian, French, German, and Spanish.
 
 ## How a change works
@@ -19,6 +21,9 @@ NetLens is a Windows application. It shows and analyzes the local network: adapt
 5. NetLens writes every change to a journal.
 
 The window runs without administrator rights. NetLens does not send data to the network.
+
+## What the program sends to the network
+NetLens does not send data to the network by itself. It sends ping packets only after you add a target and click "Start" on the tab "Monitoring". The program does not start any probe at launch. All functions of this tab work without administrator rights.
 
 ## Security note
 - Keep NetLens in a folder that a normal user cannot change, for example `C:\Program Files\NetLens`. If another program can replace `NetLens.Helper.exe`, that program gets administrator rights after you accept the UAC prompt.

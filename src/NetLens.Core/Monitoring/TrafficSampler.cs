@@ -40,11 +40,17 @@ public sealed class TrafficSampler
                     history[c.InterfaceLuid] = buffer;
                 }
 
-                // A new interface has no earlier reading: its first speed is 0.
-                var sample = previous.TryGetValue(c.InterfaceLuid, out var p)
-                    ? Calculate(p.Counters, p.Time, c, now)
-                    : new TrafficSample(now, 0, 0, 0, 0);
-                buffer.Add(sample);
+                if (previous.TryGetValue(c.InterfaceLuid, out var p))
+                {
+                    buffer.Add(Calculate(p.Counters, p.Time, c, now));
+                }
+                else if (buffer.Count == 0)
+                {
+                    // A new interface has no earlier reading: its first speed is 0.
+                    buffer.Add(new TrafficSample(now, 0, 0, 0, 0));
+                }
+
+                // After ResetBaseline the buffer keeps its history, and this reading only sets a new start.
                 previous[c.InterfaceLuid] = (c, now);
             }
 
@@ -54,6 +60,18 @@ public sealed class TrafficSampler
                 previous.Remove(luid);
                 history.Remove(luid);
             }
+        }
+    }
+
+    /// <summary>
+    /// Forget the last readings but keep the history. Call it before a long pause ends,
+    /// so the first speed does not average the counters over the whole pause.
+    /// </summary>
+    public void ResetBaseline()
+    {
+        lock (gate)
+        {
+            previous.Clear();
         }
     }
 

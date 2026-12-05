@@ -88,6 +88,31 @@ public class TrafficSamplerTests
     }
 
     [Fact]
+    public void ResetBaseline_KeepsHistory_AndDoesNotAverageOverThePause()
+    {
+        var time = new ManualTime();
+        var reader = new FakeReader { Rows = { C(1, 0, 0) } };
+        var sampler = new TrafficSampler(reader, time);
+        sampler.Sample();
+        time.Advance(TimeSpan.FromSeconds(1));
+        reader.Rows[0] = C(1, 1000, 0);
+        sampler.Sample();
+
+        sampler.ResetBaseline();
+        time.Advance(TimeSpan.FromHours(1));
+        reader.Rows[0] = C(1, 3_601_000, 0);
+        sampler.Sample();
+        Assert.Equal(2, sampler.History(1).Count);
+
+        time.Advance(TimeSpan.FromSeconds(1));
+        reader.Rows[0] = C(1, 3_602_000, 0);
+        sampler.Sample();
+        var h = sampler.History(1);
+        Assert.Equal(3, h.Count);
+        Assert.Equal(1000, h[2].RxBytesPerSecond);
+    }
+
+    [Fact]
     public void SameInstant_GivesZero_NotADivisionByZero()
     {
         var time = new ManualTime();

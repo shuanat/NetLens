@@ -16,7 +16,7 @@ using NetLens.Core.Reading;
 
 namespace NetLens.App.ViewModels;
 
-public sealed class MainViewModel : ViewModelBase
+public sealed class MainViewModel : ViewModelBase, IDisposable
 {
     private readonly NetworkSnapshotBuilder builder;
     private NetworkSnapshot? snapshot;
@@ -70,7 +70,9 @@ public sealed class MainViewModel : ViewModelBase
         Change.BusyChanged += RefreshAfterBusy;
         if (events is not null)
         {
-            events.Changed += () => System.Windows.Application.Current?.Dispatcher.BeginInvoke(OnSystemChanged);
+            refreshThrottle = new RefreshThrottle(TimeProvider.System, TimeSpan.FromSeconds(2),
+                () => System.Windows.Application.Current?.Dispatcher.BeginInvoke(OnSystemChanged));
+            events.Changed += refreshThrottle.Request;
         }
 
         Loc.Instance.PropertyChanged += (_, _) => OnLanguageChanged();
@@ -78,6 +80,14 @@ public sealed class MainViewModel : ViewModelBase
 
     public MonitorViewModel Monitor { get; }
 
+    public void Dispose()
+    {
+        refreshThrottle?.Dispose();
+        Monitor.Dispose();
+    }
+
+    // The first change after a quiet time refreshes at once. A storm of changes gives one refresh in 2 s.
+    private readonly RefreshThrottle? refreshThrottle;
     private bool autoRefreshing;
     private bool autoRefreshPending;
 

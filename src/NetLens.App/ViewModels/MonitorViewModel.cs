@@ -99,6 +99,7 @@ public sealed class MonitorViewModel : ViewModelBase, IDisposable
                 if (value)
                 {
                     tick = 0;
+                    sampler.ResetBaseline();
                     timer.Start();
                     _ = TickAsync();
                 }

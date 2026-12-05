@@ -71,7 +71,7 @@ public class MonitoringEventTests
         var seen = new CountdownEvent(5);
         source.Changed += () => Interlocked.Increment(ref changed);
         source.EventRecorded += (_, _) => seen.Signal();
-        source.StartReaderForTests();
+        source.StartReader();
 
         for (var i = 0; i < 5; i++)
         {
@@ -97,7 +97,7 @@ public class MonitoringEventTests
                 seen.Signal();
             }
         };
-        source.StartReaderForTests();
+        source.StartReader();
 
         for (var i = 0; i < NetworkEventSource.HistoryCapacity + 300; i++)
         {

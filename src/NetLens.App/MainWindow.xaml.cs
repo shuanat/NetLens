@@ -30,7 +30,7 @@ public partial class MainWindow : Window, IChangeDialogs
 
         Closed += (_, _) =>
         {
-            vm.Monitor.Dispose();
+            vm.Dispose();
             events.Dispose();
         };
         vm.Change.Dialogs = this;
