@@ -174,10 +174,10 @@
                                 </Style>
                             </DataGrid.RowStyle>
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Назначение" Binding="{Binding Destination}" />
-                                <DataGridTextColumn Header="Next hop" Binding="{Binding NextHop}" />
-                                <DataGridTextColumn Header="Адаптер" Binding="{Binding Adapter}" />
-                                <DataGridTextColumn Header="Итоговая метрика" Binding="{Binding TotalMetric}" />
+                                <DataGridTextColumn Header="Назначение" Binding="{Binding Destination}" Width="200" />
+                                <DataGridTextColumn Header="Next hop" Binding="{Binding NextHop}" Width="200" />
+                                <DataGridTextColumn Header="Адаптер" Binding="{Binding Adapter}" Width="*" />
+                                <DataGridTextColumn Header="Итоговая метрика" Binding="{Binding TotalMetric}" Width="130" />
                             </DataGrid.Columns>
                         </DataGrid>
                     </StackPanel>
