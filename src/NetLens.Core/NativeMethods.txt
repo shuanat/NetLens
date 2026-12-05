@@ -25,3 +25,4 @@ GetNamedPipeClientProcessId
 CreateToolhelp32Snapshot
 Process32FirstW
 Process32NextW
+SHLoadIndirectString
