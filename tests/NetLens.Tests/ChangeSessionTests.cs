@@ -191,6 +191,16 @@ public class SnapshotRestorePlannerTests
     }
 
     [Fact]
+    public void RoutesOfTheSystem_AreNotAddedOrDeleted()
+    {
+        // Windows creates the routes with protocol Local (2) for the address of an interface: the subnet, the host, and the broadcast.
+        // A restore of the address makes them again. A restore of the routes must not try to make or delete them.
+        RouteEntry[] local = [Make.Route("198.51.100.0", 24, "0.0.0.0", protocol: 2), Make.Route("198.51.100.10", 32, "0.0.0.0", protocol: 2)];
+        Assert.Empty(SnapshotRestorePlanner.Build(Snap([Make.Adapter(1)], []), Snap([Make.Adapter(1)], local)));
+        Assert.Empty(SnapshotRestorePlanner.Build(Snap([Make.Adapter(1)], local), Snap([Make.Adapter(1)], [])));
+    }
+
+    [Fact]
     public void RouteMetricChanged_IsUpdated()
     {
         var ops = SnapshotRestorePlanner.Build(Snap([Make.Adapter(1)], [Make.Route("10.1.0.0", 16, "192.168.1.1", routeMetric: 50)]),

@@ -25,6 +25,7 @@ internal static class CimMutationBackend
         Invoke(session, "MSFT_NetRoute", "Create",
             Str("DestinationPrefix", $"{op.Destination}/{op.PrefixLength}"),
             Num("InterfaceIndex", interfaceIndex),
+            Family(op.Destination.AddressFamily == AddressFamily.InterNetworkV6 ? 23 : FamilyIPv4),
             Str("NextHop", op.NextHop.ToString()),
             Str("PolicyStore", PersistentStore),
             CimMethodParameter.Create("RouteMetric", (ushort)op.RouteMetric, CimType.UInt16, CimFlags.In));
@@ -95,7 +96,7 @@ internal static class CimMutationBackend
             {
                 Str("IPAddress", a.Address.ToString()),
                 Num("InterfaceIndex", interfaceIndex),
-                Num("AddressFamily", FamilyIPv4),
+                Family(FamilyIPv4),
                 CimMethodParameter.Create("PrefixLength", (byte)a.PrefixLength, CimType.UInt8, CimFlags.In),
             };
             if (i == 0 && op.Gateway is not null)
@@ -160,6 +161,9 @@ internal static class CimMutationBackend
     }
 
     private static CimMethodParameter Str(string name, string value) => CimMethodParameter.Create(name, value, CimType.String, CimFlags.In);
+
+    /// <summary>The CIM class MSFT_NetRoute and MSFT_NetIPAddress declare AddressFamily as UInt16. Another type gives "Type mismatch".</summary>
+    private static CimMethodParameter Family(uint code) => CimMethodParameter.Create("AddressFamily", (ushort)code, CimType.UInt16, CimFlags.In);
 
     private static CimMethodParameter Num(string name, uint value) => CimMethodParameter.Create(name, value, CimType.UInt32, CimFlags.In);
 

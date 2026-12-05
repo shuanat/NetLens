@@ -33,8 +33,8 @@ internal static class Make
             [.. (gateways ?? ["192.168.1.1"]).Select(IPAddress.Parse)],
             [.. (dns ?? ["8.8.8.8"]).Select(IPAddress.Parse)]);
 
-    public static RouteEntry Route(string net, int len, string hop, ulong luid = 1, uint routeMetric = 0, bool? persistent = null) =>
-        new(IPAddress.Parse(net), len, IPAddress.Parse(hop), (uint)luid, luid, routeMetric, 25, 3, persistent, 0);
+    public static RouteEntry Route(string net, int len, string hop, ulong luid = 1, uint routeMetric = 0, bool? persistent = null, int protocol = 3) =>
+        new(IPAddress.Parse(net), len, IPAddress.Parse(hop), (uint)luid, luid, routeMetric, 25, protocol, persistent, 0);
 
     public static NetworkSnapshot Snapshot(IEnumerable<AdapterInfo>? adapters = null, IEnumerable<RouteEntry>? routes = null, DateTimeOffset? at = null) =>
         new(NetworkSnapshot.CurrentSchemaVersion, at ?? new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero), "TESTPC",

@@ -15,6 +15,11 @@ public static class SnapshotRestorePlanner
         ArgumentNullException.ThrowIfNull(current);
         ArgumentNullException.ThrowIfNull(target);
 
+        // Windows owns the routes with protocol Local (the subnet, the host, and the broadcast of an address).
+        // A change of the address makes or deletes them. The planner does not touch them.
+        current = current with { Routes = [.. current.Routes.Where(IsManaged)] };
+        target = target with { Routes = [.. target.Routes.Where(IsManaged)] };
+
         var ops = new List<NetworkOperation>();
         var currentAdapters = current.Adapters.ToDictionary(a => a.InterfaceLuid);
 
@@ -58,6 +63,10 @@ public static class SnapshotRestorePlanner
 
         return ops;
     }
+
+    private const int ProtocolLocal = 2;
+
+    private static bool IsManaged(RouteEntry route) => route.Protocol != ProtocolLocal;
 
     private static bool SameKey(RouteEntry a, RouteEntry b) =>
         a.InterfaceLuid == b.InterfaceLuid && a.PrefixLength == b.PrefixLength && a.Destination.Equals(b.Destination) && a.NextHop.Equals(b.NextHop);
