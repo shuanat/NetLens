@@ -1,0 +1,14 @@
+name: Идея
+description: Предложение новой возможности
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Какую задачу нужно решить
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Как вы решаете её сейчас

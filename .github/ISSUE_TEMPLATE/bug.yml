@@ -1,0 +1,34 @@
+name: Ошибка
+description: Программа работает неправильно
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Версия (тег или коммит)
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Версия Windows
+      placeholder: Windows 11 23H2, x64
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Шаги воспроизведения
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Ожидалось и получилось
+    validations:
+      required: true
+  - type: textarea
+    id: export
+    attributes:
+      label: Текстовый экспорт (по желанию)
+      description: Проверьте перед публикацией: в нём имя узла, адаптеры, адреса, маршруты.
