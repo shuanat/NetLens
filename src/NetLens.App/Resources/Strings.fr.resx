@@ -14,11 +14,11 @@
   <data name="TabRoutes" xml:space="preserve"><value>Routes</value></data>
   <data name="TabPacket" xml:space="preserve"><value>Où va le paquet</value></data>
   <data name="TabJournal" xml:space="preserve"><value>Journal et instantanés</value></data>
-  <data name="ShowServiceAdapters" xml:space="preserve"><value>Afficher les interfaces de service (sans pile IP)</value></data>
+  <data name="ShowServiceAdapters" xml:space="preserve"><value>Afficher les adaptateurs sans pile IP (adaptateurs de service)</value></data>
   <data name="ColName" xml:space="preserve"><value>Nom</value></data>
   <data name="ColType" xml:space="preserve"><value>Type</value></data>
   <data name="ColStatus" xml:space="preserve"><value>État</value></data>
-  <data name="ColIndex" xml:space="preserve"><value>Idx</value></data>
+  <data name="ColIndex" xml:space="preserve"><value>Index</value></data>
   <data name="ColMac" xml:space="preserve"><value>MAC</value></data>
   <data name="ColSpeed" xml:space="preserve"><value>Mbit/s</value></data>
   <data name="ColMetricV4" xml:space="preserve"><value>Métrique v4</value></data>
@@ -32,8 +32,8 @@
   <data name="ColAdapter" xml:space="preserve"><value>Adaptateur</value></data>
   <data name="ColRouteMetric" xml:space="preserve"><value>Métrique de route</value></data>
   <data name="ColInterfaceMetric" xml:space="preserve"><value>Métrique d'interface</value></data>
-  <data name="ColTotal" xml:space="preserve"><value>Totale</value></data>
-  <data name="ColFamily" xml:space="preserve"><value>Famille</value></data>
+  <data name="ColTotal" xml:space="preserve"><value>Métrique totale</value></data>
+  <data name="ColFamily" xml:space="preserve"><value>Version IP</value></data>
   <data name="ColTotalMetric" xml:space="preserve"><value>Métrique totale</value></data>
   <data name="NoAdapters" xml:space="preserve"><value>Aucun adaptateur réseau à afficher</value></data>
   <data name="Filter" xml:space="preserve"><value>Filtre :</value></data>
@@ -45,17 +45,17 @@
   <data name="RouteLabel" xml:space="preserve"><value>Route :</value></data>
   <data name="AdapterLabel" xml:space="preserve"><value>Adaptateur :</value></data>
   <data name="SourceIp" xml:space="preserve"><value>IP source :</value></data>
-  <data name="CandidatesHeader" xml:space="preserve"><value>Candidates (la route choisie par le système est en surbrillance) :</value></data>
-  <data name="StatusNoData" xml:space="preserve"><value>Aucune donnée chargée</value></data>
-  <data name="StatusReading" xml:space="preserve"><value>Lecture…</value></data>
+  <data name="CandidatesHeader" xml:space="preserve"><value>Routes candidates (la route choisie par Windows est en surbrillance) :</value></data>
+  <data name="StatusNoData" xml:space="preserve"><value>Aucune donnée. Cliquez sur « Actualiser ».</value></data>
+  <data name="StatusReading" xml:space="preserve"><value>Lecture des données réseau…</value></data>
   <data name="StatusSnapshot" xml:space="preserve"><value>Instantané : {0:T}, adaptateurs {1}, routes {2}</value></data>
   <data name="StatusSaved" xml:space="preserve"><value>Enregistré : {0}</value></data>
-  <data name="ExportError" xml:space="preserve"><value>Export : {0}</value></data>
+  <data name="ExportError" xml:space="preserve"><value>Erreur d'export : {0}</value></data>
   <data name="FilterJson" xml:space="preserve"><value>JSON (*.json)|*.json</value></data>
   <data name="FilterText" xml:space="preserve"><value>Texte (*.txt)|*.txt</value></data>
   <data name="PacketRouteFailed" xml:space="preserve"><value>Impossible d'obtenir la route : {0}</value></data>
   <data name="PacketIface" xml:space="preserve"><value>{0} (index {1})</value></data>
-  <data name="PacketIfaceOnly" xml:space="preserve"><value>interface {0}</value></data>
+  <data name="PacketIfaceOnly" xml:space="preserve"><value>adaptateur {0}</value></data>
   <data name="PacketOnLink" xml:space="preserve"><value>on-link (direct)</value></data>
   <data name="PacketVia" xml:space="preserve"><value>{0} via {1}</value></data>
   <data name="PacketNoRoute" xml:space="preserve"><value>Route introuvable</value></data>
@@ -63,35 +63,35 @@
   <data name="AddRoute" xml:space="preserve"><value>Ajouter une route…</value></data>
   <data name="DeleteRoute" xml:space="preserve"><value>Supprimer la route</value></data>
   <data name="ChangeRouteMetric" xml:space="preserve"><value>Modifier la métrique de la route…</value></data>
-  <data name="SetInterfaceMetric" xml:space="preserve"><value>Métrique d'interface…</value></data>
-  <data name="SetMtu" xml:space="preserve"><value>MTU…</value></data>
-  <data name="SetDns" xml:space="preserve"><value>Serveurs DNS…</value></data>
-  <data name="SetStaticIp" xml:space="preserve"><value>IP statique…</value></data>
-  <data name="EnableDhcp" xml:space="preserve"><value>Utiliser DHCP</value></data>
+  <data name="SetInterfaceMetric" xml:space="preserve"><value>Définir la métrique d'interface…</value></data>
+  <data name="SetMtu" xml:space="preserve"><value>Définir le MTU…</value></data>
+  <data name="SetDns" xml:space="preserve"><value>Définir les serveurs DNS…</value></data>
+  <data name="SetStaticIp" xml:space="preserve"><value>Définir une adresse IP statique…</value></data>
+  <data name="EnableDhcp" xml:space="preserve"><value>Utiliser DHCP pour les adresses IP</value></data>
   <data name="FieldDestination" xml:space="preserve"><value>Destination (adresse/préfixe)</value></data>
   <data name="FieldNextHop" xml:space="preserve"><value>Prochain saut</value></data>
   <data name="FieldMetric" xml:space="preserve"><value>Métrique</value></data>
   <data name="FieldMetricAuto" xml:space="preserve"><value>Métrique (vide = automatique)</value></data>
-  <data name="FieldPersistent" xml:space="preserve"><value>Conserver après redémarrage (persistent) : oui/non</value></data>
+  <data name="FieldPersistent" xml:space="preserve"><value>Conserver après redémarrage : oui/non</value></data>
   <data name="FieldMtu" xml:space="preserve"><value>MTU (IPv4)</value></data>
-  <data name="FieldDns" xml:space="preserve"><value>Serveurs DNS (séparés par des virgules, vide = réinitialiser)</value></data>
+  <data name="FieldDns" xml:space="preserve"><value>Serveurs DNS (séparés par des virgules ; vide = obtenir automatiquement)</value></data>
   <data name="FieldAddresses" xml:space="preserve"><value>Adresses IPv4 (adresse/préfixe, séparées par des virgules)</value></data>
-  <data name="FieldGateway" xml:space="preserve"><value>Passerelle (facultatif)</value></data>
-  <data name="YesWords" xml:space="preserve"><value>oui;o;true;1</value></data>
+  <data name="FieldGateway" xml:space="preserve"><value>Passerelle par défaut (facultative)</value></data>
+  <data name="YesWords" xml:space="preserve"><value>oui;o;yes;y;true;1</value></data>
   <data name="Ok" xml:space="preserve"><value>OK</value></data>
   <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
   <data name="ErrSelectAdapter" xml:space="preserve"><value>Sélectionnez d'abord un adaptateur.</value></data>
   <data name="ErrSelectRoute" xml:space="preserve"><value>Sélectionnez d'abord une route.</value></data>
   <data name="ErrNoSnapshot" xml:space="preserve"><value>Actualisez d'abord les données.</value></data>
   <data name="ErrBadAddress" xml:space="preserve"><value>Ce n'est pas une adresse IP : {0}</value></data>
-  <data name="ErrBadPrefix" xml:space="preserve"><value>Ce n'est pas une adresse/préfixe valide : {0}</value></data>
+  <data name="ErrBadPrefix" xml:space="preserve"><value>Format « adresse/préfixe » invalide : {0}</value></data>
   <data name="ErrBadNumber" xml:space="preserve"><value>Ce n'est pas un nombre valide : {0}</value></data>
-  <data name="PreviewTitle" xml:space="preserve"><value>Vérifier la modification</value></data>
+  <data name="PreviewTitle" xml:space="preserve"><value>Aperçu de la modification</value></data>
   <data name="PreviewExpected" xml:space="preserve"><value>Résultat attendu</value></data>
   <data name="PreviewIssues" xml:space="preserve"><value>Problèmes et avertissements</value></data>
   <data name="PreviewCommands" xml:space="preserve"><value>Commandes équivalentes (le programme ne les exécute pas)</value></data>
-  <data name="PreviewAdminNote" xml:space="preserve"><value>Windows demande les droits d'administrateur seulement après « Appliquer ».</value></data>
-  <data name="AutoRollback" xml:space="preserve"><value>Annuler automatiquement si je ne confirme pas</value></data>
+  <data name="PreviewAdminNote" xml:space="preserve"><value>Windows demande les droits d'administrateur uniquement après un clic sur « Appliquer ».</value></data>
+  <data name="AutoRollback" xml:space="preserve"><value>Revenir automatiquement en arrière si je ne clique pas sur « Conserver la modification »</value></data>
   <data name="AutoRollbackSeconds" xml:space="preserve"><value>Secondes :</value></data>
   <data name="Apply" xml:space="preserve"><value>Appliquer</value></data>
   <data name="SeverityError" xml:space="preserve"><value>Erreur</value></data>
@@ -105,19 +105,19 @@
   <data name="DiffAdapterAdded" xml:space="preserve"><value>Adaptateur ajouté : {0}</value></data>
   <data name="DiffAdapterRemoved" xml:space="preserve"><value>Adaptateur supprimé : {0}</value></data>
   <data name="ChangeRunning" xml:space="preserve"><value>Application de la modification…</value></data>
-  <data name="ChangeCancelled" xml:space="preserve"><value>Annulé par l'utilisateur.</value></data>
-  <data name="ChangeRejected" xml:space="preserve"><value>L'assistant a refusé la modification : {0}</value></data>
-  <data name="ChangeFailed" xml:space="preserve"><value>La modification a échoué : {0}</value></data>
-  <data name="BannerAwaiting" xml:space="preserve"><value>Modification appliquée. Annulation automatique dans {0} s sans confirmation.</value></data>
-  <data name="BannerAwaitingNoTimer" xml:space="preserve"><value>Modification appliquée. Conservez-la ou annulez-la.</value></data>
+  <data name="ChangeCancelled" xml:space="preserve"><value>Modification annulée par l'utilisateur. Le réseau n'a pas changé.</value></data>
+  <data name="ChangeRejected" xml:space="preserve"><value>Le composant auxiliaire a refusé la modification : {0}</value></data>
+  <data name="ChangeFailed" xml:space="preserve"><value>Impossible de lancer la modification : {0}</value></data>
+  <data name="BannerAwaiting" xml:space="preserve"><value>Modification appliquée. Le programme revient en arrière dans {0} s. Pour l'éviter, cliquez sur « Conserver la modification ».</value></data>
+  <data name="BannerAwaitingNoTimer" xml:space="preserve"><value>Modification appliquée. Cliquez sur « Conserver la modification » ou « Revenir en arrière maintenant ».</value></data>
   <data name="Confirm" xml:space="preserve"><value>Conserver la modification</value></data>
-  <data name="RollbackNow" xml:space="preserve"><value>Annuler maintenant</value></data>
+  <data name="RollbackNow" xml:space="preserve"><value>Revenir en arrière maintenant</value></data>
   <data name="ResultConfirmed" xml:space="preserve"><value>La modification est conservée.</value></data>
-  <data name="ResultRolledBack" xml:space="preserve"><value>La modification a été annulée.</value></data>
-  <data name="ResultAutoRolledBack" xml:space="preserve"><value>Pas de confirmation. Le programme a annulé la modification automatiquement.</value></data>
-  <data name="ResultFailed" xml:space="preserve"><value>La modification a échoué : {0}</value></data>
-  <data name="RollbackIncomplete" xml:space="preserve"><value>L'annulation est incomplète. Vérifiez le réseau manuellement. {0}</value></data>
-  <data name="JournalWriteError" xml:space="preserve"><value>Erreur du fichier journal : {0}</value></data>
+  <data name="ResultRolledBack" xml:space="preserve"><value>Retour arrière effectué : la modification est annulée.</value></data>
+  <data name="ResultAutoRolledBack" xml:space="preserve"><value>Aucune confirmation reçue à temps. Le programme est revenu automatiquement à l'état précédent.</value></data>
+  <data name="ResultFailed" xml:space="preserve"><value>La modification n'a pas abouti : {0}</value></data>
+  <data name="RollbackIncomplete" xml:space="preserve"><value>Le retour arrière n'est pas terminé. Le réseau peut être dans un état partiellement modifié. Vérifiez les paramètres réseau manuellement. Détails : {0}</value></data>
+  <data name="JournalWriteError" xml:space="preserve"><value>Erreur d'écriture du fichier journal : {0}</value></data>
   <data name="JournalHeader" xml:space="preserve"><value>Journal</value></data>
   <data name="SnapshotsHeader" xml:space="preserve"><value>Instantanés</value></data>
   <data name="ColTime" xml:space="preserve"><value>Heure (UTC)</value></data>
@@ -125,16 +125,16 @@
   <data name="ColSnapshot" xml:space="preserve"><value>Instantané</value></data>
   <data name="ColError" xml:space="preserve"><value>Erreur</value></data>
   <data name="ColSize" xml:space="preserve"><value>Taille (octets)</value></data>
-  <data name="ColId" xml:space="preserve"><value>Id</value></data>
-  <data name="RestoreToSnapshot" xml:space="preserve"><value>Revenir à cet instantané…</value></data>
-  <data name="SkippedLines" xml:space="preserve"><value>Lignes de journal ignorées : {0}</value></data>
+  <data name="ColId" xml:space="preserve"><value>ID</value></data>
+  <data name="RestoreToSnapshot" xml:space="preserve"><value>Restaurer le réseau depuis cet instantané…</value></data>
+  <data name="SkippedLines" xml:space="preserve"><value>Le programme a ignoré {0} lignes de journal illisibles.</value></data>
   <data name="RestoreNothing" xml:space="preserve"><value>Le réseau correspond déjà à cet instantané.</value></data>
   <data name="RestoreLoadError" xml:space="preserve"><value>Impossible de charger l'instantané : {0}</value></data>
   <data name="StatusApplied" xml:space="preserve"><value>Appliqué</value></data>
-  <data name="StatusConfirmed" xml:space="preserve"><value>Confirmé</value></data>
-  <data name="StatusRolledBack" xml:space="preserve"><value>Annulé</value></data>
-  <data name="StatusAutoRolledBack" xml:space="preserve"><value>Annulé automatiquement</value></data>
+  <data name="StatusConfirmed" xml:space="preserve"><value>Conservé</value></data>
+  <data name="StatusRolledBack" xml:space="preserve"><value>Retour arrière</value></data>
+  <data name="StatusAutoRolledBack" xml:space="preserve"><value>Retour arrière automatique</value></data>
   <data name="StatusFailed" xml:space="preserve"><value>Échec</value></data>
-  <data name="ChangeBusy" xml:space="preserve"><value>Une autre modification est en cours.</value></data>
-  <data name="HelperMissing" xml:space="preserve"><value>Le fichier de l'assistant est introuvable.</value></data>
+  <data name="ChangeBusy" xml:space="preserve"><value>Une autre modification est en cours. Attendez qu'elle se termine.</value></data>
+  <data name="HelperMissing" xml:space="preserve"><value>Le fichier du composant auxiliaire (NetLens.Helper.exe) est introuvable. Sans lui, le programme ne peut pas modifier le réseau.</value></data>
 </root>
