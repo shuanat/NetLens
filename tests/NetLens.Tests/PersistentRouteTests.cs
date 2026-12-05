@@ -1,4 +1,5 @@
 using System.Net;
+using NetLens.Core.Changes;
 using NetLens.Core.Models;
 using NetLens.Core.Reading;
 
@@ -49,4 +50,38 @@ public class PersistentRouteTests
         var keys = new CimPersistentRouteSource().ReadPersistentRoutes();
         Assert.All(keys, k => Assert.InRange(k.PrefixLength, 0, 128));
     }
+}
+
+public class RouteExeFallbackTests
+{
+    [Fact]
+    public void AddArguments_AreSeparateItems_WithTheMaskOfThePrefix()
+    {
+        var op = new AddRouteOperation(1, IPAddress.Parse("203.0.113.0"), 24, IPAddress.Parse("198.51.100.1"), 50, true);
+        Assert.Equal(["-p", "add", "203.0.113.0", "mask", "255.255.255.0", "198.51.100.1", "metric", "50", "if", "3"], RouteExeFallback.AddArguments(op, 3));
+    }
+
+    [Theory]
+    [InlineData(0, "0.0.0.0")]
+    [InlineData(1, "128.0.0.0")]
+    [InlineData(20, "255.255.240.0")]
+    [InlineData(32, "255.255.255.255")]
+    public void DeleteArguments_UseTheRightMask(int prefix, string mask)
+    {
+        var op = new DeleteRouteOperation(1, IPAddress.Parse("10.0.0.0"), prefix, IPAddress.Parse("192.168.1.1"), true);
+        var args = RouteExeFallback.DeleteArguments(op, 7);
+        Assert.Equal(mask, args[4]);
+        Assert.Equal(["-p", "delete", "10.0.0.0", "mask", mask, "192.168.1.1", "if", "7"], args);
+    }
+
+    [Fact]
+    public void Ipv6_IsRefused()
+    {
+        var op = new AddRouteOperation(1, IPAddress.Parse("2001:db8::"), 32, IPAddress.Parse("fe80::1"), 5, true);
+        Assert.Throws<InvalidOperationException>(() => RouteExeFallback.AddArguments(op, 3));
+    }
+
+    [Fact]
+    public void ExePath_IsInTheSystemFolder() =>
+        Assert.Equal(Path.Combine(Environment.SystemDirectory, "route.exe"), RouteExeFallback.ExePath);
 }

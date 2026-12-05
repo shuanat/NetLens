@@ -21,6 +21,24 @@ internal static class CimMutationBackend
 
     public static void AddPersistentRoute(uint interfaceIndex, AddRouteOperation op)
     {
+        try
+        {
+            AddPersistentRouteWithCim(interfaceIndex, op);
+        }
+        catch (CimException ex) when (ex.NativeErrorCode == NativeErrorCode.InvalidParameter)
+        {
+            // Windows 11 build 26300 refuses PersistentStore in CIM, also for the PowerShell cmdlet New-NetRoute.
+            if (op.Destination.AddressFamily != AddressFamily.InterNetwork)
+            {
+                throw new InvalidOperationException("This build of Windows does not support persistent IPv6 routes.", ex);
+            }
+
+            RouteExeFallback.Run(RouteExeFallback.AddArguments(op, interfaceIndex));
+        }
+    }
+
+    private static void AddPersistentRouteWithCim(uint interfaceIndex, AddRouteOperation op)
+    {
         using var session = CimAccess.OpenSession();
         Invoke(session, "MSFT_NetRoute", "Create",
             Str("DestinationPrefix", $"{op.Destination}/{op.PrefixLength}"),
