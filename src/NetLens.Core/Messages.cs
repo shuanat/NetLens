@@ -111,6 +111,7 @@ public static class CoreMessages
         ["B.Routes"] = "Routes: {0}",
         ["B.Neighbors"] = "Neighbors: {0}",
         ["B.Nrpt"] = "NRPT rules: {0}",
+        ["PR.AdapterMissing"] = "The adapter \"{0}\" of the profile is not on this computer. The program skipped it.",
         ["W.Block"] = "The rule \"{0}\" blocks this traffic. A block rule wins over an allow rule.",
         ["W.Allow"] = "The rule \"{0}\" allows this traffic. No matching rule blocks it.",
         ["W.Unknown"] = "The program cannot decide. The rule \"{0}\" can apply, but it has a condition that the program cannot check (for example a user, a service, a package, an ICMP type, or a name like Internet).",

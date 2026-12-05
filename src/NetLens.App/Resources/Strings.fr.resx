@@ -263,4 +263,5 @@
   <data name="M.W.DefaultAllowOut" xml:space="preserve"><value>Aucune règle ne correspond. Le profil {0} autorise le trafic sortant par défaut.</value></data>
   <data name="M.W.FirewallOff" xml:space="preserve"><value>Le pare-feu est désactivé pour le profil {0}. Il ne bloque rien.</value></data>
   <data name="M.W.ProgramSpecific" xml:space="preserve"><value>{0} règles pour ce trafic sont liées à un programme. Aucun programme n'est indiqué, donc elles n'ont pas été utilisées.</value></data>
+  <data name="M.PR.AdapterMissing" xml:space="preserve"><value>L'adaptateur « {0} » du profil n'existe pas sur cet ordinateur. Le programme l'a ignoré.</value></data>
 </root>

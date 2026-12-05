@@ -263,4 +263,5 @@
   <data name="M.W.DefaultAllowOut" xml:space="preserve"><value>Ninguna regla coincide. El perfil {0} permite el tráfico saliente de forma predeterminada.</value></data>
   <data name="M.W.FirewallOff" xml:space="preserve"><value>El firewall está desactivado para el perfil {0}. No bloquea nada.</value></data>
   <data name="M.W.ProgramSpecific" xml:space="preserve"><value>{0} reglas para este tráfico son de un solo programa. No se indicó ningún programa, así que no se usaron.</value></data>
+  <data name="M.PR.AdapterMissing" xml:space="preserve"><value>El adaptador «{0}» del perfil no existe en este equipo. El programa lo omitió.</value></data>
 </root>

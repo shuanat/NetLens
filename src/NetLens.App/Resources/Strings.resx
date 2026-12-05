@@ -263,4 +263,5 @@
   <data name="M.W.DefaultAllowOut" xml:space="preserve"><value>No rule matches. The profile {0} allows outbound traffic by default.</value></data>
   <data name="M.W.FirewallOff" xml:space="preserve"><value>The firewall is off for the profile {0}. It blocks nothing.</value></data>
   <data name="M.W.ProgramSpecific" xml:space="preserve"><value>{0} rules that match this traffic are for one program. You gave no program, so the program did not use them.</value></data>
+  <data name="M.PR.AdapterMissing" xml:space="preserve"><value>The adapter "{0}" of the profile is not on this computer. The program skipped it.</value></data>
 </root>

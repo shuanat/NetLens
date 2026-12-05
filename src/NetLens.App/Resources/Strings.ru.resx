@@ -263,4 +263,5 @@
   <data name="M.W.DefaultAllowOut" xml:space="preserve"><value>Подходящих правил нет. Профиль {0} по умолчанию разрешает исходящий трафик.</value></data>
   <data name="M.W.FirewallOff" xml:space="preserve"><value>Файрвол выключен для профиля {0}. Он ничего не блокирует.</value></data>
   <data name="M.W.ProgramSpecific" xml:space="preserve"><value>Правил для этого трафика, привязанных к одной программе: {0}. Программа не указана, поэтому они не использованы.</value></data>
+  <data name="M.PR.AdapterMissing" xml:space="preserve"><value>Адаптера «{0}» из профиля нет на этом компьютере. Программа его пропустила.</value></data>
 </root>

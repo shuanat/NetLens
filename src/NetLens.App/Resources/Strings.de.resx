@@ -263,4 +263,5 @@
   <data name="M.W.DefaultAllowOut" xml:space="preserve"><value>Keine Regel passt. Das Profil {0} lässt ausgehenden Datenverkehr standardmäßig zu.</value></data>
   <data name="M.W.FirewallOff" xml:space="preserve"><value>Die Firewall ist für das Profil {0} ausgeschaltet. Sie blockiert nichts.</value></data>
   <data name="M.W.ProgramSpecific" xml:space="preserve"><value>{0} Regeln für diesen Datenverkehr gelten nur für ein Programm. Es wurde kein Programm angegeben, deshalb wurden sie nicht verwendet.</value></data>
+  <data name="M.PR.AdapterMissing" xml:space="preserve"><value>Der Adapter „{0}“ des Profils ist auf diesem Computer nicht vorhanden. Das Programm hat ihn übersprungen.</value></data>
 </root>

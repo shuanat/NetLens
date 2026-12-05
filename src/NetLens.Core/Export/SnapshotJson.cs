@@ -8,6 +8,9 @@ public static class SnapshotJson
 {
     private static readonly JsonSerializerOptions Options = Create();
 
+    /// <summary>The same options for other files of the program (for example the profiles).</summary>
+    internal static JsonSerializerOptions SharedOptions => Options;
+
     private static JsonSerializerOptions Create()
     {
         var options = new JsonSerializerOptions { WriteIndented = true };
