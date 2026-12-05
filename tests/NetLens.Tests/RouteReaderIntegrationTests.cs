@@ -13,7 +13,7 @@ public class RouteReaderIntegrationTests
     {
         var expected = ReadFromPowerShell();
         var actual = new IpHelperRouteReader().ReadRoutes()
-            .Select(r => (r.DestinationPrefix, Hop(r.NextHop.ToString()), (int)r.InterfaceIndex, (int)r.RouteMetric))
+            .Select(r => (r.DestinationPrefix, Hop(r.NextHop.ToString()), (int)r.InterfaceIndex, (int)r.RouteMetric, (int)(r.InterfaceMetric ?? 0)))
             .OrderBy(x => x)
             .ToList();
 
@@ -23,9 +23,9 @@ public class RouteReaderIntegrationTests
 
     private static string Hop(string s) => s.Split('%')[0];
 
-    private static List<(string, string, int, int)> ReadFromPowerShell()
+    private static List<(string, string, int, int, int)> ReadFromPowerShell()
     {
-        const string cmd = "Get-NetRoute -PolicyStore ActiveStore | Select-Object DestinationPrefix,NextHop,InterfaceIndex,RouteMetric | ConvertTo-Json -Compress";
+        const string cmd = "Get-NetRoute -PolicyStore ActiveStore | Select-Object DestinationPrefix,NextHop,InterfaceIndex,RouteMetric,InterfaceMetric | ConvertTo-Json -Compress";
         var psi = new ProcessStartInfo("powershell.exe", $"-NoProfile -NonInteractive -Command \"{cmd}\"")
         {
             RedirectStandardOutput = true,
@@ -40,7 +40,8 @@ public class RouteReaderIntegrationTests
             .Select(e => (Norm(e.GetProperty("DestinationPrefix").GetString()!),
                           Hop(e.GetProperty("NextHop").GetString()!),
                           e.GetProperty("InterfaceIndex").GetInt32(),
-                          e.GetProperty("RouteMetric").GetInt32()))
+                          e.GetProperty("RouteMetric").GetInt32(),
+                          e.GetProperty("InterfaceMetric").GetInt32()))
             .ToList();
     }
 

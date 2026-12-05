@@ -22,3 +22,4 @@ dotnet_diagnostic.CA1416.severity = error
 
 [tests/**.cs]
 dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1859.severity = none
