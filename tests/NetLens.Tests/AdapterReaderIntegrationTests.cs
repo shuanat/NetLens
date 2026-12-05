@@ -14,10 +14,19 @@ public class AdapterReaderIntegrationTests
     public void ReadAdapters_ContainsGetNetAdapter()
     {
         using var doc = RunPowerShell("Get-NetAdapter -IncludeHidden:$false | Select-Object Name,ifIndex,MacAddress,Status | ConvertTo-Json -Compress");
+        // GetIfTable2 видит только компартмент по умолчанию: адаптеры без IP-интерфейса в нём
+        // (например, контейнерные vNIC компартмента HCN) в таблицу не попадают.
+        using var ipIf = RunPowerShell("Get-NetIPInterface -ErrorAction SilentlyContinue | Select-Object -ExpandProperty InterfaceIndex | ConvertTo-Json -Compress");
+        var visible = Items(ipIf).Select(x => x.GetUInt32()).ToHashSet();
         var byIndex = Adapters.ToDictionary(a => a.InterfaceIndex);
         foreach (var e in Items(doc))
         {
             var index = e.GetProperty("ifIndex").GetUInt32();
+            if (!visible.Contains(index))
+            {
+                continue;
+            }
+
             Assert.True(byIndex.TryGetValue(index, out var a), $"нет адаптера {index}");
             Assert.Equal(e.GetProperty("Name").GetString(), a!.Name);
             Assert.Equal(e.GetProperty("MacAddress").GetString(), a.MacAddress);
