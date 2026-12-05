@@ -24,6 +24,26 @@ internal static unsafe class SockAddrHelper
         }
     }
 
+    /// <summary>Строит SOCKADDR_INET из IPAddress (IPv4 или IPv6).</summary>
+    public static SOCKADDR_INET From(IPAddress address)
+    {
+        var sa = default(SOCKADDR_INET);
+        var bytes = new Span<byte>(&sa, sizeof(SOCKADDR_INET));
+        if (address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+        {
+            MemoryMarshal.Write(bytes, AfInet);
+            address.TryWriteBytes(bytes.Slice(4, 4), out _);
+        }
+        else
+        {
+            MemoryMarshal.Write(bytes, AfInet6);
+            address.TryWriteBytes(bytes.Slice(8, 16), out _);
+            MemoryMarshal.Write(bytes.Slice(24, 4), (uint)address.ScopeId);
+        }
+
+        return sa;
+    }
+
     private static (IPAddress, uint) ParseV6(ReadOnlySpan<byte> bytes)
     {
         var scope = MemoryMarshal.Read<uint>(bytes.Slice(24, 4));
