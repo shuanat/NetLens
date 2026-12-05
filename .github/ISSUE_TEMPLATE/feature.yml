@@ -1,14 +1,14 @@
-name: Идея
-description: Предложение новой возможности
+name: Idea
+description: Suggest a new function
 labels: [enhancement]
 body:
   - type: textarea
     id: problem
     attributes:
-      label: Какую задачу нужно решить
+      label: Which problem must the function solve?
     validations:
       required: true
   - type: textarea
     id: current
     attributes:
-      label: Как вы решаете её сейчас
+      label: How do you solve the problem now?

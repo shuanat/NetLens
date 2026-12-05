@@ -1,10 +1,12 @@
-# Участие в проекте
+# Contributions
 
-## Кто что может
-- **Разработка закрыта.** Код в репозиторий вносит только владелец. Pull request от посторонних не принимаются и закрываются автоматически, форки для собственного использования в рамках [лицензии](LICENSE) допустимы.
-- **Issue открыты всем.** Баги, идеи, вопросы и запросы коммерческой лицензии принимаются через шаблоны issue.
+## What you can do
+- **Closed development.** Only the owner adds code to the repository. The owner does not accept pull requests from other people. A workflow closes these pull requests automatically.
+- **Issues are open to everyone.** Use the issue templates to report errors, to suggest ideas, to ask questions, and to ask for a commercial license.
+- You can fork the repository for your own use, as the [license](LICENSE) permits.
 
-## Как завести хороший issue
-- **Баг:** версия (коммит или тег), версия Windows, что сделали, что ожидали, что получили. Для сетевых проблем приложите текстовый экспорт («Экспорт текста») после удаления того, что считаете конфиденциальным: в нём имя узла, адаптеры, адреса и маршруты.
-- **Идея:** какую задачу решает, как вы решаете её сейчас.
-- Один issue — одна тема. Перед созданием поищите дубликат.
+## How to write a good issue
+- **Error report:** Give the version (tag or commit) and the Windows version. Tell what you did, what you expected, and what happened.
+- **Network problem:** Attach the text export from NetLens. Before you attach it, remove all data that you consider confidential. The export contains the machine name, the adapters, the addresses, and the routes.
+- **Idea:** Tell which problem the idea solves and how you solve the problem now.
+- Write one topic for each issue. Search for a duplicate before you create an issue.

@@ -1,18 +1,22 @@
-# Коммерческое использование
+# Commercial use
 
-NetLens распространяется по лицензии [PolyForm Noncommercial 1.0.0](LICENSE).
+NetLens uses the [PolyForm Noncommercial 1.0.0](LICENSE) license.
 
-## Бесплатно
-- Личное использование физическим лицом: дом, хобби, учёба, исследования, личные проекты без коммерческого применения.
-- Образовательные учреждения, благотворительные и некоммерческие организации, государственные учреждения (как сказано в тексте лицензии).
+## Free use
+- A person can use NetLens for personal purposes: at home, for hobby projects, for study, and for research without a commercial goal.
+- Educational institutions, charities, non-profit organizations, and government institutions can use NetLens. The text of the license gives the exact rules.
 
-## Платно (нужна отдельная коммерческая лицензия)
-- Использование в компании или для заработка: на рабочих машинах, в администрировании сетей клиентов, внутри коммерческого продукта или услуги.
-- Это относится и к сотруднику, который запускает NetLens на рабочем компьютере по рабочей задаче: такое использование коммерческое, даже если вы установили программу сами.
+## Paid use (a commercial license is necessary)
+- Use in a company or to earn money. Examples: use on work computers, network administration for customers, and use inside a commercial product or service.
+- An employee who runs NetLens on a work computer for a work task uses it commercially. This is also true if the employee installs NetLens without help from the company.
 
-Если сомневаетесь, считайте использование коммерческим и обратитесь к автору.
+If you are not sure, treat the use as commercial and contact the author.
 
-## Как получить коммерческую лицензию
-Откройте issue с шаблоном «Коммерческая лицензия» в этом репозитории: укажите организацию, число рабочих мест и сценарий. Не публикуйте в issue конфиденциальные данные. Автор ответит в issue и предложит способ связи для договора. Цены и условия пока не определены.
+## How to get a commercial license
+1. Open an issue in this repository. Use the template "Commercial license".
+2. Give the name of the organization, the number of seats, and the use case. Do not put confidential data in the issue.
+3. The author answers in the issue and gives a way to contact them for the contract.
 
-Этот документ не является юридической консультацией. Юридически значим только текст [LICENSE](LICENSE) и отдельный договор на коммерческую лицензию.
+The author did not set prices and terms yet.
+
+This document is not legal advice. Only the text of [LICENSE](LICENSE) and a separate commercial contract have legal force.

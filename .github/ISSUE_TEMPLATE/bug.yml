@@ -1,34 +1,34 @@
-name: Ошибка
-description: Программа работает неправильно
+name: Error report
+description: The program does not work correctly
 labels: [bug]
 body:
   - type: input
     id: version
     attributes:
-      label: Версия (тег или коммит)
+      label: Version (tag or commit)
     validations:
       required: true
   - type: input
     id: windows
     attributes:
-      label: Версия Windows
+      label: Windows version
       placeholder: Windows 11 23H2, x64
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Шаги воспроизведения
+      label: Steps to reproduce the problem
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: Ожидалось и получилось
+      label: What you expected and what happened
     validations:
       required: true
   - type: textarea
     id: export
     attributes:
-      label: Текстовый экспорт (по желанию)
-      description: Проверьте перед публикацией: в нём имя узла, адаптеры, адреса, маршруты.
+      label: Text export (optional)
+      description: Check the text before you publish it. It contains the machine name, the adapters, the addresses, and the routes.

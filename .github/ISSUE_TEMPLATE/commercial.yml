@@ -1,23 +1,23 @@
-name: Коммерческая лицензия
-description: Запрос на использование в бизнесе
+name: Commercial license
+description: Request to use NetLens in a business
 labels: [license]
 body:
   - type: markdown
     attributes:
-      value: Не указывайте конфиденциальные данные и контакты. Автор ответит в этом issue.
+      value: Do not write confidential data or contact details in this issue. The author answers in this issue.
   - type: input
     id: org
     attributes:
-      label: Организация
+      label: Organization
     validations:
       required: true
   - type: input
     id: seats
     attributes:
-      label: Число рабочих мест
+      label: Number of seats
     validations:
       required: true
   - type: textarea
     id: usecase
     attributes:
-      label: Сценарий использования
+      label: Use case

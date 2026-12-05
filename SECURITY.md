@@ -1,9 +1,12 @@
-# Безопасность
+# Security
 
-Не публикуйте уязвимости в открытых issue.
+Do not report security problems in a public issue.
 
-Сообщите о проблеме через **Private vulnerability reporting** на вкладке Security этого репозитория («Report a vulnerability»). Укажите версию, шаги воспроизведения и влияние.
+Use **Private vulnerability reporting** on the Security tab of this repository ("Report a vulnerability"). Give the version, the steps to reproduce the problem, and the effect.
 
-Особенно важны: повышение прав через помощника/службу с правами администратора, обход подтверждения изменений, потеря сетевой связности без возможности отката.
+These problems are very important:
+- Privilege escalation through a helper or a service that has administrator rights.
+- A bypass of the confirmation of a change.
+- A loss of network connection that the user cannot roll back.
 
-Поддерживается только последняя версия из ветки `main`.
+Only the latest version on the `main` branch has support.

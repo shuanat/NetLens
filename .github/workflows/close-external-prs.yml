@@ -15,5 +15,5 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
         run: |
-          gh pr comment "$PR" --repo "$REPO" --body "Спасибо! Проект не принимает pull request от посторонних: разработку ведёт только владелец. Опишите идею или ошибку в issue, см. CONTRIBUTING.md."
+          gh pr comment "$PR" --repo "$REPO" --body "Thank you. This project does not accept pull requests from other people. Only the owner develops the code. Describe your idea or error in an issue. See CONTRIBUTING.md."
           gh pr close "$PR" --repo "$REPO"
