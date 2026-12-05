@@ -16,3 +16,7 @@ CancelMibChangeNotify2
 InitializeIpForwardEntry
 GetExtendedTcpTable
 GetExtendedUdpTable
+GetIpForwardEntry2
+SetIpForwardEntry2
+GetIpInterfaceEntry
+ConvertInterfaceLuidToIndex

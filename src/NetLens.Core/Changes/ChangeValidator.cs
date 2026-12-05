@@ -122,8 +122,8 @@ public static class ChangeValidator
 
     private static bool RequireRoute(NetworkSnapshot state, ulong luid, IPAddress destination, int prefix, IPAddress nextHop, Action<string> error)
     {
-        // shortcut: only routes that the snapshot shows can change. Routes that are only in PersistentStore are not visible,
-        // because the reader does not read PersistentStore yet. Remove this limit in stage 2 step 4.
+        // shortcut: only routes that the snapshot shows can change. A route that is only in PersistentStore is not in the snapshot,
+        // because the reader marks IsPersistent for active routes only. Remove this limit when the reader lists persistent-only routes.
         if (FindRoute(state, luid, destination, prefix, nextHop) is null)
         {
             error($"The route {destination}/{prefix} through {nextHop} does not exist on this interface.");

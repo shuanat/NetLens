@@ -47,6 +47,7 @@ public sealed class ChangeExecutor(INetworkMutationBackend backend, TimeProvider
     private int applied;
     private ITimer? timer;
     private string? applyError;
+    private bool failedOperationIsMultiStep;
 
     public ExecutionState State
     {
@@ -93,6 +94,9 @@ public sealed class ChangeExecutor(INetworkMutationBackend backend, TimeProvider
             catch (Exception ex)
             {
                 applyError = $"Operation {i + 1} failed: {ex.Message}";
+
+                // A multi-step operation can stop half done. Its inverse restores the whole configuration, so run it too.
+                failedOperationIsMultiStep = changePlan.Operations[i] is SetStaticIpOperation or EnableDhcpOperation;
                 await RollBackAsync(ExecutionState.Failed).ConfigureAwait(false);
                 return (await completion.Task.ConfigureAwait(false)).State;
             }
@@ -158,7 +162,7 @@ public sealed class ChangeExecutor(INetworkMutationBackend backend, TimeProvider
         var errors = new List<string>();
         var incomplete = false;
         var steps = plan!.StepRollbacks;
-        for (var i = applied - 1; i >= 0; i--)
+        for (var i = (failedOperationIsMultiStep ? applied : applied - 1); i >= 0; i--)
         {
             if (steps[i] is not { } inverse)
             {

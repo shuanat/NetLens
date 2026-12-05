@@ -12,7 +12,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
-        var vm = new MainViewModel(new IpHelperAdapterReader(), new IpHelperRouteReader(), new IpHelperOsRouteLookup())
+        var vm = new MainViewModel(new IpHelperAdapterReader(), new PersistentAwareRouteReader(new IpHelperRouteReader(), new CimPersistentRouteSource()), new IpHelperOsRouteLookup())
         {
             PickSavePath = PickSavePath,
         };

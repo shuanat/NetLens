@@ -161,6 +161,26 @@ public class ChangeExecutorTests
     }
 
     [Fact]
+    public async Task FailureOfMultiStepOperation_AlsoRunsItsInverse()
+    {
+        var plan = ChangePlanner.Plan(State(),
+        [
+            new SetInterfaceMtuOperation(1, System.Net.Sockets.AddressFamily.InterNetwork, 1400),
+            new SetStaticIpOperation(1, [new(IPAddress.Parse("192.168.1.20"), 24)], IPAddress.Parse("192.168.1.1")),
+        ]);
+        var backend = new FakeBackend();
+        backend.FailOnCall.Add(2);
+        var executor = new ChangeExecutor(backend, new FakeTimeProvider());
+
+        await executor.ApplyAsync(plan, Timeout, CancellationToken.None);
+
+        // Call 3 restores the half-done static configuration. Call 4 undoes the MTU change.
+        Assert.Equal(plan.StepRollbacks[1], backend.Calls[2]);
+        Assert.Equal(plan.StepRollbacks[0], backend.Calls[3]);
+        Assert.Equal(ExecutionState.Failed, executor.State);
+    }
+
+    [Fact]
     public async Task FailureOnFirstOperation_UndoesNothing()
     {
         var backend = new FakeBackend();

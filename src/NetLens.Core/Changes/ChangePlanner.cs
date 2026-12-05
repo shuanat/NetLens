@@ -153,7 +153,7 @@ public static class ChangePlanner
     internal static string Describe(NetworkOperation operation, NetworkSnapshot state)
     {
         var name = state.Adapters.First(a => a.InterfaceLuid == operation.InterfaceLuid).Name;
-        string Store(bool persistent) => persistent ? "PersistentStore" : "ActiveStore";
+        string Store(bool persistent) => persistent ? "PersistentStore (also ActiveStore)" : "ActiveStore";
         string Num(uint n) => n.ToString(CultureInfo.InvariantCulture);
         string Family(AddressFamily f) => f == AddressFamily.InterNetwork ? "IPv4" : "IPv6";
 
