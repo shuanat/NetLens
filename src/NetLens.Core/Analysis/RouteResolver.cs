@@ -30,7 +30,10 @@ public sealed class RouteResolver(IRouteReader routes, IOsRouteLookup os)
         }
 
         var selected = candidates.FirstOrDefault(r => IsSame(r, osRoute));
-        var matches = selected is not null && candidates.Count > 0 && ReferenceEquals(selected, candidates[0]);
+        // Равенство по ключу сортировки, а не по ссылке: при ничьей ОС могла выбрать любого из равных.
+        var matches = selected is not null && candidates.Count > 0
+            && candidates[0].PrefixLength == selected.PrefixLength
+            && candidates[0].TotalMetric == selected.TotalMetric;
         return new RouteDecision(destination, true, selected, osRoute.SourceAddress, osRoute.InterfaceIndex,
             candidates, Explain(osRoute, selected, candidates, matches), matches);
     }
