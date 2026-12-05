@@ -113,6 +113,76 @@
                     </DataGrid>
                 </DockPanel>
             </TabItem>
+
+            <TabItem Header="Куда пойдёт пакет">
+                <DockPanel DataContext="{Binding PacketPath}" Margin="12">
+                    <StackPanel DockPanel.Dock="Top">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Адрес назначения:" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBox Width="280" Text="{Binding DestinationText, UpdateSourceTrigger=PropertyChanged}">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Enter" Command="{Binding CheckCommand}" />
+                                </TextBox.InputBindings>
+                            </TextBox>
+                            <Button Content="Проверить" Command="{Binding CheckCommand}" Margin="8,0,0,0" Padding="14,3" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Hint}" Foreground="#FF8A6D00" Margin="0,6,0,0" TextWrapping="Wrap"
+                                   Visibility="{Binding HasHint, Converter={StaticResource BoolToVisibility}}" />
+                        <TextBlock Margin="0,10,0,0" Foreground="Gray" TextWrapping="Wrap"
+                                   Text="Анализируется только IP-маршрутизация; правила DNS (NRPT) и фильтры файрвола не учитываются." />
+                    </StackPanel>
+
+                    <StackPanel Margin="0,14,0,0" Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition /><RowDefinition /><RowDefinition />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="Маршрут:" FontWeight="SemiBold" Margin="0,0,12,4" />
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Summary}" />
+                            <TextBlock Grid.Row="1" Text="Адаптер:" FontWeight="SemiBold" Margin="0,0,12,4" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding AdapterText}" />
+                            <TextBlock Grid.Row="2" Text="Source IP:" FontWeight="SemiBold" Margin="0,0,12,4" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SourceText}" />
+                        </Grid>
+                        <TextBlock Text="{Binding Reason}" TextWrapping="Wrap" Margin="0,6,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Mismatch}" Value="True">
+                                            <Setter Property="Foreground" Value="#FFB45309" />
+                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Text="Кандидаты (выбранный ОС маршрут выделен):" FontWeight="SemiBold" Margin="0,14,0,4" />
+                        <DataGrid ItemsSource="{Binding Candidates}" AutoGenerateColumns="False" IsReadOnly="True"
+                                  HeadersVisibility="Column" MaxHeight="320" CanUserSortColumns="False">
+                            <DataGrid.RowStyle>
+                                <Style TargetType="DataGridRow">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsOsChoice}" Value="True">
+                                            <Setter Property="Background" Value="#FFD7F0DC" />
+                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.RowStyle>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Назначение" Binding="{Binding Destination}" />
+                                <DataGridTextColumn Header="Next hop" Binding="{Binding NextHop}" />
+                                <DataGridTextColumn Header="Адаптер" Binding="{Binding Adapter}" />
+                                <DataGridTextColumn Header="Итоговая метрика" Binding="{Binding TotalMetric}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </DockPanel>
+            </TabItem>
         </TabControl>
     </DockPanel>
 </Window>

@@ -22,9 +22,10 @@ public sealed class MainViewModel : ViewModelBase
     private bool showServiceAdapters;
     private Dictionary<ulong, string> adapterNames = [];
 
-    public MainViewModel(IAdapterReader adapterReader, IRouteReader routeReader)
+    public MainViewModel(IAdapterReader adapterReader, IRouteReader routeReader, IOsRouteLookup osLookup)
     {
         builder = new NetworkSnapshotBuilder(adapterReader, routeReader);
+        PacketPath = new PacketPathViewModel(routeReader, osLookup, () => adapterNames);
         selectedAdapterChoice = AdapterChoices[0];
         AdaptersView = CollectionViewSource.GetDefaultView(Adapters);
         AdaptersView.Filter = o => ShowServiceAdapters || o is AdapterRow { IsService: false };
@@ -39,6 +40,7 @@ public sealed class MainViewModel : ViewModelBase
     /// <summary>Вызывается представлением: (предложенное имя, фильтр) → выбранный путь или null.</summary>
     public Func<string, string, string?>? PickSavePath { get; set; }
 
+    public PacketPathViewModel PacketPath { get; }
     public ObservableCollection<AdapterRow> Adapters { get; } = [];
     public ObservableCollection<RouteRow> Routes { get; } = [];
     public ObservableCollection<Finding> Findings { get; } = [];

@@ -1,6 +1,7 @@
 using System.Windows;
 using Microsoft.Win32;
 using NetLens.App.ViewModels;
+using NetLens.Core.Analysis;
 using NetLens.Core.Reading;
 
 namespace NetLens.App;
@@ -11,7 +12,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
-        var vm = new MainViewModel(new IpHelperAdapterReader(), new IpHelperRouteReader())
+        var vm = new MainViewModel(new IpHelperAdapterReader(), new IpHelperRouteReader(), new IpHelperOsRouteLookup())
         {
             PickSavePath = PickSavePath,
         };

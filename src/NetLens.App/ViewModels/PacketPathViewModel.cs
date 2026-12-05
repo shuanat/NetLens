@@ -1,0 +1,103 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using NetLens.App.Mvvm;
+using NetLens.Core.Analysis;
+using NetLens.Core.Models;
+using NetLens.Core.Reading;
+
+namespace NetLens.App.ViewModels;
+
+public sealed record CandidateRow(string Destination, string NextHop, string Adapter, uint? TotalMetric, bool IsOsChoice);
+
+/// <summary>Панель «Куда пойдёт пакет» (F-05).</summary>
+public sealed class PacketPathViewModel : ViewModelBase
+{
+    private readonly RouteResolver resolver;
+    private readonly Func<IReadOnlyDictionary<ulong, string>> adapterNames;
+    private string destinationText = string.Empty;
+    private string? hint;
+    private bool hasResult;
+    private string summary = string.Empty;
+    private string adapterText = string.Empty;
+    private string sourceText = string.Empty;
+    private string reason = string.Empty;
+    private bool mismatch;
+
+    public PacketPathViewModel(IRouteReader routes, IOsRouteLookup os, Func<IReadOnlyDictionary<ulong, string>> adapterNames)
+    {
+        resolver = new RouteResolver(routes, os);
+        this.adapterNames = adapterNames;
+        CheckCommand = new RelayCommand(CheckAsync);
+    }
+
+    public RelayCommand CheckCommand { get; }
+    public ObservableCollection<CandidateRow> Candidates { get; } = [];
+
+    public string DestinationText { get => destinationText; set => Set(ref destinationText, value); }
+    public string? Hint { get => hint; private set { if (Set(ref hint, value)) { OnPropertyChanged(nameof(HasHint)); } } }
+    public bool HasHint => Hint is not null;
+    public bool HasResult { get => hasResult; private set => Set(ref hasResult, value); }
+    public string Summary { get => summary; private set => Set(ref summary, value); }
+    public string AdapterText { get => adapterText; private set => Set(ref adapterText, value); }
+    public string SourceText { get => sourceText; private set => Set(ref sourceText, value); }
+    public string Reason { get => reason; private set => Set(ref reason, value); }
+
+    /// <summary>Выбор ОС не совпал с собственной оценкой (R-02).</summary>
+    public bool Mismatch { get => mismatch; private set => Set(ref mismatch, value); }
+
+    private async Task CheckAsync()
+    {
+        if (!AddressInput.TryParse(DestinationText, out var address, out var problem))
+        {
+            Hint = problem;
+            HasResult = false;
+            return;
+        }
+
+        Hint = null;
+        RouteDecision decision;
+        try
+        {
+            decision = await Task.Run(() => resolver.Resolve(address!));
+        }
+        catch (InvalidOperationException ex)
+        {
+            Hint = $"Не удалось получить маршрут: {ex.Message}";
+            HasResult = false;
+            return;
+        }
+
+        Show(decision);
+    }
+
+    private void Show(RouteDecision d)
+    {
+        var names = adapterNames();
+        string Name(ulong luid, uint index) =>
+            names.TryGetValue(luid, out var n) ? $"{n} (индекс {index})" : $"интерфейс {index}";
+
+        Candidates.Clear();
+        foreach (var c in d.Candidates)
+        {
+            Candidates.Add(new CandidateRow(
+                c.DestinationPrefix,
+                c.NextHop.ToString(),
+                names.GetValueOrDefault(c.InterfaceLuid, c.InterfaceIndex.ToString(CultureInfo.InvariantCulture)),
+                c.TotalMetric,
+                ReferenceEquals(c, d.Selected)));
+        }
+
+        Summary = !d.Found
+            ? "Маршрут не найден"
+            : d.Selected is { } s
+                ? string.Create(CultureInfo.InvariantCulture, $"{s.DestinationPrefix} через {(IsOnLink(s) ? "on-link (напрямую)" : s.NextHop.ToString())}")
+                : "Маршрут выбран ОС, но не найден в таблице";
+        AdapterText = d.Selected is { } sel ? Name(sel.InterfaceLuid, sel.InterfaceIndex) : (d.InterfaceIndex is { } i ? $"интерфейс {i}" : "—");
+        SourceText = d.SourceAddress?.ToString() ?? "—";
+        Reason = d.Reason;
+        Mismatch = d.Found && !d.MatchesOsDecision;
+        HasResult = true;
+    }
+
+    private static bool IsOnLink(RouteEntry r) => r.NextHop.Equals(System.Net.IPAddress.Any) || r.NextHop.Equals(System.Net.IPAddress.IPv6Any);
+}

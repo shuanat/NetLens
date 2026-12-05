@@ -110,3 +110,24 @@ public class ConflictDetectorTests
         Assert.Empty(ConflictDetector.Analyze(
             [A(1, "Ethernet", addrs: ("192.168.1.10", 24)), A(2, "Wi-Fi", addrs: ("192.168.2.10", 24))], []));
 }
+
+public class AddressInputTests
+{
+    [Theory]
+    [InlineData("8.8.8.8", true)]
+    [InlineData("  192.168.1.1  ", true)]
+    [InlineData("2001:4860:4860::8888", true)]
+    [InlineData("fe80::1", true)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    [InlineData("1", false)]
+    [InlineData("8.8.8", false)]
+    [InlineData("example.com", false)]
+    [InlineData("999.1.1.1", false)]
+    public void TryParse(string? text, bool ok)
+    {
+        Assert.Equal(ok, AddressInput.TryParse(text, out var address, out var hint));
+        Assert.Equal(ok, address is not null);
+        Assert.Equal(!ok, hint is not null);
+    }
+}
