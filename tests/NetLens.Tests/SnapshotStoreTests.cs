@@ -66,15 +66,46 @@ public class SnapshotStoreTests
     {
         using var dir = new TempDir();
         var clock = new FakeTimeProvider(T0);
-        var store = new SnapshotStore(dir.Path, maxSnapshots: 3, time: clock);
+        var store = new SnapshotStore(dir.Path, maxSnapshots: SnapshotStore.MinSnapshots, time: clock);
         var ids = new List<string>();
-        for (var i = 0; i < 5; i++)
+        for (var i = 0; i < SnapshotStore.MinSnapshots + 3; i++)
         {
             ids.Add(store.Save(Make.Snapshot()));
             clock.Advance(TimeSpan.FromSeconds(1));
         }
 
-        Assert.Equal([ids[4], ids[3], ids[2]], store.List().Select(s => s.Id));
+        Assert.Equal(ids.AsEnumerable().Reverse().Take(SnapshotStore.MinSnapshots), store.List().Select(s => s.Id));
+    }
+
+    // A rollback needs the "before" snapshot. A tiny limit would delete it when the next snapshot is saved.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(SnapshotStore.MinSnapshots - 1)]
+    [InlineData(0)]
+    [InlineData(-5)]
+    public void Constructor_RejectsLimitBelowMinimum(int limit)
+    {
+        using var dir = new TempDir();
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SnapshotStore(dir.Path, maxSnapshots: limit));
+    }
+
+    [Fact]
+    public void Retention_NeverDeletesSnapshotJustSaved_EvenWithClockGoingBack()
+    {
+        using var dir = new TempDir();
+        var clock = new SettableTimeProvider(T0);
+        var store = new SnapshotStore(dir.Path, time: clock);
+        for (var i = 0; i < 100; i++)
+        {
+            store.Save(Make.Snapshot());
+            clock.Now = clock.Now.AddSeconds(1);
+        }
+
+        clock.Now = T0.AddDays(-1);
+        var older = store.Save(Make.Snapshot());
+
+        Assert.True(store.TryLoad(older, out _, out _));
     }
 
     [Fact]

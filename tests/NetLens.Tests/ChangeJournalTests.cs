@@ -132,3 +132,69 @@ public class ChangeJournalTests
         Assert.Single(journal.ReadAll().Entries);
     }
 }
+
+public class ChangeJournalCrashAndConcurrencyTests
+{
+    private static readonly DateTimeOffset T0 = new(2026, 3, 4, 5, 6, 7, TimeSpan.Zero);
+
+    // A crash can leave a partial last line. The next entry must stay readable.
+    [Fact]
+    public void Append_AfterPartialLastLine_KeepsNewEntryReadable()
+    {
+        using var dir = new TempDir();
+        var path = dir.File("j.jsonl");
+        var journal = new ChangeJournal(path, new FakeTimeProvider(T0));
+        journal.Append(Guid.NewGuid(), "before crash", null, ChangeStatus.Applied);
+        File.AppendAllText(path, "{\"ChangeId\":\"5b0e");
+
+        journal.Append(Guid.NewGuid(), "after crash", null, ChangeStatus.Applied);
+
+        var read = journal.ReadAll();
+        Assert.Equal(["before crash", "after crash"], read.Entries.Select(e => e.Operation));
+        Assert.Equal(1, read.SkippedLines);
+    }
+
+    [Fact]
+    public void Append_AfterCompleteLines_AddsNoEmptyLines()
+    {
+        using var dir = new TempDir();
+        var path = dir.File("j.jsonl");
+        var journal = new ChangeJournal(path, new FakeTimeProvider(T0));
+
+        for (var i = 0; i < 3; i++)
+        {
+            journal.Append(Guid.NewGuid(), "op" + i, null, ChangeStatus.Applied);
+        }
+
+        Assert.Equal(3, File.ReadAllLines(path).Length);
+        Assert.All(File.ReadAllLines(path), l => Assert.False(string.IsNullOrWhiteSpace(l)));
+    }
+
+    // The UI and the helper write to the same file. Each of them has its own ChangeJournal object.
+    [Fact]
+    public void Append_FromTwoJournalObjectsInParallel_LosesNoEntry()
+    {
+        using var dir = new TempDir();
+        var path = dir.File("j.jsonl");
+        var ui = new ChangeJournal(path, new FakeTimeProvider(T0));
+        var helper = new ChangeJournal(path, new FakeTimeProvider(T0));
+        const int PerWriter = 300;
+
+        Parallel.Invoke(
+            () => Write(ui, "ui", PerWriter),
+            () => Write(helper, "helper", PerWriter));
+
+        var read = new ChangeJournal(path).ReadAll();
+        Assert.Equal(0, read.SkippedLines);
+        Assert.Equal(PerWriter, read.Entries.Count(e => e.Operation.StartsWith("ui", StringComparison.Ordinal)));
+        Assert.Equal(PerWriter, read.Entries.Count(e => e.Operation.StartsWith("helper", StringComparison.Ordinal)));
+    }
+
+    private static void Write(ChangeJournal journal, string name, int count)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            journal.Append(Guid.NewGuid(), $"{name}-{i}", null, ChangeStatus.Applied);
+        }
+    }
+}

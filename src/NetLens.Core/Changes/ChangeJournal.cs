@@ -1,3 +1,4 @@
+using System.Security.AccessControl;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -31,6 +32,7 @@ public sealed record JournalReadResult(IReadOnlyList<JournalEntry> Entries, int 
 /// The change journal. The format is JSON Lines and the journal is append-only. The code never edits old entries.
 /// The journal skips a line that it cannot read (for example, an interrupted write or a manual edit) and counts it.
 /// The journal reads all other lines.
+/// If a crash leaves a partial last line, the next append starts a new line. The partial line does not damage the new entry.
 /// </summary>
 public sealed class ChangeJournal
 {
@@ -80,8 +82,13 @@ public sealed class ChangeJournal
                 Directory.CreateDirectory(dir);
             }
 
-            using var stream = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite, 1, FileOptions.WriteThrough);
-            stream.Write(line);
+            // A crash can leave a last line without a line break. Start a new line, so the new entry stays readable.
+            // Another process can write between this check and the write. The worst result is an empty line, and the reader skips it.
+            var data = EndsWithPartialLine(path) ? [(byte)'\n', .. line] : line;
+            // Open with the AppendData right only. Then Windows adds each write at the end of the file in one atomic step.
+            // FileMode.Append is not enough: .NET remembers the end of the file at open time, so two writers can overwrite each other.
+            using var stream = new FileInfo(path).Create(FileMode.OpenOrCreate, FileSystemRights.AppendData, FileShare.ReadWrite, 1, FileOptions.WriteThrough, fileSecurity: null);
+            stream.Write(data);
             stream.Flush(flushToDisk: true);
         }
 
@@ -126,6 +133,25 @@ public sealed class ChangeJournal
             .GroupBy(e => e.ChangeId)
             .Select(g => g.Last())
             .OrderByDescending(e => e.TimestampUtc)];
+
+    private static bool EndsWithPartialLine(string path)
+    {
+        try
+        {
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            if (stream.Length == 0)
+            {
+                return false;
+            }
+
+            stream.Seek(-1, SeekOrigin.End);
+            return stream.ReadByte() != '\n';
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return false;
+        }
+    }
 
     private static JournalEntry? TryParse(string line)
     {

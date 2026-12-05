@@ -21,17 +21,23 @@ public sealed partial class SnapshotStore
     private const int IdTimeLength = 19;
     private const long MaxFileBytes = 64L * 1024 * 1024;
 
+    /// <summary>
+    /// The smallest allowed limit. A change needs its "before" snapshot for a rollback.
+    /// A small limit can delete that snapshot when the code saves the next one.
+    /// </summary>
+    public const int MinSnapshots = 10;
+
     private readonly string directory;
     private readonly int maxSnapshots;
     private readonly TimeProvider clock;
     private readonly Lock gate = new();
 
     /// <param name="directory">The folder for the snapshot files.</param>
-    /// <param name="maxSnapshots">The number of newest snapshots to keep. The minimum is 1.</param>
+    /// <param name="maxSnapshots">The number of newest snapshots to keep. The minimum is <see cref="MinSnapshots"/>.</param>
     public SnapshotStore(string directory, int maxSnapshots = 100, TimeProvider? time = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(directory);
-        ArgumentOutOfRangeException.ThrowIfLessThan(maxSnapshots, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxSnapshots, MinSnapshots);
         this.directory = directory;
         this.maxSnapshots = maxSnapshots;
         clock = time ?? TimeProvider.System;

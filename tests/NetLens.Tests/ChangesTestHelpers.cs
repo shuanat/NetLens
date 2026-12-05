@@ -15,6 +15,14 @@ internal sealed class TempDir : IDisposable
     public void Dispose() => dir.Delete(recursive: true);
 }
 
+/// <summary>A clock that a test can set to any time, also to an earlier time. FakeTimeProvider cannot go back.</summary>
+internal sealed class SettableTimeProvider(DateTimeOffset now) : TimeProvider
+{
+    public DateTimeOffset Now { get; set; } = now;
+
+    public override DateTimeOffset GetUtcNow() => Now;
+}
+
 internal static class Make
 {
     public static AdapterInfo Adapter(ulong luid, string name = "Ethernet", string status = "Up", uint metric = 25, uint mtu = 1500,
