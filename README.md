@@ -2,19 +2,35 @@
 
 NetLens is a Windows application. It shows and analyzes the local network: adapters, route tables, and the path of a packet.
 
-## What NetLens does (version 0.1, read only)
+## What NetLens does
 - It shows a list of network adapters: state, MAC address, metrics, MTU, addresses, gateways, and DNS servers.
 - It shows the IPv4 and IPv6 route tables. You can sort and filter the tables.
 - It answers the question "Where does the packet go?". It shows the route that Windows selects, the adapter, the source IP address, the reason, and the other candidate routes.
 - It shows warnings: more than one default route, routes on an inactive interface, and subnets that overlap. The warnings also cover WSL, Docker, Hyper-V, and VPN adapters.
 - It exports the state to JSON and to text.
+- It changes network settings: routes (active and persistent), interface metric, MTU, DNS servers, static IPv4 address, and DHCP.
+- The user interface is in English, Ukrainian, Russian, French, German, and Spanish.
 
-NetLens runs without administrator rights. It does not change the network settings. It does not send data to the network.
+## How a change works
+1. You choose a change. NetLens shows a preview of the commands and the expected difference.
+2. NetLens saves a snapshot of the old state. You can restore the network from a snapshot later.
+3. Windows shows the UAC prompt. NetLens starts a small helper program (`NetLens.Helper.exe`) with administrator rights. The helper makes the change.
+4. NetLens starts an automatic rollback timer. Click "Keep the change" to stop the timer. If you do not click, or if the window closes, the helper rolls the change back.
+5. NetLens writes every change to a journal.
+
+The window runs without administrator rights. NetLens does not send data to the network.
+
+## Security note
+- Keep NetLens in a folder that a normal user cannot change, for example `C:\Program Files\NetLens`. If another program can replace `NetLens.Helper.exe`, that program gets administrator rights after you accept the UAC prompt.
+- NetLens does not sign its files yet. The owner plans to sign them before the first stable release.
+- On Windows 11 build 26300, Windows refuses persistent routes in its CIM interface. NetLens then uses `route.exe` for IPv4 routes. Persistent IPv6 routes do not work on this build.
 
 ## Project structure
 - `src/NetLens.Core` reads the network state (IP Helper API), analyzes it, and exports it. It has no user interface.
+- `src/NetLens.Helper` is the helper program that runs with administrator rights and makes the changes.
 - `src/NetLens.App` is the WPF user interface.
 - `tests/NetLens.Tests` has the unit tests and the integration tests. The integration tests read the real system.
+- `tests/Stand` is a program for the change scenarios on a test virtual machine. Do not run it on a work machine.
 
 ## Build
 You need Windows 10 or Windows 11 (x64) and the .NET 10 SDK.
