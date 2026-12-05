@@ -204,4 +204,33 @@ public class FirewallReaderTests(Xunit.Abstractions.ITestOutputHelper output)
             Assert.NotEqual(FirewallVerdictKind.Blocked, verdict.Kind);
         }
     }
+
+    // T-20, step 2. The script sets NETLENS_T20_TARGET (address:port) and NETLENS_T20_EXPECT (Blocked or NotBlocked).
+    // Without them the test does nothing.
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void Live_T20_TargetVerdict_MatchesTheExpectationOfTheScript()
+    {
+        var target = Environment.GetEnvironmentVariable("NETLENS_T20_TARGET");
+        var expect = Environment.GetEnvironmentVariable("NETLENS_T20_EXPECT");
+        if (string.IsNullOrEmpty(target) || string.IsNullOrEmpty(expect))
+        {
+            return;
+        }
+
+        var parts = target.Split(':');
+        var query = new FirewallQuery(FirewallDirection.Outbound, "TCP", System.Net.IPAddress.Parse(parts[0]), RemotePort: int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture));
+        var verdict = FirewallEvaluator.Evaluate(new FirewallReader().Read(), query);
+
+        output.WriteLine($"target={target} expect={expect} verdict={verdict.Kind} rule={verdict.Rule?.DisplayName}");
+        if (expect == "Blocked")
+        {
+            Assert.Equal(FirewallVerdictKind.Blocked, verdict.Kind);
+            Assert.Equal("NetLens-T20-Test", verdict.Rule?.DisplayName);
+        }
+        else
+        {
+            Assert.NotEqual(FirewallVerdictKind.Blocked, verdict.Kind);
+        }
+    }
 }
