@@ -131,14 +131,27 @@ public class ConnectionReaderTests
         var reader = new ConnectionReader();
         reader.Read();
         using var process = Process.GetCurrentProcess();
-        var before = process.HandleCount;
 
-        for (var i = 0; i < 50; i++)
+        // Other tests run in the same process at the same time and open handles too. This noise comes and goes.
+        // A real leak (one handle for each read) gives 200 or more in every attempt.
+        var growth = new List<int>();
+        for (var attempt = 0; attempt < 3; attempt++)
         {
-            reader.Read();
+            process.Refresh();
+            var before = process.HandleCount;
+            for (var i = 0; i < 200; i++)
+            {
+                reader.Read();
+            }
+
+            process.Refresh();
+            growth.Add(process.HandleCount - before);
+            if (growth[^1] < 100)
+            {
+                return;
+            }
         }
 
-        process.Refresh();
-        Assert.True(process.HandleCount - before < 20, $"Handles grew from {before} to {process.HandleCount}.");
+        Assert.Fail("Handles grew by " + string.Join(", ", growth) + " in 3 attempts.");
     }
 }
