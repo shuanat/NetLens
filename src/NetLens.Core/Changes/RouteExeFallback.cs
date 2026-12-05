@@ -7,9 +7,9 @@ using System.Net.Sockets;
 namespace NetLens.Core.Changes;
 
 /// <summary>
-/// A fallback for persistent IPv4 routes. On some builds of Windows (26H2, build 26300) the CIM method
-/// MSFT_NetRoute.Create gives "Invalid parameter PolicyStore PersistentStore" for PersistentStore, but
-/// <c>route.exe -p</c> works. This class runs <c>route.exe</c> from the system folder. It uses no shell.
+/// A fallback for persistent IPv4 routes. On Windows build 26300 the CIM method MSFT_NetRoute.Create
+/// gives "Invalid parameter PolicyStore PersistentStore" for PersistentStore, but <c>route.exe -p</c> works.
+/// The cause is not confirmed. This class runs <c>route.exe</c> from the system folder. It uses no shell.
 /// The arguments are only numbers and IPv4 addresses that <see cref="ChangeValidator"/> checked.
 /// </summary>
 internal static class RouteExeFallback
@@ -31,6 +31,16 @@ internal static class RouteExeFallback
         "-p", "delete", Text(op.Destination), "mask", Mask(op.PrefixLength), Text(op.NextHop),
         "if", interfaceIndex.ToString(CultureInfo.InvariantCulture),
     ];
+
+    /// <summary>
+    /// Change the metric of a persistent route: delete it and add it with the new metric.
+    /// <c>route.exe</c> changes ActiveStore and PersistentStore together.
+    /// </summary>
+    public static void Update(UpdateRouteOperation op, uint interfaceIndex)
+    {
+        Run(DeleteArguments(new DeleteRouteOperation(op.InterfaceLuid, op.Destination, op.PrefixLength, op.NextHop, true), interfaceIndex));
+        Run(AddArguments(new AddRouteOperation(op.InterfaceLuid, op.Destination, op.PrefixLength, op.NextHop, op.NewRouteMetric, true), interfaceIndex));
+    }
 
     public static void Run(IReadOnlyList<string> arguments)
     {

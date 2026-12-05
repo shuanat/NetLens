@@ -27,7 +27,7 @@ internal static class CimMutationBackend
         }
         catch (CimException ex) when (ex.NativeErrorCode == NativeErrorCode.InvalidParameter)
         {
-            // Windows 11 build 26300 refuses PersistentStore in CIM, also for the PowerShell cmdlet New-NetRoute.
+            // On Windows build 26300, CIM refuses PersistentStore. The cause is not confirmed. Use route.exe instead.
             if (op.Destination.AddressFamily != AddressFamily.InterNetwork)
             {
                 throw new InvalidOperationException("This build of Windows does not support persistent IPv6 routes.", ex);
@@ -51,11 +51,24 @@ internal static class CimMutationBackend
 
     public static void UpdatePersistentRoute(uint interfaceIndex, UpdateRouteOperation op)
     {
-        using var session = CimAccess.OpenSession();
-        foreach (var route in FindRoutes(session, interfaceIndex, op.Destination, op.PrefixLength, op.NextHop, PersistentStore))
+        try
         {
-            route.CimInstanceProperties["RouteMetric"].Value = (ushort)op.NewRouteMetric;
-            session.ModifyInstance(CimAccess.Namespace, route, StoreOptions(PersistentStore));
+            using var session = CimAccess.OpenSession();
+            foreach (var route in FindRoutes(session, interfaceIndex, op.Destination, op.PrefixLength, op.NextHop, PersistentStore))
+            {
+                route.CimInstanceProperties["RouteMetric"].Value = (ushort)op.NewRouteMetric;
+                session.ModifyInstance(CimAccess.Namespace, route, StoreOptions(PersistentStore));
+            }
+        }
+        catch (CimException ex) when (ex.NativeErrorCode == NativeErrorCode.InvalidParameter)
+        {
+            // The same refusal as for a new route (Windows 11 build 26300). Use route.exe for IPv4.
+            if (op.Destination.AddressFamily != AddressFamily.InterNetwork)
+            {
+                throw new InvalidOperationException("This build of Windows does not support persistent IPv6 routes.", ex);
+            }
+
+            RouteExeFallback.Update(op, interfaceIndex);
         }
     }
 

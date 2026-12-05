@@ -181,6 +181,24 @@ public class ChangeExecutorTests
     }
 
     [Fact]
+    public async Task FailureOfPersistentRouteOperation_AlsoRunsItsInverse()
+    {
+        // A persistent route changes in two stores. The first store can change before the second one fails.
+        var state = Make.Snapshot([Make.Adapter(1)], [Make.Route("10.5.0.0", 16, "192.168.1.1", persistent: true)]);
+        var plan = ChangePlanner.Plan(state,
+            [new UpdateRouteOperation(1, IPAddress.Parse("10.5.0.0"), 16, IPAddress.Parse("192.168.1.1"), 9, IsPersistent: true)]);
+        Assert.False(plan.HasErrors);
+        var backend = new FakeBackend();
+        backend.FailOnCall.Add(1);
+        var executor = new ChangeExecutor(backend, new FakeTimeProvider());
+
+        await executor.ApplyAsync(plan, Timeout, CancellationToken.None);
+
+        Assert.Equal(2, backend.Calls.Count);
+        Assert.Equal(plan.StepRollbacks[0], backend.Calls[1]);
+    }
+
+    [Fact]
     public async Task FailureOnFirstOperation_UndoesNothing()
     {
         var backend = new FakeBackend();

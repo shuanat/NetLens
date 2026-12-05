@@ -96,7 +96,7 @@ public sealed class ChangeExecutor(INetworkMutationBackend backend, TimeProvider
                 applyError = Msg.Of("E.OpFailed", i + 1, ex.Message);
 
                 // A multi-step operation can stop half done. Its inverse restores the whole configuration, so run it too.
-                failedOperationIsMultiStep = changePlan.Operations[i] is SetStaticIpOperation or EnableDhcpOperation;
+                failedOperationIsMultiStep = IsMultiStep(changePlan.Operations[i]);
                 await RollBackAsync(ExecutionState.Failed).ConfigureAwait(false);
                 return (await completion.Task.ConfigureAwait(false)).State;
             }
@@ -144,6 +144,16 @@ public sealed class ChangeExecutor(INetworkMutationBackend backend, TimeProvider
 
     /// <summary>The client did not confirm and the connection closed. This starts the automatic rollback.</summary>
     public async Task<bool> ConnectionLostAsync() => await RollBackAsync(ExecutionState.AutoRolledBack).ConfigureAwait(false);
+
+    /// <summary>
+    /// A multi-step operation can stop half done: a static configuration, DHCP, or a persistent route (two stores).
+    /// </summary>
+    private static bool IsMultiStep(NetworkOperation operation) => operation switch
+    {
+        SetStaticIpOperation or EnableDhcpOperation => true,
+        AddRouteOperation { IsPersistent: true } or UpdateRouteOperation { IsPersistent: true } or DeleteRouteOperation { IsPersistent: true } => true,
+        _ => false,
+    };
 
     private async Task<bool> RollBackAsync(ExecutionState finalState)
     {
