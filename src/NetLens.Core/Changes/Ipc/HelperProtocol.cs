@@ -2,6 +2,8 @@ using System.Buffers.Binary;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using NetLens.Core.Export;
+using NetLens.Core.Firewall;
+using NetLens.Core.Firewall.Service;
 
 namespace NetLens.Core.Changes.Ipc;
 
@@ -13,6 +15,10 @@ namespace NetLens.Core.Changes.Ipc;
 [JsonDerivedType(typeof(PlanRejected), "rejected")]
 [JsonDerivedType(typeof(Applied), "applied")]
 [JsonDerivedType(typeof(FinalResult), "result")]
+[JsonDerivedType(typeof(WfpApplyRequest), "wfpApply")]
+[JsonDerivedType(typeof(WfpRemoveAllRequest), "wfpRemoveAll")]
+[JsonDerivedType(typeof(WfpSetMonitoringRequest), "wfpMonitoring")]
+[JsonDerivedType(typeof(WfpServiceAnswer), "wfpAnswer")]
 public abstract record HelperMessage;
 
 /// <summary>UI to helper. Only the operations and the timer cross the pipe. The helper builds the plan and the rollback itself.</summary>
@@ -30,6 +36,18 @@ public sealed record PlanRejected(IReadOnlyList<ValidationIssue> Issues) : Helpe
 public sealed record Applied(ExecutionState State, IReadOnlyList<string> PreviewCommands) : HelperMessage;
 
 public sealed record FinalResult(ExecutionResult Result) : HelperMessage;
+
+/// <summary>UI to helper. The helper sends the operations to the control pipe of NetLens.Service. It sends no path and no filter.</summary>
+public sealed record WfpApplyRequest(IReadOnlyList<WfpOperation> Operations, int AutoRollbackSeconds) : HelperMessage;
+
+/// <summary>UI to helper. Delete all objects of NetLens from the Windows Filtering Platform (T-22).</summary>
+public sealed record WfpRemoveAllRequest : HelperMessage;
+
+/// <summary>UI to helper. Turn the packet drop monitoring of the service on or off.</summary>
+public sealed record WfpSetMonitoringRequest(bool Enabled) : HelperMessage;
+
+/// <summary>Helper to UI. The answer of the service: <see cref="ApplyOutcome"/>, <see cref="OkResponse"/>, or <see cref="ErrorResponse"/>.</summary>
+public sealed record WfpServiceAnswer(ServiceMessage Message) : HelperMessage;
 
 /// <summary>Messages are a 4-byte length (little endian) followed by UTF-8 JSON. The limit protects the helper from a large message.</summary>
 public static class HelperProtocol

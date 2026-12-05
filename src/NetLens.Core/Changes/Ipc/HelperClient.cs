@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO.Pipes;
 using System.Security.Principal;
+using NetLens.Core.Firewall.Service;
 using Windows.Win32;
 
 namespace NetLens.Core.Changes.Ipc;
@@ -84,6 +85,23 @@ public sealed class HelperClient : IAsyncDisposable
         await HelperProtocol.WriteAsync(stream, new ApplyRequest(operations, autoRollbackAfter is { } t ? (int)Math.Ceiling(t.TotalSeconds) : null), cancellationToken).ConfigureAwait(false);
         return await HelperProtocol.ReadAsync(stream, cancellationToken).ConfigureAwait(false)
             ?? throw new EndOfStreamException("The helper closed the connection.");
+    }
+
+    /// <summary>
+    /// Sends one command for the service. The helper forwards it to the control pipe and answers with <see cref="WfpServiceAnswer"/>.
+    /// The helper ends after the answer, so one helper handles one command.
+    /// </summary>
+    public async Task<ServiceMessage> SendWfpAsync(HelperMessage request, CancellationToken cancellationToken)
+    {
+        if (request is not (WfpApplyRequest or WfpRemoveAllRequest or WfpSetMonitoringRequest))
+        {
+            throw new ArgumentException("This message is not a command for the service.", nameof(request));
+        }
+
+        await HelperProtocol.WriteAsync(stream, request, cancellationToken).ConfigureAwait(false);
+        return await HelperProtocol.ReadAsync(stream, cancellationToken).ConfigureAwait(false) is WfpServiceAnswer answer
+            ? answer.Message
+            : throw new EndOfStreamException("The helper closed the connection before it sent the answer.");
     }
 
     public Task ConfirmAsync(CancellationToken cancellationToken) => HelperProtocol.WriteAsync(stream, new ConfirmRequest(), cancellationToken);

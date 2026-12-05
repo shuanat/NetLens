@@ -1,3 +1,4 @@
+using NetLens.Core.Firewall.Service;
 using NetLens.Core.Models;
 
 namespace NetLens.Core.Changes.Ipc;
@@ -6,7 +7,7 @@ namespace NetLens.Core.Changes.Ipc;
 /// The logic of the helper process. It treats the client as not trusted: it reads the network itself,
 /// validates the operations again, and builds the plan and the rollback itself.
 /// </summary>
-public sealed class HelperHost(Func<NetworkSnapshot> readState, INetworkMutationBackend backend, TimeProvider? timeProvider = null)
+public sealed class HelperHost(Func<NetworkSnapshot> readState, INetworkMutationBackend backend, TimeProvider? timeProvider = null, IWfpServiceBridge? wfpBridge = null)
 {
     public static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(15);
 
@@ -20,15 +21,25 @@ public sealed class HelperHost(Func<NetworkSnapshot> readState, INetworkMutation
     {
         ArgumentNullException.ThrowIfNull(pipe);
 
-        ApplyRequest request;
+        HelperMessage first;
         try
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeout.CancelAfter(RequestTimeout);
-            request = await HelperProtocol.ReadAsync(pipe, timeout.Token).ConfigureAwait(false) as ApplyRequest
-                ?? throw new InvalidDataException("The first message must be an apply request.");
+            first = await HelperProtocol.ReadAsync(pipe, timeout.Token).ConfigureAwait(false)
+                ?? throw new InvalidDataException("The first message is missing.");
         }
         catch (Exception ex) when (ex is InvalidDataException or IOException or OperationCanceledException or EndOfStreamException)
+        {
+            return ExitProtocolError;
+        }
+
+        if (first is WfpApplyRequest or WfpRemoveAllRequest or WfpSetMonitoringRequest)
+        {
+            return await RunWfpAsync(pipe, first, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (first is not ApplyRequest request)
         {
             return ExitProtocolError;
         }
@@ -76,6 +87,44 @@ public sealed class HelperHost(Func<NetworkSnapshot> readState, INetworkMutation
         var result = await executor.Completion.ConfigureAwait(false);
         await TrySendAsync(pipe, new FinalResult(result)).ConfigureAwait(false);
         return ExitOk;
+    }
+
+    /// <summary>
+    /// Sends one typed command to the service and returns its answer. The helper forwards only the three commands that the
+    /// control pipe allows, and it passes only three types of answer back. It treats the client as not trusted.
+    /// </summary>
+    private async Task<int> RunWfpAsync(Stream pipe, HelperMessage request, CancellationToken cancellationToken)
+    {
+        ServiceMessage command = request switch
+        {
+            WfpApplyRequest apply => new ApplyWfpPlanRequest(apply.Operations, apply.AutoRollbackSeconds),
+            WfpSetMonitoringRequest monitoring => new SetDropMonitoringRequest(monitoring.Enabled),
+            _ => new RemoveAllNetLensObjectsRequest(),
+        };
+
+        ServiceMessage answer;
+        if (wfpBridge is null)
+        {
+            answer = new ErrorResponse(ServiceErrors.Unavailable);
+        }
+        else
+        {
+            try
+            {
+                answer = await wfpBridge.SendAsync(command, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or OperationCanceledException or TimeoutException)
+            {
+                answer = new ErrorResponse(ServiceErrors.Failed);
+            }
+
+            if (answer is not (ApplyOutcome or OkResponse or ErrorResponse))
+            {
+                answer = new ErrorResponse(ServiceErrors.Failed);
+            }
+        }
+
+        return await TrySendAsync(pipe, new WfpServiceAnswer(answer)).ConfigureAwait(false) ? ExitOk : ExitProtocolError;
     }
 
     /// <summary>Wait for Confirm or Rollback. A closed stream, an I/O error, or bad data before the answer starts the automatic rollback.</summary>

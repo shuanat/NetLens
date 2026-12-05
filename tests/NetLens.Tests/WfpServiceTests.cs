@@ -12,15 +12,15 @@ namespace NetLens.Tests;
 
 public sealed class WfpServiceTests
 {
-    private static readonly Guid RuleOne = new(1, 0, 0, [0, 0, 0, 0, 0, 0, 0, 1]);
+    internal static readonly Guid RuleOne = new(1, 0, 0, [0, 0, 0, 0, 0, 0, 0, 1]);
 
-    private static WfpRule Rule(Guid id) => new(
+    internal static WfpRule Rule(Guid id) => new(
         id, "Block TLS", FirewallDirection.Outbound, FirewallAction.Block, WfpProtocol.Tcp,
         null, new WfpAddress(IPAddress.Parse("198.51.100.0"), 24), null, new WfpPortRange(443, 443), null, null);
 
-    private static IReadOnlyList<WfpOperation> AddOne() => [new AddWfpRule(Rule(RuleOne))];
+    internal static IReadOnlyList<WfpOperation> AddOne() => [new AddWfpRule(Rule(RuleOne))];
 
-    private sealed class Fixture : IDisposable
+    internal sealed class Fixture : IDisposable
     {
         public Fixture()
         {
@@ -41,7 +41,7 @@ public sealed class WfpServiceTests
         public void Dispose() => Coordinator.Dispose();
     }
 
-    private sealed class FakeEngine : IWfpEngine
+    internal sealed class FakeEngine : IWfpEngine
     {
         public int Applied { get; private set; }
 
@@ -102,7 +102,7 @@ public sealed class WfpServiceTests
         }
     }
 
-    private sealed class FakeStore : IWfpStateStore
+    internal sealed class FakeStore : IWfpStateStore
     {
         public WfpSnapshot? Saved { get; set; }
 
@@ -119,7 +119,7 @@ public sealed class WfpServiceTests
         }
     }
 
-    private sealed class FakeSource : IFirewallEventSource
+    internal sealed class FakeSource : IFirewallEventSource
     {
         private readonly Channel<FirewallDropEvent> _channel = Channel.CreateUnbounded<FirewallDropEvent>();
 
@@ -728,7 +728,7 @@ public sealed class WfpServiceTests
 
     // ---------- A real pipe ----------
 
-    private static PipeSecurity CurrentUserSecurity()
+    internal static PipeSecurity CurrentUserSecurity()
     {
         var security = new PipeSecurity();
         security.AddAccessRule(new PipeAccessRule(WindowsIdentity.GetCurrent().User!, PipeAccessRights.FullControl, AccessControlType.Allow));

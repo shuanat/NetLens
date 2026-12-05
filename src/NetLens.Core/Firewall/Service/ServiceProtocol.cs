@@ -71,6 +71,9 @@ public static class ServiceErrors
     public const string Forbidden = "forbidden";
     public const string BadSeconds = "bad-seconds";
     public const string Failed = "failed";
+
+    /// <summary>The service is not installed or does not run.</summary>
+    public const string Unavailable = "unavailable";
 }
 
 /// <summary>Messages are a 4-byte length (little endian) followed by UTF-8 JSON. The limit protects the service from a large message.</summary>

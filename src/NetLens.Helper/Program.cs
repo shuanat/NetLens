@@ -2,6 +2,7 @@ using System.Security.Principal;
 using NetLens.Core.Changes;
 using NetLens.Core.Changes.Ipc;
 using NetLens.Core.Export;
+using NetLens.Core.Firewall.Service;
 using NetLens.Core.Reading;
 
 namespace NetLens.Helper;
@@ -44,7 +45,7 @@ internal static class Program
         var builder = new NetworkSnapshotBuilder(
             new IpHelperAdapterReader(),
             new PersistentAwareRouteReader(new IpHelperRouteReader(), new CimPersistentRouteSource()));
-        var host = new HelperHost(builder.Capture, new WindowsMutationBackend());
+        var host = new HelperHost(builder.Capture, new WindowsMutationBackend(), wfpBridge: new WfpServiceAdminBridge());
         return await host.RunAsync(pipe, CancellationToken.None).ConfigureAwait(false);
     }
 
