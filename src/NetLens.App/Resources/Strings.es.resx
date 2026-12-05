@@ -254,4 +254,13 @@
   <data name="EvUnavailable" xml:space="preserve"><value>No se puede suscribir a los eventos del sistema: {0}</value></data>
   <data name="M.B.Neighbors" xml:space="preserve"><value>Vecinos: {0}</value></data>
   <data name="M.B.Nrpt" xml:space="preserve"><value>Reglas NRPT: {0}</value></data>
+  <data name="M.W.Block" xml:space="preserve"><value>La regla «{0}» bloquea este tráfico. Una regla de bloqueo prevalece sobre una de permiso.</value></data>
+  <data name="M.W.Allow" xml:space="preserve"><value>La regla «{0}» permite este tráfico. Ninguna regla coincidente lo bloquea.</value></data>
+  <data name="M.W.Unknown" xml:space="preserve"><value>El programa no puede decidir. La regla «{0}» puede aplicarse, pero tiene una condición que el programa no puede comprobar (por ejemplo un usuario, un servicio, un paquete, un tipo ICMP o un nombre como Internet).</value></data>
+  <data name="M.W.DefaultBlockIn" xml:space="preserve"><value>Ninguna regla coincide. El perfil {0} bloquea el tráfico entrante de forma predeterminada.</value></data>
+  <data name="M.W.DefaultBlockOut" xml:space="preserve"><value>Ninguna regla coincide. El perfil {0} bloquea el tráfico saliente de forma predeterminada.</value></data>
+  <data name="M.W.DefaultAllowIn" xml:space="preserve"><value>Ninguna regla coincide. El perfil {0} permite el tráfico entrante de forma predeterminada.</value></data>
+  <data name="M.W.DefaultAllowOut" xml:space="preserve"><value>Ninguna regla coincide. El perfil {0} permite el tráfico saliente de forma predeterminada.</value></data>
+  <data name="M.W.FirewallOff" xml:space="preserve"><value>El firewall está desactivado para el perfil {0}. No bloquea nada.</value></data>
+  <data name="M.W.ProgramSpecific" xml:space="preserve"><value>{0} reglas para este tráfico son de un solo programa. No se indicó ningún programa, así que no se usaron.</value></data>
 </root>

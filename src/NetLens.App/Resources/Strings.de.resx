@@ -254,4 +254,13 @@
   <data name="EvUnavailable" xml:space="preserve"><value>Die Systemereignisse können nicht abonniert werden: {0}</value></data>
   <data name="M.B.Neighbors" xml:space="preserve"><value>Nachbarn: {0}</value></data>
   <data name="M.B.Nrpt" xml:space="preserve"><value>NRPT-Regeln: {0}</value></data>
+  <data name="M.W.Block" xml:space="preserve"><value>Die Regel „{0}“ blockiert diesen Datenverkehr. Eine Blockierregel hat Vorrang vor einer Zulassungsregel.</value></data>
+  <data name="M.W.Allow" xml:space="preserve"><value>Die Regel „{0}“ lässt diesen Datenverkehr zu. Keine passende Regel blockiert ihn.</value></data>
+  <data name="M.W.Unknown" xml:space="preserve"><value>Das Programm kann nicht entscheiden. Die Regel „{0}“ kann gelten, hat aber eine Bedingung, die das Programm nicht prüfen kann (zum Beispiel Benutzer, Dienst, Paket, ICMP-Typ oder ein Name wie Internet).</value></data>
+  <data name="M.W.DefaultBlockIn" xml:space="preserve"><value>Keine Regel passt. Das Profil {0} blockiert eingehenden Datenverkehr standardmäßig.</value></data>
+  <data name="M.W.DefaultBlockOut" xml:space="preserve"><value>Keine Regel passt. Das Profil {0} blockiert ausgehenden Datenverkehr standardmäßig.</value></data>
+  <data name="M.W.DefaultAllowIn" xml:space="preserve"><value>Keine Regel passt. Das Profil {0} lässt eingehenden Datenverkehr standardmäßig zu.</value></data>
+  <data name="M.W.DefaultAllowOut" xml:space="preserve"><value>Keine Regel passt. Das Profil {0} lässt ausgehenden Datenverkehr standardmäßig zu.</value></data>
+  <data name="M.W.FirewallOff" xml:space="preserve"><value>Die Firewall ist für das Profil {0} ausgeschaltet. Sie blockiert nichts.</value></data>
+  <data name="M.W.ProgramSpecific" xml:space="preserve"><value>{0} Regeln für diesen Datenverkehr gelten nur für ein Programm. Es wurde kein Programm angegeben, deshalb wurden sie nicht verwendet.</value></data>
 </root>

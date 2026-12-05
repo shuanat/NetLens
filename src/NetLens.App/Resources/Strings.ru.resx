@@ -254,4 +254,13 @@
   <data name="EvUnavailable" xml:space="preserve"><value>Не удаётся подписаться на события системы: {0}</value></data>
   <data name="M.B.Neighbors" xml:space="preserve"><value>Соседи: {0}</value></data>
   <data name="M.B.Nrpt" xml:space="preserve"><value>Правила NRPT: {0}</value></data>
+  <data name="M.W.Block" xml:space="preserve"><value>Правило «{0}» блокирует этот трафик. Правило блокировки сильнее правила разрешения.</value></data>
+  <data name="M.W.Allow" xml:space="preserve"><value>Правило «{0}» разрешает этот трафик. Ни одно подходящее правило его не блокирует.</value></data>
+  <data name="M.W.Unknown" xml:space="preserve"><value>Программа не может решить. Правило «{0}» может применяться, но у него есть условие, которое программа не проверяет (например, пользователь, служба, пакет, тип ICMP или имя вроде Internet).</value></data>
+  <data name="M.W.DefaultBlockIn" xml:space="preserve"><value>Подходящих правил нет. Профиль {0} по умолчанию блокирует входящий трафик.</value></data>
+  <data name="M.W.DefaultBlockOut" xml:space="preserve"><value>Подходящих правил нет. Профиль {0} по умолчанию блокирует исходящий трафик.</value></data>
+  <data name="M.W.DefaultAllowIn" xml:space="preserve"><value>Подходящих правил нет. Профиль {0} по умолчанию разрешает входящий трафик.</value></data>
+  <data name="M.W.DefaultAllowOut" xml:space="preserve"><value>Подходящих правил нет. Профиль {0} по умолчанию разрешает исходящий трафик.</value></data>
+  <data name="M.W.FirewallOff" xml:space="preserve"><value>Файрвол выключен для профиля {0}. Он ничего не блокирует.</value></data>
+  <data name="M.W.ProgramSpecific" xml:space="preserve"><value>Правил для этого трафика, привязанных к одной программе: {0}. Программа не указана, поэтому они не использованы.</value></data>
 </root>

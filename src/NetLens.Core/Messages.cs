@@ -111,6 +111,15 @@ public static class CoreMessages
         ["B.Routes"] = "Routes: {0}",
         ["B.Neighbors"] = "Neighbors: {0}",
         ["B.Nrpt"] = "NRPT rules: {0}",
+        ["W.Block"] = "The rule \"{0}\" blocks this traffic. A block rule wins over an allow rule.",
+        ["W.Allow"] = "The rule \"{0}\" allows this traffic. No matching rule blocks it.",
+        ["W.Unknown"] = "The program cannot decide. The rule \"{0}\" can apply, but it has a condition that the program cannot check (for example a user, a service, a package, an ICMP type, or a name like Internet).",
+        ["W.DefaultBlockIn"] = "No rule matches. The profile {0} blocks inbound traffic by default.",
+        ["W.DefaultBlockOut"] = "No rule matches. The profile {0} blocks outbound traffic by default.",
+        ["W.DefaultAllowIn"] = "No rule matches. The profile {0} allows inbound traffic by default.",
+        ["W.DefaultAllowOut"] = "No rule matches. The profile {0} allows outbound traffic by default.",
+        ["W.FirewallOff"] = "The firewall is off for the profile {0}. It blocks nothing.",
+        ["W.ProgramSpecific"] = "{0} rules that match this traffic are for one program. You gave no program, so the program did not use them.",
 
         // Route explanation
         ["R.NoRoute"] = "The OS found no route: the network or host cannot be reached.",
