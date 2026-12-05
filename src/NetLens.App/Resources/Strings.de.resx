@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Refresh" xml:space="preserve"><value>Aktualisieren</value></data>
+  <data name="ExportJson" xml:space="preserve"><value>JSON exportieren</value></data>
+  <data name="ExportText" xml:space="preserve"><value>Text exportieren</value></data>
+  <data name="Language" xml:space="preserve"><value>Sprache:</value></data>
+  <data name="ReadErrors" xml:space="preserve"><value>Lesefehler</value></data>
+  <data name="FindingsHeader" xml:space="preserve"><value>Warnungen: {0}</value></data>
+  <data name="TabAdapters" xml:space="preserve"><value>Adapter</value></data>
+  <data name="TabRoutes" xml:space="preserve"><value>Routen</value></data>
+  <data name="TabPacket" xml:space="preserve"><value>Wohin geht das Paket</value></data>
+  <data name="TabJournal" xml:space="preserve"><value>Journal und Snapshots</value></data>
+  <data name="ShowServiceAdapters" xml:space="preserve"><value>Dienstschnittstellen anzeigen (ohne IP-Stack)</value></data>
+  <data name="ColName" xml:space="preserve"><value>Name</value></data>
+  <data name="ColType" xml:space="preserve"><value>Typ</value></data>
+  <data name="ColStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="ColIndex" xml:space="preserve"><value>Idx</value></data>
+  <data name="ColMac" xml:space="preserve"><value>MAC</value></data>
+  <data name="ColSpeed" xml:space="preserve"><value>MBit/s</value></data>
+  <data name="ColMetricV4" xml:space="preserve"><value>Metrik v4</value></data>
+  <data name="ColMetricV6" xml:space="preserve"><value>Metrik v6</value></data>
+  <data name="ColMtu" xml:space="preserve"><value>MTU</value></data>
+  <data name="ColAddresses" xml:space="preserve"><value>Adressen</value></data>
+  <data name="ColGateways" xml:space="preserve"><value>Gateways</value></data>
+  <data name="ColDns" xml:space="preserve"><value>DNS</value></data>
+  <data name="ColDestination" xml:space="preserve"><value>Ziel</value></data>
+  <data name="ColNextHop" xml:space="preserve"><value>Nächster Hop</value></data>
+  <data name="ColAdapter" xml:space="preserve"><value>Adapter</value></data>
+  <data name="ColRouteMetric" xml:space="preserve"><value>Routenmetrik</value></data>
+  <data name="ColInterfaceMetric" xml:space="preserve"><value>Schnittstellenmetrik</value></data>
+  <data name="ColTotal" xml:space="preserve"><value>Gesamt</value></data>
+  <data name="ColFamily" xml:space="preserve"><value>Familie</value></data>
+  <data name="ColTotalMetric" xml:space="preserve"><value>Gesamtmetrik</value></data>
+  <data name="NoAdapters" xml:space="preserve"><value>Keine Netzwerkadapter vorhanden</value></data>
+  <data name="Filter" xml:space="preserve"><value>Filter:</value></data>
+  <data name="FilterTip" xml:space="preserve"><value>Subnetz, nächster Hop oder Adaptername</value></data>
+  <data name="AllAdapters" xml:space="preserve"><value>Alle Adapter</value></data>
+  <data name="DestinationAddress" xml:space="preserve"><value>Zieladresse:</value></data>
+  <data name="Check" xml:space="preserve"><value>Prüfen</value></data>
+  <data name="PacketNote" xml:space="preserve"><value>Nur das IP-Routing wird analysiert. DNS-Regeln (NRPT) und Firewall-Filter sind nicht enthalten.</value></data>
+  <data name="RouteLabel" xml:space="preserve"><value>Route:</value></data>
+  <data name="AdapterLabel" xml:space="preserve"><value>Adapter:</value></data>
+  <data name="SourceIp" xml:space="preserve"><value>Quell-IP:</value></data>
+  <data name="CandidatesHeader" xml:space="preserve"><value>Kandidaten (die vom System gewählte Route ist markiert):</value></data>
+  <data name="StatusNoData" xml:space="preserve"><value>Noch keine Daten geladen</value></data>
+  <data name="StatusReading" xml:space="preserve"><value>Lesen…</value></data>
+  <data name="StatusSnapshot" xml:space="preserve"><value>Snapshot: {0:T}, Adapter {1}, Routen {2}</value></data>
+  <data name="StatusSaved" xml:space="preserve"><value>Gespeichert: {0}</value></data>
+  <data name="ExportError" xml:space="preserve"><value>Export: {0}</value></data>
+  <data name="FilterJson" xml:space="preserve"><value>JSON (*.json)|*.json</value></data>
+  <data name="FilterText" xml:space="preserve"><value>Text (*.txt)|*.txt</value></data>
+  <data name="PacketRouteFailed" xml:space="preserve"><value>Die Route ist nicht abrufbar: {0}</value></data>
+  <data name="PacketIface" xml:space="preserve"><value>{0} (Index {1})</value></data>
+  <data name="PacketIfaceOnly" xml:space="preserve"><value>Schnittstelle {0}</value></data>
+  <data name="PacketOnLink" xml:space="preserve"><value>on-link (direkt)</value></data>
+  <data name="PacketVia" xml:space="preserve"><value>{0} über {1}</value></data>
+  <data name="PacketNoRoute" xml:space="preserve"><value>Route nicht gefunden</value></data>
+  <data name="PacketNotInTable" xml:space="preserve"><value>Das System wählte eine Route, die nicht in der Tabelle steht</value></data>
+  <data name="AddRoute" xml:space="preserve"><value>Route hinzufügen…</value></data>
+  <data name="DeleteRoute" xml:space="preserve"><value>Route löschen</value></data>
+  <data name="ChangeRouteMetric" xml:space="preserve"><value>Routenmetrik ändern…</value></data>
+  <data name="SetInterfaceMetric" xml:space="preserve"><value>Schnittstellenmetrik…</value></data>
+  <data name="SetMtu" xml:space="preserve"><value>MTU…</value></data>
+  <data name="SetDns" xml:space="preserve"><value>DNS-Server…</value></data>
+  <data name="SetStaticIp" xml:space="preserve"><value>Statische IP…</value></data>
+  <data name="EnableDhcp" xml:space="preserve"><value>DHCP verwenden</value></data>
+  <data name="FieldDestination" xml:space="preserve"><value>Ziel (Adresse/Präfix)</value></data>
+  <data name="FieldNextHop" xml:space="preserve"><value>Nächster Hop</value></data>
+  <data name="FieldMetric" xml:space="preserve"><value>Metrik</value></data>
+  <data name="FieldMetricAuto" xml:space="preserve"><value>Metrik (leer = automatisch)</value></data>
+  <data name="FieldPersistent" xml:space="preserve"><value>Nach Neustart behalten (persistent): ja/nein</value></data>
+  <data name="FieldMtu" xml:space="preserve"><value>MTU (IPv4)</value></data>
+  <data name="FieldDns" xml:space="preserve"><value>DNS-Server (durch Komma getrennt, leer = zurücksetzen)</value></data>
+  <data name="FieldAddresses" xml:space="preserve"><value>IPv4-Adressen (Adresse/Präfix, durch Komma getrennt)</value></data>
+  <data name="FieldGateway" xml:space="preserve"><value>Gateway (optional)</value></data>
+  <data name="YesWords" xml:space="preserve"><value>ja;j;true;1</value></data>
+  <data name="Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="ErrSelectAdapter" xml:space="preserve"><value>Wählen Sie zuerst einen Adapter.</value></data>
+  <data name="ErrSelectRoute" xml:space="preserve"><value>Wählen Sie zuerst eine Route.</value></data>
+  <data name="ErrNoSnapshot" xml:space="preserve"><value>Aktualisieren Sie zuerst die Daten.</value></data>
+  <data name="ErrBadAddress" xml:space="preserve"><value>Das ist keine IP-Adresse: {0}</value></data>
+  <data name="ErrBadPrefix" xml:space="preserve"><value>Das ist keine gültige Adresse/Präfix: {0}</value></data>
+  <data name="ErrBadNumber" xml:space="preserve"><value>Das ist keine gültige Zahl: {0}</value></data>
+  <data name="PreviewTitle" xml:space="preserve"><value>Änderung prüfen</value></data>
+  <data name="PreviewExpected" xml:space="preserve"><value>Erwartetes Ergebnis</value></data>
+  <data name="PreviewIssues" xml:space="preserve"><value>Probleme und Warnungen</value></data>
+  <data name="PreviewCommands" xml:space="preserve"><value>Entsprechende Befehle (das Programm führt sie nicht aus)</value></data>
+  <data name="PreviewAdminNote" xml:space="preserve"><value>Windows fragt erst nach »Anwenden« nach Administratorrechten.</value></data>
+  <data name="AutoRollback" xml:space="preserve"><value>Automatisch zurücksetzen, wenn ich nicht bestätige</value></data>
+  <data name="AutoRollbackSeconds" xml:space="preserve"><value>Sekunden:</value></data>
+  <data name="Apply" xml:space="preserve"><value>Anwenden</value></data>
+  <data name="SeverityError" xml:space="preserve"><value>Fehler</value></data>
+  <data name="SeverityWarning" xml:space="preserve"><value>Warnung</value></data>
+  <data name="SeverityInfo" xml:space="preserve"><value>Info</value></data>
+  <data name="NoDiff" xml:space="preserve"><value>Keine sichtbare Änderung.</value></data>
+  <data name="DiffRouteAdded" xml:space="preserve"><value>Route hinzugefügt: {0} über {1} auf {2}</value></data>
+  <data name="DiffRouteRemoved" xml:space="preserve"><value>Route entfernt: {0} über {1} auf {2}</value></data>
+  <data name="DiffRouteChanged" xml:space="preserve"><value>Routenmetrik geändert: {0} über {1}: {2} → {3}</value></data>
+  <data name="DiffAdapterChange" xml:space="preserve"><value>{0}: {1}: {2} → {3}</value></data>
+  <data name="DiffAdapterAdded" xml:space="preserve"><value>Adapter hinzugefügt: {0}</value></data>
+  <data name="DiffAdapterRemoved" xml:space="preserve"><value>Adapter entfernt: {0}</value></data>
+  <data name="ChangeRunning" xml:space="preserve"><value>Änderung wird angewendet…</value></data>
+  <data name="ChangeCancelled" xml:space="preserve"><value>Vom Benutzer abgebrochen.</value></data>
+  <data name="ChangeRejected" xml:space="preserve"><value>Der Helfer lehnte die Änderung ab: {0}</value></data>
+  <data name="ChangeFailed" xml:space="preserve"><value>Die Änderung ist fehlgeschlagen: {0}</value></data>
+  <data name="BannerAwaiting" xml:space="preserve"><value>Änderung angewendet. Automatisches Zurücksetzen in {0} s ohne Bestätigung.</value></data>
+  <data name="BannerAwaitingNoTimer" xml:space="preserve"><value>Änderung angewendet. Behalten oder zurücksetzen.</value></data>
+  <data name="Confirm" xml:space="preserve"><value>Änderung behalten</value></data>
+  <data name="RollbackNow" xml:space="preserve"><value>Jetzt zurücksetzen</value></data>
+  <data name="ResultConfirmed" xml:space="preserve"><value>Die Änderung bleibt bestehen.</value></data>
+  <data name="ResultRolledBack" xml:space="preserve"><value>Die Änderung wurde zurückgesetzt.</value></data>
+  <data name="ResultAutoRolledBack" xml:space="preserve"><value>Keine Bestätigung. Das Programm hat die Änderung automatisch zurückgesetzt.</value></data>
+  <data name="ResultFailed" xml:space="preserve"><value>Die Änderung ist fehlgeschlagen: {0}</value></data>
+  <data name="RollbackIncomplete" xml:space="preserve"><value>Das Zurücksetzen ist unvollständig. Prüfen Sie das Netzwerk manuell. {0}</value></data>
+  <data name="JournalWriteError" xml:space="preserve"><value>Fehler in der Journaldatei: {0}</value></data>
+  <data name="JournalHeader" xml:space="preserve"><value>Journal</value></data>
+  <data name="SnapshotsHeader" xml:space="preserve"><value>Snapshots</value></data>
+  <data name="ColTime" xml:space="preserve"><value>Zeit (UTC)</value></data>
+  <data name="ColOperation" xml:space="preserve"><value>Vorgang</value></data>
+  <data name="ColSnapshot" xml:space="preserve"><value>Snapshot</value></data>
+  <data name="ColError" xml:space="preserve"><value>Fehler</value></data>
+  <data name="ColSize" xml:space="preserve"><value>Größe (Bytes)</value></data>
+  <data name="ColId" xml:space="preserve"><value>Id</value></data>
+  <data name="RestoreToSnapshot" xml:space="preserve"><value>Auf diesen Snapshot zurücksetzen…</value></data>
+  <data name="SkippedLines" xml:space="preserve"><value>Übersprungene Journalzeilen: {0}</value></data>
+  <data name="RestoreNothing" xml:space="preserve"><value>Das Netzwerk entspricht bereits diesem Snapshot.</value></data>
+  <data name="RestoreLoadError" xml:space="preserve"><value>Der Snapshot ist nicht ladbar: {0}</value></data>
+  <data name="StatusApplied" xml:space="preserve"><value>Angewendet</value></data>
+  <data name="StatusConfirmed" xml:space="preserve"><value>Bestätigt</value></data>
+  <data name="StatusRolledBack" xml:space="preserve"><value>Zurückgesetzt</value></data>
+  <data name="StatusAutoRolledBack" xml:space="preserve"><value>Automatisch zurückgesetzt</value></data>
+  <data name="StatusFailed" xml:space="preserve"><value>Fehlgeschlagen</value></data>
+  <data name="ChangeBusy" xml:space="preserve"><value>Eine andere Änderung läuft noch.</value></data>
+  <data name="HelperMissing" xml:space="preserve"><value>Die Helferdatei fehlt.</value></data>
+</root>

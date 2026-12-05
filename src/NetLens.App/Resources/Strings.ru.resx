@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Refresh" xml:space="preserve"><value>Обновить</value></data>
+  <data name="ExportJson" xml:space="preserve"><value>Экспорт JSON</value></data>
+  <data name="ExportText" xml:space="preserve"><value>Экспорт текста</value></data>
+  <data name="Language" xml:space="preserve"><value>Язык:</value></data>
+  <data name="ReadErrors" xml:space="preserve"><value>Ошибки чтения</value></data>
+  <data name="FindingsHeader" xml:space="preserve"><value>Предупреждения: {0}</value></data>
+  <data name="TabAdapters" xml:space="preserve"><value>Адаптеры</value></data>
+  <data name="TabRoutes" xml:space="preserve"><value>Маршруты</value></data>
+  <data name="TabPacket" xml:space="preserve"><value>Куда пойдёт пакет</value></data>
+  <data name="TabJournal" xml:space="preserve"><value>Журнал и снимки</value></data>
+  <data name="ShowServiceAdapters" xml:space="preserve"><value>Показать служебные интерфейсы (без IP-стека)</value></data>
+  <data name="ColName" xml:space="preserve"><value>Имя</value></data>
+  <data name="ColType" xml:space="preserve"><value>Тип</value></data>
+  <data name="ColStatus" xml:space="preserve"><value>Состояние</value></data>
+  <data name="ColIndex" xml:space="preserve"><value>Инд.</value></data>
+  <data name="ColMac" xml:space="preserve"><value>MAC</value></data>
+  <data name="ColSpeed" xml:space="preserve"><value>Мбит/с</value></data>
+  <data name="ColMetricV4" xml:space="preserve"><value>Метрика v4</value></data>
+  <data name="ColMetricV6" xml:space="preserve"><value>Метрика v6</value></data>
+  <data name="ColMtu" xml:space="preserve"><value>MTU</value></data>
+  <data name="ColAddresses" xml:space="preserve"><value>Адреса</value></data>
+  <data name="ColGateways" xml:space="preserve"><value>Шлюзы</value></data>
+  <data name="ColDns" xml:space="preserve"><value>DNS</value></data>
+  <data name="ColDestination" xml:space="preserve"><value>Назначение</value></data>
+  <data name="ColNextHop" xml:space="preserve"><value>Next hop</value></data>
+  <data name="ColAdapter" xml:space="preserve"><value>Адаптер</value></data>
+  <data name="ColRouteMetric" xml:space="preserve"><value>Метрика маршрута</value></data>
+  <data name="ColInterfaceMetric" xml:space="preserve"><value>Метрика интерфейса</value></data>
+  <data name="ColTotal" xml:space="preserve"><value>Итоговая</value></data>
+  <data name="ColFamily" xml:space="preserve"><value>Семейство</value></data>
+  <data name="ColTotalMetric" xml:space="preserve"><value>Итоговая метрика</value></data>
+  <data name="NoAdapters" xml:space="preserve"><value>Нет сетевых адаптеров для отображения</value></data>
+  <data name="Filter" xml:space="preserve"><value>Фильтр:</value></data>
+  <data name="FilterTip" xml:space="preserve"><value>Подсеть, next hop или имя адаптера</value></data>
+  <data name="AllAdapters" xml:space="preserve"><value>Все адаптеры</value></data>
+  <data name="DestinationAddress" xml:space="preserve"><value>Адрес назначения:</value></data>
+  <data name="Check" xml:space="preserve"><value>Проверить</value></data>
+  <data name="PacketNote" xml:space="preserve"><value>Анализируется только IP-маршрутизация; правила DNS (NRPT) и фильтры файрвола не учитываются.</value></data>
+  <data name="RouteLabel" xml:space="preserve"><value>Маршрут:</value></data>
+  <data name="AdapterLabel" xml:space="preserve"><value>Адаптер:</value></data>
+  <data name="SourceIp" xml:space="preserve"><value>Source IP:</value></data>
+  <data name="CandidatesHeader" xml:space="preserve"><value>Кандидаты (выбранный ОС маршрут выделен):</value></data>
+  <data name="StatusNoData" xml:space="preserve"><value>Данные ещё не загружены</value></data>
+  <data name="StatusReading" xml:space="preserve"><value>Чтение…</value></data>
+  <data name="StatusSnapshot" xml:space="preserve"><value>Снимок: {0:T}, адаптеров {1}, маршрутов {2}</value></data>
+  <data name="StatusSaved" xml:space="preserve"><value>Сохранено: {0}</value></data>
+  <data name="ExportError" xml:space="preserve"><value>Экспорт: {0}</value></data>
+  <data name="FilterJson" xml:space="preserve"><value>JSON (*.json)|*.json</value></data>
+  <data name="FilterText" xml:space="preserve"><value>Текст (*.txt)|*.txt</value></data>
+  <data name="PacketRouteFailed" xml:space="preserve"><value>Не удалось получить маршрут: {0}</value></data>
+  <data name="PacketIface" xml:space="preserve"><value>{0} (индекс {1})</value></data>
+  <data name="PacketIfaceOnly" xml:space="preserve"><value>интерфейс {0}</value></data>
+  <data name="PacketOnLink" xml:space="preserve"><value>on-link (напрямую)</value></data>
+  <data name="PacketVia" xml:space="preserve"><value>{0} через {1}</value></data>
+  <data name="PacketNoRoute" xml:space="preserve"><value>Маршрут не найден</value></data>
+  <data name="PacketNotInTable" xml:space="preserve"><value>Маршрут выбран ОС, но не найден в таблице</value></data>
+  <data name="AddRoute" xml:space="preserve"><value>Добавить маршрут…</value></data>
+  <data name="DeleteRoute" xml:space="preserve"><value>Удалить маршрут</value></data>
+  <data name="ChangeRouteMetric" xml:space="preserve"><value>Изменить метрику маршрута…</value></data>
+  <data name="SetInterfaceMetric" xml:space="preserve"><value>Метрика интерфейса…</value></data>
+  <data name="SetMtu" xml:space="preserve"><value>MTU…</value></data>
+  <data name="SetDns" xml:space="preserve"><value>DNS-серверы…</value></data>
+  <data name="SetStaticIp" xml:space="preserve"><value>Статический IP…</value></data>
+  <data name="EnableDhcp" xml:space="preserve"><value>Включить DHCP</value></data>
+  <data name="FieldDestination" xml:space="preserve"><value>Назначение (адрес/префикс)</value></data>
+  <data name="FieldNextHop" xml:space="preserve"><value>Next hop</value></data>
+  <data name="FieldMetric" xml:space="preserve"><value>Метрика</value></data>
+  <data name="FieldMetricAuto" xml:space="preserve"><value>Метрика (пусто = автоматически)</value></data>
+  <data name="FieldPersistent" xml:space="preserve"><value>Сохранить после перезагрузки (persistent): да/нет</value></data>
+  <data name="FieldMtu" xml:space="preserve"><value>MTU (IPv4)</value></data>
+  <data name="FieldDns" xml:space="preserve"><value>DNS-серверы (через запятую, пусто = сброс)</value></data>
+  <data name="FieldAddresses" xml:space="preserve"><value>IPv4-адреса (адрес/префикс, через запятую)</value></data>
+  <data name="FieldGateway" xml:space="preserve"><value>Шлюз (необязательно)</value></data>
+  <data name="YesWords" xml:space="preserve"><value>да;д;true;1</value></data>
+  <data name="Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Отмена</value></data>
+  <data name="ErrSelectAdapter" xml:space="preserve"><value>Сначала выберите адаптер.</value></data>
+  <data name="ErrSelectRoute" xml:space="preserve"><value>Сначала выберите маршрут.</value></data>
+  <data name="ErrNoSnapshot" xml:space="preserve"><value>Сначала обновите данные.</value></data>
+  <data name="ErrBadAddress" xml:space="preserve"><value>Это не IP-адрес: {0}</value></data>
+  <data name="ErrBadPrefix" xml:space="preserve"><value>Это не адрес/префикс: {0}</value></data>
+  <data name="ErrBadNumber" xml:space="preserve"><value>Это не число: {0}</value></data>
+  <data name="PreviewTitle" xml:space="preserve"><value>Проверьте изменение</value></data>
+  <data name="PreviewExpected" xml:space="preserve"><value>Ожидаемый результат</value></data>
+  <data name="PreviewIssues" xml:space="preserve"><value>Проблемы и предупреждения</value></data>
+  <data name="PreviewCommands" xml:space="preserve"><value>Эквивалентные команды (программа их не запускает)</value></data>
+  <data name="PreviewAdminNote" xml:space="preserve"><value>Windows запросит права администратора только после нажатия «Применить».</value></data>
+  <data name="AutoRollback" xml:space="preserve"><value>Откатить автоматически, если я не подтвержу</value></data>
+  <data name="AutoRollbackSeconds" xml:space="preserve"><value>Секунд:</value></data>
+  <data name="Apply" xml:space="preserve"><value>Применить</value></data>
+  <data name="SeverityError" xml:space="preserve"><value>Ошибка</value></data>
+  <data name="SeverityWarning" xml:space="preserve"><value>Предупреждение</value></data>
+  <data name="SeverityInfo" xml:space="preserve"><value>Информация</value></data>
+  <data name="NoDiff" xml:space="preserve"><value>Видимых изменений нет.</value></data>
+  <data name="DiffRouteAdded" xml:space="preserve"><value>Маршрут добавлен: {0} через {1} на {2}</value></data>
+  <data name="DiffRouteRemoved" xml:space="preserve"><value>Маршрут удалён: {0} через {1} на {2}</value></data>
+  <data name="DiffRouteChanged" xml:space="preserve"><value>Метрика маршрута изменена: {0} через {1}: {2} → {3}</value></data>
+  <data name="DiffAdapterChange" xml:space="preserve"><value>{0}: {1}: {2} → {3}</value></data>
+  <data name="DiffAdapterAdded" xml:space="preserve"><value>Адаптер добавлен: {0}</value></data>
+  <data name="DiffAdapterRemoved" xml:space="preserve"><value>Адаптер удалён: {0}</value></data>
+  <data name="ChangeRunning" xml:space="preserve"><value>Применение изменения…</value></data>
+  <data name="ChangeCancelled" xml:space="preserve"><value>Отменено пользователем.</value></data>
+  <data name="ChangeRejected" xml:space="preserve"><value>Помощник отклонил изменение: {0}</value></data>
+  <data name="ChangeFailed" xml:space="preserve"><value>Изменение не выполнено: {0}</value></data>
+  <data name="BannerAwaiting" xml:space="preserve"><value>Изменение применено. Автоматический откат через {0} с, если не подтвердить.</value></data>
+  <data name="BannerAwaitingNoTimer" xml:space="preserve"><value>Изменение применено. Подтвердите или откатите.</value></data>
+  <data name="Confirm" xml:space="preserve"><value>Оставить изменение</value></data>
+  <data name="RollbackNow" xml:space="preserve"><value>Откатить сейчас</value></data>
+  <data name="ResultConfirmed" xml:space="preserve"><value>Изменение сохранено.</value></data>
+  <data name="ResultRolledBack" xml:space="preserve"><value>Изменение откачено.</value></data>
+  <data name="ResultAutoRolledBack" xml:space="preserve"><value>Подтверждения не было. Программа откатила изменение автоматически.</value></data>
+  <data name="ResultFailed" xml:space="preserve"><value>Изменение не выполнено: {0}</value></data>
+  <data name="RollbackIncomplete" xml:space="preserve"><value>Откат выполнен не полностью. Проверьте сеть вручную. {0}</value></data>
+  <data name="JournalWriteError" xml:space="preserve"><value>Ошибка файла журнала: {0}</value></data>
+  <data name="JournalHeader" xml:space="preserve"><value>Журнал</value></data>
+  <data name="SnapshotsHeader" xml:space="preserve"><value>Снимки</value></data>
+  <data name="ColTime" xml:space="preserve"><value>Время (UTC)</value></data>
+  <data name="ColOperation" xml:space="preserve"><value>Операция</value></data>
+  <data name="ColSnapshot" xml:space="preserve"><value>Снимок</value></data>
+  <data name="ColError" xml:space="preserve"><value>Ошибка</value></data>
+  <data name="ColSize" xml:space="preserve"><value>Размер (байт)</value></data>
+  <data name="ColId" xml:space="preserve"><value>Id</value></data>
+  <data name="RestoreToSnapshot" xml:space="preserve"><value>Откатить к этому снимку…</value></data>
+  <data name="SkippedLines" xml:space="preserve"><value>Пропущено строк журнала: {0}</value></data>
+  <data name="RestoreNothing" xml:space="preserve"><value>Сеть уже соответствует этому снимку.</value></data>
+  <data name="RestoreLoadError" xml:space="preserve"><value>Не удалось загрузить снимок: {0}</value></data>
+  <data name="StatusApplied" xml:space="preserve"><value>Применено</value></data>
+  <data name="StatusConfirmed" xml:space="preserve"><value>Подтверждено</value></data>
+  <data name="StatusRolledBack" xml:space="preserve"><value>Откачено</value></data>
+  <data name="StatusAutoRolledBack" xml:space="preserve"><value>Откачено автоматически</value></data>
+  <data name="StatusFailed" xml:space="preserve"><value>Ошибка</value></data>
+  <data name="ChangeBusy" xml:space="preserve"><value>Другое изменение ещё выполняется.</value></data>
+  <data name="HelperMissing" xml:space="preserve"><value>Файл помощника не найден.</value></data>
+</root>

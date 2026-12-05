@@ -3,7 +3,10 @@ using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Windows.Data;
+using System.Net.Sockets;
+using NetLens.App.Localization;
 using NetLens.App.Mvvm;
+using NetLens.Core.Changes;
 using NetLens.Core.Analysis;
 using NetLens.Core.Export;
 using NetLens.Core.Models;
@@ -15,17 +18,21 @@ public sealed class MainViewModel : ViewModelBase
 {
     private readonly NetworkSnapshotBuilder builder;
     private NetworkSnapshot? snapshot;
-    private string statusText = "Данные ещё не загружены";
+    private string statusKey = "StatusNoData";
+    private object[] statusArgs = [];
     private string routeFilterText = string.Empty;
     private FamilyFilter familyFilter;
     private AdapterChoice selectedAdapterChoice;
     private bool showServiceAdapters;
     private Dictionary<ulong, string> adapterNames = [];
+    private AdapterRow? selectedAdapter;
+    private RouteRow? selectedRoute;
 
     public MainViewModel(IAdapterReader adapterReader, IRouteReader routeReader, IOsRouteLookup osLookup)
     {
         builder = new NetworkSnapshotBuilder(adapterReader, routeReader);
         PacketPath = new PacketPathViewModel(routeReader, osLookup, () => adapterNames);
+        AdapterChoices.Add(new AdapterChoice(null, Loc.Instance["AllAdapters"]));
         selectedAdapterChoice = AdapterChoices[0];
         AdaptersView = CollectionViewSource.GetDefaultView(Adapters);
         AdaptersView.Filter = o => ShowServiceAdapters || o is AdapterRow { IsService: false };
@@ -35,6 +42,238 @@ public sealed class MainViewModel : ViewModelBase
         RefreshCommand = new RelayCommand(RefreshAsync);
         ExportJsonCommand = new RelayCommand(() => ExportAsync(json: true), () => snapshot is not null);
         ExportTextCommand = new RelayCommand(() => ExportAsync(json: false), () => snapshot is not null);
+
+        Change = new ChangeViewModel(new SnapshotStore(SnapshotStore.DefaultDirectory), new ChangeJournal(ChangeJournal.DefaultPath), () => snapshot, RefreshAsync);
+        Journal = new JournalViewModel(new ChangeJournal(ChangeJournal.DefaultPath), new SnapshotStore(SnapshotStore.DefaultDirectory), Change, () => snapshot);
+        AddRouteCommand = Action(AddRouteAsync, needsSnapshot: true);
+        DeleteRouteCommand = Action(DeleteRouteAsync, needsSnapshot: true);
+        ChangeRouteMetricCommand = Action(ChangeRouteMetricAsync, needsSnapshot: true);
+        SetInterfaceMetricCommand = Action(SetInterfaceMetricAsync, needsSnapshot: true);
+        SetMtuCommand = Action(SetMtuAsync, needsSnapshot: true);
+        SetDnsCommand = Action(SetDnsAsync, needsSnapshot: true);
+        SetStaticIpCommand = Action(SetStaticIpAsync, needsSnapshot: true);
+        EnableDhcpCommand = Action(EnableDhcpAsync, needsSnapshot: true);
+        Change.BusyChanged += () =>
+        {
+            foreach (var c in ChangeCommands)
+            {
+                c.RaiseCanExecuteChanged();
+            }
+        };
+        Loc.Instance.PropertyChanged += (_, _) => OnLanguageChanged();
+    }
+
+    public ChangeViewModel Change { get; }
+    public JournalViewModel Journal { get; }
+
+    public RelayCommand AddRouteCommand { get; }
+    public RelayCommand DeleteRouteCommand { get; }
+    public RelayCommand ChangeRouteMetricCommand { get; }
+    public RelayCommand SetInterfaceMetricCommand { get; }
+    public RelayCommand SetMtuCommand { get; }
+    public RelayCommand SetDnsCommand { get; }
+    public RelayCommand SetStaticIpCommand { get; }
+    public RelayCommand EnableDhcpCommand { get; }
+
+    /// <summary>The adapter that the user selected in the adapter table.</summary>
+    public AdapterRow? SelectedAdapter { get => selectedAdapter; set => Set(ref selectedAdapter, value); }
+
+    /// <summary>The route that the user selected in the route table.</summary>
+    public RouteRow? SelectedRoute { get => selectedRoute; set => Set(ref selectedRoute, value); }
+
+#pragma warning disable CA1822 // The view binds to these members, so they must be instance members.
+    public IReadOnlyList<LanguageOption> Languages => Loc.Languages;
+
+    public string LanguageCode
+    {
+        get => Loc.Instance.Code;
+        set => Loc.Instance.SetLanguage(value);
+    }
+#pragma warning restore CA1822
+
+    private IEnumerable<RelayCommand> ChangeCommands =>
+        [AddRouteCommand, DeleteRouteCommand, ChangeRouteMetricCommand, SetInterfaceMetricCommand, SetMtuCommand, SetDnsCommand, SetStaticIpCommand, EnableDhcpCommand];
+
+    private RelayCommand Action(Func<Task> run, bool needsSnapshot) =>
+        new(run, () => !Change.IsBusy && (!needsSnapshot || snapshot is not null));
+
+    private void OnLanguageChanged()
+    {
+        AdapterChoices[0] = new AdapterChoice(null, Loc.Instance["AllAdapters"]);
+        if (SelectedAdapterChoice.Luid is null)
+        {
+            selectedAdapterChoice = AdapterChoices[0];
+            OnPropertyChanged(nameof(SelectedAdapterChoice));
+        }
+
+        OnPropertyChanged(nameof(StatusText));
+        OnPropertyChanged(nameof(FindingsHeader));
+        OnPropertyChanged(nameof(LanguageCode));
+    }
+
+    private void SetStatus(string key, params object[] args)
+    {
+        statusKey = key;
+        statusArgs = args;
+        OnPropertyChanged(nameof(StatusText));
+    }
+
+    private bool NeedAdapter(out AdapterRow adapter)
+    {
+        adapter = SelectedAdapter!;
+        if (adapter is null)
+        {
+            Change.Report(Loc.Instance["ErrSelectAdapter"], warning: true);
+            return false;
+        }
+
+        return true;
+    }
+
+    private bool NeedRoute(out RouteRow route)
+    {
+        route = SelectedRoute!;
+        if (route is null)
+        {
+            Change.Report(Loc.Instance["ErrSelectRoute"], warning: true);
+            return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>Report the first error of the parsed values. Returns true if all values are good.</summary>
+    private bool Check(params (InputError Error, string? Argument)[] results)
+    {
+        foreach (var (error, argument) in results)
+        {
+            if (error != InputError.None)
+            {
+                var key = error switch { InputError.BadAddress => "ErrBadAddress", InputError.BadPrefix => "ErrBadPrefix", _ => "ErrBadNumber" };
+                Change.Report(Loc.Format(key, argument ?? string.Empty), warning: true);
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool IsYes(string text) =>
+        Loc.Instance["YesWords"].Split(';').Contains(text.Trim(), StringComparer.CurrentCultureIgnoreCase);
+
+    private async Task AddRouteAsync()
+    {
+        if (!NeedAdapter(out var adapter) || Change.Dialogs?.Prompt("AddRoute",
+            [new("FieldDestination"), new("FieldNextHop"), new("FieldMetric", "5"), new("FieldPersistent")]) is not { } v)
+        {
+            return;
+        }
+
+        var destination = OperationInput.AddressWithPrefix(v[0]);
+        var nextHop = OperationInput.Address(v[1]);
+        var metric = OperationInput.Number(v[2]);
+        if (!Check((destination.Error, destination.Argument), (nextHop.Error, nextHop.Argument), (metric.Error, metric.Argument)))
+        {
+            return;
+        }
+
+        await Change.RunAsync([new AddRouteOperation(adapter.Info.InterfaceLuid, destination.Value!.Address, destination.Value.PrefixLength, nextHop.Value!, metric.Value, IsYes(v[3]))]);
+    }
+
+    private async Task DeleteRouteAsync()
+    {
+        if (NeedRoute(out var route))
+        {
+            var r = route.Route;
+            await Change.RunAsync([new DeleteRouteOperation(r.InterfaceLuid, r.Destination, r.PrefixLength, r.NextHop, r.IsPersistent == true)]);
+        }
+    }
+
+    private async Task ChangeRouteMetricAsync()
+    {
+        if (!NeedRoute(out var route) || Change.Dialogs?.Prompt("ChangeRouteMetric", [new("FieldMetric", route.RouteMetric.ToString(CultureInfo.InvariantCulture))]) is not { } v)
+        {
+            return;
+        }
+
+        var metric = OperationInput.Number(v[0]);
+        if (Check((metric.Error, metric.Argument)))
+        {
+            var r = route.Route;
+            await Change.RunAsync([new UpdateRouteOperation(r.InterfaceLuid, r.Destination, r.PrefixLength, r.NextHop, metric.Value, r.IsPersistent == true)]);
+        }
+    }
+
+    private async Task SetInterfaceMetricAsync()
+    {
+        if (!NeedAdapter(out var adapter) || Change.Dialogs?.Prompt("SetInterfaceMetric", [new("FieldMetricAuto", adapter.Ipv4Metric?.ToString(CultureInfo.InvariantCulture) ?? string.Empty)]) is not { } v)
+        {
+            return;
+        }
+
+        var metric = OperationInput.OptionalNumber(v[0]);
+        if (Check((metric.Error, metric.Argument)))
+        {
+            await Change.RunAsync([new SetInterfaceMetricOperation(adapter.Info.InterfaceLuid, AddressFamily.InterNetwork, metric.Value)]);
+        }
+    }
+
+    private async Task SetMtuAsync()
+    {
+        if (!NeedAdapter(out var adapter) || Change.Dialogs?.Prompt("SetMtu", [new("FieldMtu", adapter.Info.Ipv4?.Mtu.ToString(CultureInfo.InvariantCulture) ?? string.Empty)]) is not { } v)
+        {
+            return;
+        }
+
+        var mtu = OperationInput.Number(v[0]);
+        if (Check((mtu.Error, mtu.Argument)))
+        {
+            await Change.RunAsync([new SetInterfaceMtuOperation(adapter.Info.InterfaceLuid, AddressFamily.InterNetwork, mtu.Value)]);
+        }
+    }
+
+    private async Task SetDnsAsync()
+    {
+        if (!NeedAdapter(out var adapter) || Change.Dialogs?.Prompt("SetDns", [new("FieldDns", adapter.Dns)]) is not { } v)
+        {
+            return;
+        }
+
+        var servers = OperationInput.AddressList(v[0]);
+        if (Check((servers.Error, servers.Argument)))
+        {
+            await Change.RunAsync([new SetDnsServersOperation(adapter.Info.InterfaceLuid, servers.Value!)]);
+        }
+    }
+
+    private async Task SetStaticIpAsync()
+    {
+        if (!NeedAdapter(out var adapter))
+        {
+            return;
+        }
+
+        var v4 = adapter.Info.Addresses.Where(a => a.Address.AddressFamily == AddressFamily.InterNetwork).Select(a => $"{a.Address}/{a.PrefixLength}");
+        var gateway = adapter.Info.Gateways.FirstOrDefault(g => g.AddressFamily == AddressFamily.InterNetwork)?.ToString() ?? string.Empty;
+        if (Change.Dialogs?.Prompt("SetStaticIp", [new("FieldAddresses", string.Join(", ", v4)), new("FieldGateway", gateway)]) is not { } v)
+        {
+            return;
+        }
+
+        var addresses = OperationInput.AddressPrefixList(v[0]);
+        var gw = OperationInput.OptionalAddress(v[1]);
+        if (Check((addresses.Error, addresses.Argument), (gw.Error, gw.Argument)))
+        {
+            await Change.RunAsync([new SetStaticIpOperation(adapter.Info.InterfaceLuid, addresses.Value!, gw.Value)]);
+        }
+    }
+
+    private async Task EnableDhcpAsync()
+    {
+        if (NeedAdapter(out var adapter))
+        {
+            await Change.RunAsync([new EnableDhcpOperation(adapter.Info.InterfaceLuid)]);
+        }
     }
 
     /// <summary>Вызывается представлением: (предложенное имя, фильтр) → выбранный путь или null.</summary>
@@ -45,7 +284,7 @@ public sealed class MainViewModel : ViewModelBase
     public ObservableCollection<RouteRow> Routes { get; } = [];
     public ObservableCollection<Finding> Findings { get; } = [];
     public ObservableCollection<string> Errors { get; } = [];
-    public ObservableCollection<AdapterChoice> AdapterChoices { get; } = [new AdapterChoice(null, "Все адаптеры")];
+    public ObservableCollection<AdapterChoice> AdapterChoices { get; } = [];
     public ICollectionView AdaptersView { get; }
     public ICollectionView RoutesView { get; }
 
@@ -53,13 +292,13 @@ public sealed class MainViewModel : ViewModelBase
     public RelayCommand ExportJsonCommand { get; }
     public RelayCommand ExportTextCommand { get; }
 
-    public string StatusText { get => statusText; private set => Set(ref statusText, value); }
+    public string StatusText => Loc.Format(statusKey, statusArgs);
 
     public bool HasFindings => Findings.Count > 0;
     public bool HasErrors => Errors.Count > 0;
     public bool HasAdapters => AdaptersView.Cast<object>().Any();
     public bool HasRoutes => Routes.Count > 0;
-    public string FindingsHeader => string.Create(CultureInfo.CurrentCulture, $"Предупреждения: {Findings.Count}");
+    public string FindingsHeader => Loc.Format("FindingsHeader", Findings.Count);
 
     public bool ShowServiceAdapters
     {
@@ -115,12 +354,16 @@ public sealed class MainViewModel : ViewModelBase
 
     private async Task RefreshAsync()
     {
-        StatusText = "Чтение…";
+        SetStatus("StatusReading");
         var (snap, errors) = await Task.Run(builder.CaptureTolerant);
         Apply(snap, errors);
-        StatusText = string.Create(CultureInfo.CurrentCulture, $"Снимок: {snap.CapturedAtUtc.ToLocalTime():T}, адаптеров {snap.Adapters.Count}, маршрутов {snap.Routes.Count}");
+        SetStatus("StatusSnapshot", snap.CapturedAtUtc.ToLocalTime(), snap.Adapters.Count, snap.Routes.Count);
         ExportJsonCommand.RaiseCanExecuteChanged();
         ExportTextCommand.RaiseCanExecuteChanged();
+        foreach (var c in ChangeCommands)
+        {
+            c.RaiseCanExecuteChanged();
+        }
     }
 
     private void Apply(NetworkSnapshot snap, IReadOnlyList<string> errors)
@@ -134,7 +377,7 @@ public sealed class MainViewModel : ViewModelBase
         Replace(Findings, snap.Findings);
         Replace(Errors, errors);
 
-        var choices = new List<AdapterChoice> { new(null, "Все адаптеры") };
+        var choices = new List<AdapterChoice> { new(null, Loc.Instance["AllAdapters"]) };
         choices.AddRange(snap.Routes.Select(r => r.InterfaceLuid).Distinct()
             .Select(l => new AdapterChoice(l, adapterNames.GetValueOrDefault(l, l.ToString(CultureInfo.InvariantCulture))))
             .OrderBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase));
@@ -169,8 +412,8 @@ public sealed class MainViewModel : ViewModelBase
 
         var stamp = snapshot.CapturedAtUtc.ToLocalTime().ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
         var path = json
-            ? PickSavePath($"netlens-{stamp}.json", "JSON (*.json)|*.json")
-            : PickSavePath($"netlens-{stamp}.txt", "Текст (*.txt)|*.txt");
+            ? PickSavePath($"netlens-{stamp}.json", Loc.Instance["FilterJson"])
+            : PickSavePath($"netlens-{stamp}.txt", Loc.Instance["FilterText"]);
         if (path is null)
         {
             return;
@@ -180,11 +423,11 @@ public sealed class MainViewModel : ViewModelBase
         try
         {
             await Task.Run(() => File.WriteAllText(path, json ? SnapshotJson.Serialize(snap) : TextSnapshotFormatter.Format(snap)));
-            StatusText = $"Сохранено: {path}";
+            SetStatus("StatusSaved", path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Errors.Add($"Экспорт: {ex.Message}");
+            Errors.Add(Loc.Format("ExportError", ex.Message));
             OnPropertyChanged(nameof(HasErrors));
         }
     }

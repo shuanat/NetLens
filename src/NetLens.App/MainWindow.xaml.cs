@@ -6,7 +6,7 @@ using NetLens.Core.Reading;
 
 namespace NetLens.App;
 
-public partial class MainWindow : Window
+public partial class MainWindow : Window, IChangeDialogs
 {
     public MainWindow()
     {
@@ -16,8 +16,25 @@ public partial class MainWindow : Window
         {
             PickSavePath = PickSavePath,
         };
+        vm.Change.Dialogs = this;
         DataContext = vm;
-        Loaded += (_, _) => vm.RefreshCommand.Execute(null);
+        Loaded += (_, _) =>
+        {
+            vm.RefreshCommand.Execute(null);
+            vm.Journal.ReloadCommand.Execute(null);
+        };
+    }
+
+    public IReadOnlyList<string>? Prompt(string titleKey, IReadOnlyList<PromptField> fields)
+    {
+        var window = new PromptWindow(this, titleKey, fields);
+        return window.ShowDialog() == true ? window.Values : null;
+    }
+
+    public PreviewDecision? ShowPreview(ChangePreview preview)
+    {
+        var window = new PreviewWindow(this, preview);
+        return window.ShowDialog() == true ? window.Decision : null;
     }
 
     private string? PickSavePath(string fileName, string filter)

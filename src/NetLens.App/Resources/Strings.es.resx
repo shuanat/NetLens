@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Refresh" xml:space="preserve"><value>Actualizar</value></data>
+  <data name="ExportJson" xml:space="preserve"><value>Exportar JSON</value></data>
+  <data name="ExportText" xml:space="preserve"><value>Exportar texto</value></data>
+  <data name="Language" xml:space="preserve"><value>Idioma:</value></data>
+  <data name="ReadErrors" xml:space="preserve"><value>Errores de lectura</value></data>
+  <data name="FindingsHeader" xml:space="preserve"><value>Advertencias: {0}</value></data>
+  <data name="TabAdapters" xml:space="preserve"><value>Adaptadores</value></data>
+  <data name="TabRoutes" xml:space="preserve"><value>Rutas</value></data>
+  <data name="TabPacket" xml:space="preserve"><value>Adónde va el paquete</value></data>
+  <data name="TabJournal" xml:space="preserve"><value>Registro e instantáneas</value></data>
+  <data name="ShowServiceAdapters" xml:space="preserve"><value>Mostrar interfaces de servicio (sin pila IP)</value></data>
+  <data name="ColName" xml:space="preserve"><value>Nombre</value></data>
+  <data name="ColType" xml:space="preserve"><value>Tipo</value></data>
+  <data name="ColStatus" xml:space="preserve"><value>Estado</value></data>
+  <data name="ColIndex" xml:space="preserve"><value>Índ.</value></data>
+  <data name="ColMac" xml:space="preserve"><value>MAC</value></data>
+  <data name="ColSpeed" xml:space="preserve"><value>Mbit/s</value></data>
+  <data name="ColMetricV4" xml:space="preserve"><value>Métrica v4</value></data>
+  <data name="ColMetricV6" xml:space="preserve"><value>Métrica v6</value></data>
+  <data name="ColMtu" xml:space="preserve"><value>MTU</value></data>
+  <data name="ColAddresses" xml:space="preserve"><value>Direcciones</value></data>
+  <data name="ColGateways" xml:space="preserve"><value>Puertas de enlace</value></data>
+  <data name="ColDns" xml:space="preserve"><value>DNS</value></data>
+  <data name="ColDestination" xml:space="preserve"><value>Destino</value></data>
+  <data name="ColNextHop" xml:space="preserve"><value>Siguiente salto</value></data>
+  <data name="ColAdapter" xml:space="preserve"><value>Adaptador</value></data>
+  <data name="ColRouteMetric" xml:space="preserve"><value>Métrica de ruta</value></data>
+  <data name="ColInterfaceMetric" xml:space="preserve"><value>Métrica de interfaz</value></data>
+  <data name="ColTotal" xml:space="preserve"><value>Total</value></data>
+  <data name="ColFamily" xml:space="preserve"><value>Familia</value></data>
+  <data name="ColTotalMetric" xml:space="preserve"><value>Métrica total</value></data>
+  <data name="NoAdapters" xml:space="preserve"><value>No hay adaptadores de red que mostrar</value></data>
+  <data name="Filter" xml:space="preserve"><value>Filtro:</value></data>
+  <data name="FilterTip" xml:space="preserve"><value>Subred, siguiente salto o nombre del adaptador</value></data>
+  <data name="AllAdapters" xml:space="preserve"><value>Todos los adaptadores</value></data>
+  <data name="DestinationAddress" xml:space="preserve"><value>Dirección de destino:</value></data>
+  <data name="Check" xml:space="preserve"><value>Comprobar</value></data>
+  <data name="PacketNote" xml:space="preserve"><value>Solo se analiza el enrutamiento IP. No se incluyen las reglas DNS (NRPT) ni los filtros del cortafuegos.</value></data>
+  <data name="RouteLabel" xml:space="preserve"><value>Ruta:</value></data>
+  <data name="AdapterLabel" xml:space="preserve"><value>Adaptador:</value></data>
+  <data name="SourceIp" xml:space="preserve"><value>IP de origen:</value></data>
+  <data name="CandidatesHeader" xml:space="preserve"><value>Candidatas (la ruta que eligió el sistema está resaltada):</value></data>
+  <data name="StatusNoData" xml:space="preserve"><value>Aún no se han cargado datos</value></data>
+  <data name="StatusReading" xml:space="preserve"><value>Leyendo…</value></data>
+  <data name="StatusSnapshot" xml:space="preserve"><value>Instantánea: {0:T}, adaptadores {1}, rutas {2}</value></data>
+  <data name="StatusSaved" xml:space="preserve"><value>Guardado: {0}</value></data>
+  <data name="ExportError" xml:space="preserve"><value>Exportación: {0}</value></data>
+  <data name="FilterJson" xml:space="preserve"><value>JSON (*.json)|*.json</value></data>
+  <data name="FilterText" xml:space="preserve"><value>Texto (*.txt)|*.txt</value></data>
+  <data name="PacketRouteFailed" xml:space="preserve"><value>No se puede obtener la ruta: {0}</value></data>
+  <data name="PacketIface" xml:space="preserve"><value>{0} (índice {1})</value></data>
+  <data name="PacketIfaceOnly" xml:space="preserve"><value>interfaz {0}</value></data>
+  <data name="PacketOnLink" xml:space="preserve"><value>on-link (directo)</value></data>
+  <data name="PacketVia" xml:space="preserve"><value>{0} a través de {1}</value></data>
+  <data name="PacketNoRoute" xml:space="preserve"><value>Ruta no encontrada</value></data>
+  <data name="PacketNotInTable" xml:space="preserve"><value>El sistema eligió una ruta que no está en la tabla</value></data>
+  <data name="AddRoute" xml:space="preserve"><value>Añadir ruta…</value></data>
+  <data name="DeleteRoute" xml:space="preserve"><value>Eliminar ruta</value></data>
+  <data name="ChangeRouteMetric" xml:space="preserve"><value>Cambiar métrica de ruta…</value></data>
+  <data name="SetInterfaceMetric" xml:space="preserve"><value>Métrica de interfaz…</value></data>
+  <data name="SetMtu" xml:space="preserve"><value>MTU…</value></data>
+  <data name="SetDns" xml:space="preserve"><value>Servidores DNS…</value></data>
+  <data name="SetStaticIp" xml:space="preserve"><value>IP estática…</value></data>
+  <data name="EnableDhcp" xml:space="preserve"><value>Usar DHCP</value></data>
+  <data name="FieldDestination" xml:space="preserve"><value>Destino (dirección/prefijo)</value></data>
+  <data name="FieldNextHop" xml:space="preserve"><value>Siguiente salto</value></data>
+  <data name="FieldMetric" xml:space="preserve"><value>Métrica</value></data>
+  <data name="FieldMetricAuto" xml:space="preserve"><value>Métrica (vacío = automática)</value></data>
+  <data name="FieldPersistent" xml:space="preserve"><value>Mantener tras reiniciar (persistent): sí/no</value></data>
+  <data name="FieldMtu" xml:space="preserve"><value>MTU (IPv4)</value></data>
+  <data name="FieldDns" xml:space="preserve"><value>Servidores DNS (separados por comas, vacío = restablecer)</value></data>
+  <data name="FieldAddresses" xml:space="preserve"><value>Direcciones IPv4 (dirección/prefijo, separadas por comas)</value></data>
+  <data name="FieldGateway" xml:space="preserve"><value>Puerta de enlace (opcional)</value></data>
+  <data name="YesWords" xml:space="preserve"><value>sí;si;s;true;1</value></data>
+  <data name="Ok" xml:space="preserve"><value>Aceptar</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="ErrSelectAdapter" xml:space="preserve"><value>Seleccione primero un adaptador.</value></data>
+  <data name="ErrSelectRoute" xml:space="preserve"><value>Seleccione primero una ruta.</value></data>
+  <data name="ErrNoSnapshot" xml:space="preserve"><value>Actualice primero los datos.</value></data>
+  <data name="ErrBadAddress" xml:space="preserve"><value>No es una dirección IP: {0}</value></data>
+  <data name="ErrBadPrefix" xml:space="preserve"><value>No es una dirección/prefijo válido: {0}</value></data>
+  <data name="ErrBadNumber" xml:space="preserve"><value>No es un número válido: {0}</value></data>
+  <data name="PreviewTitle" xml:space="preserve"><value>Revise el cambio</value></data>
+  <data name="PreviewExpected" xml:space="preserve"><value>Resultado esperado</value></data>
+  <data name="PreviewIssues" xml:space="preserve"><value>Problemas y advertencias</value></data>
+  <data name="PreviewCommands" xml:space="preserve"><value>Comandos equivalentes (el programa no los ejecuta)</value></data>
+  <data name="PreviewAdminNote" xml:space="preserve"><value>Windows solicita derechos de administrador solo después de pulsar «Aplicar».</value></data>
+  <data name="AutoRollback" xml:space="preserve"><value>Revertir automáticamente si no confirmo</value></data>
+  <data name="AutoRollbackSeconds" xml:space="preserve"><value>Segundos:</value></data>
+  <data name="Apply" xml:space="preserve"><value>Aplicar</value></data>
+  <data name="SeverityError" xml:space="preserve"><value>Error</value></data>
+  <data name="SeverityWarning" xml:space="preserve"><value>Advertencia</value></data>
+  <data name="SeverityInfo" xml:space="preserve"><value>Información</value></data>
+  <data name="NoDiff" xml:space="preserve"><value>Sin cambios visibles.</value></data>
+  <data name="DiffRouteAdded" xml:space="preserve"><value>Ruta añadida: {0} a través de {1} en {2}</value></data>
+  <data name="DiffRouteRemoved" xml:space="preserve"><value>Ruta eliminada: {0} a través de {1} en {2}</value></data>
+  <data name="DiffRouteChanged" xml:space="preserve"><value>Métrica de ruta cambiada: {0} a través de {1}: {2} → {3}</value></data>
+  <data name="DiffAdapterChange" xml:space="preserve"><value>{0}: {1}: {2} → {3}</value></data>
+  <data name="DiffAdapterAdded" xml:space="preserve"><value>Adaptador añadido: {0}</value></data>
+  <data name="DiffAdapterRemoved" xml:space="preserve"><value>Adaptador eliminado: {0}</value></data>
+  <data name="ChangeRunning" xml:space="preserve"><value>Aplicando el cambio…</value></data>
+  <data name="ChangeCancelled" xml:space="preserve"><value>Cancelado por el usuario.</value></data>
+  <data name="ChangeRejected" xml:space="preserve"><value>El asistente rechazó el cambio: {0}</value></data>
+  <data name="ChangeFailed" xml:space="preserve"><value>El cambio falló: {0}</value></data>
+  <data name="BannerAwaiting" xml:space="preserve"><value>Cambio aplicado. Reversión automática en {0} s si no se confirma.</value></data>
+  <data name="BannerAwaitingNoTimer" xml:space="preserve"><value>Cambio aplicado. Manténgalo o revíertalo.</value></data>
+  <data name="Confirm" xml:space="preserve"><value>Mantener el cambio</value></data>
+  <data name="RollbackNow" xml:space="preserve"><value>Revertir ahora</value></data>
+  <data name="ResultConfirmed" xml:space="preserve"><value>El cambio se mantiene.</value></data>
+  <data name="ResultRolledBack" xml:space="preserve"><value>El cambio se revirtió.</value></data>
+  <data name="ResultAutoRolledBack" xml:space="preserve"><value>Sin confirmación. El programa revirtió el cambio automáticamente.</value></data>
+  <data name="ResultFailed" xml:space="preserve"><value>El cambio falló: {0}</value></data>
+  <data name="RollbackIncomplete" xml:space="preserve"><value>La reversión está incompleta. Compruebe la red manualmente. {0}</value></data>
+  <data name="JournalWriteError" xml:space="preserve"><value>Error en el archivo de registro: {0}</value></data>
+  <data name="JournalHeader" xml:space="preserve"><value>Registro</value></data>
+  <data name="SnapshotsHeader" xml:space="preserve"><value>Instantáneas</value></data>
+  <data name="ColTime" xml:space="preserve"><value>Hora (UTC)</value></data>
+  <data name="ColOperation" xml:space="preserve"><value>Operación</value></data>
+  <data name="ColSnapshot" xml:space="preserve"><value>Instantánea</value></data>
+  <data name="ColError" xml:space="preserve"><value>Error</value></data>
+  <data name="ColSize" xml:space="preserve"><value>Tamaño (bytes)</value></data>
+  <data name="ColId" xml:space="preserve"><value>Id</value></data>
+  <data name="RestoreToSnapshot" xml:space="preserve"><value>Revertir a esta instantánea…</value></data>
+  <data name="SkippedLines" xml:space="preserve"><value>Líneas de registro omitidas: {0}</value></data>
+  <data name="RestoreNothing" xml:space="preserve"><value>La red ya coincide con esta instantánea.</value></data>
+  <data name="RestoreLoadError" xml:space="preserve"><value>No se puede cargar la instantánea: {0}</value></data>
+  <data name="StatusApplied" xml:space="preserve"><value>Aplicado</value></data>
+  <data name="StatusConfirmed" xml:space="preserve"><value>Confirmado</value></data>
+  <data name="StatusRolledBack" xml:space="preserve"><value>Revertido</value></data>
+  <data name="StatusAutoRolledBack" xml:space="preserve"><value>Revertido automáticamente</value></data>
+  <data name="StatusFailed" xml:space="preserve"><value>Fallido</value></data>
+  <data name="ChangeBusy" xml:space="preserve"><value>Otro cambio está en curso.</value></data>
+  <data name="HelperMissing" xml:space="preserve"><value>Falta el archivo del asistente.</value></data>
+</root>

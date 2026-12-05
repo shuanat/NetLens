@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using NetLens.App.Localization;
 using NetLens.App.Mvvm;
 using NetLens.Core.Analysis;
 using NetLens.Core.Models;
@@ -62,7 +63,7 @@ public sealed class PacketPathViewModel : ViewModelBase
         }
         catch (InvalidOperationException ex)
         {
-            Hint = $"Не удалось получить маршрут: {ex.Message}";
+            Hint = Loc.Format("PacketRouteFailed", ex.Message);
             HasResult = false;
             return;
         }
@@ -74,7 +75,7 @@ public sealed class PacketPathViewModel : ViewModelBase
     {
         var names = adapterNames();
         string Name(ulong luid, uint index) =>
-            names.TryGetValue(luid, out var n) ? $"{n} (индекс {index})" : $"интерфейс {index}";
+            names.TryGetValue(luid, out var n) ? Loc.Format("PacketIface", n, index) : Loc.Format("PacketIfaceOnly", index);
 
         Candidates.Clear();
         foreach (var c in d.Candidates)
@@ -88,11 +89,11 @@ public sealed class PacketPathViewModel : ViewModelBase
         }
 
         Summary = !d.Found
-            ? "Маршрут не найден"
+            ? Loc.Instance["PacketNoRoute"]
             : d.Selected is { } s
-                ? string.Create(CultureInfo.InvariantCulture, $"{s.DestinationPrefix} через {(IsOnLink(s) ? "on-link (напрямую)" : s.NextHop.ToString())}")
-                : "Маршрут выбран ОС, но не найден в таблице";
-        AdapterText = d.Selected is { } sel ? Name(sel.InterfaceLuid, sel.InterfaceIndex) : (d.InterfaceIndex is { } i ? $"интерфейс {i}" : "—");
+                ? Loc.Format("PacketVia", s.DestinationPrefix, IsOnLink(s) ? Loc.Instance["PacketOnLink"] : s.NextHop.ToString())
+                : Loc.Instance["PacketNotInTable"];
+        AdapterText = d.Selected is { } sel ? Name(sel.InterfaceLuid, sel.InterfaceIndex) : (d.InterfaceIndex is { } i ? Loc.Format("PacketIfaceOnly", i) : "—");
         SourceText = d.SourceAddress?.ToString() ?? "—";
         Reason = d.Reason;
         Mismatch = d.Found && !d.MatchesOsDecision;

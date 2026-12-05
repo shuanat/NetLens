@@ -232,3 +232,49 @@ public class SnapshotRestorePlannerTests
     public void AdapterMissingNow_IsSkipped() =>
         Assert.Empty(SnapshotRestorePlanner.Build(Snap([], []), Snap([Make.Adapter(1, metric: 1)], [])));
 }
+
+public class OperationInputTests
+{
+    [Fact]
+    public void AddressWithPrefix_Parses()
+    {
+        var r = OperationInput.AddressWithPrefix(" 10.1.0.0/16 ");
+        Assert.True(r.IsOk);
+        Assert.Equal(16, r.Value!.PrefixLength);
+        Assert.Equal(IPAddress.Parse("10.1.0.0"), r.Value.Address);
+    }
+
+    [Theory]
+    [InlineData("10.1.0.0", InputError.BadPrefix)]
+    [InlineData("10.1.0.0/", InputError.BadPrefix)]
+    [InlineData("10.1.0.0/-1", InputError.BadPrefix)]
+    [InlineData("abc/16", InputError.BadAddress)]
+    [InlineData("1/16", InputError.BadAddress)]
+    public void AddressWithPrefix_BadInput(string text, InputError error) =>
+        Assert.Equal(error, OperationInput.AddressWithPrefix(text).Error);
+
+    [Theory]
+    [InlineData("", true)]
+    [InlineData("  ", true)]
+    [InlineData("25", true)]
+    [InlineData("-1", false)]
+    [InlineData("x", false)]
+    [InlineData("99999999999", false)]
+    public void OptionalNumber(string text, bool ok) => Assert.Equal(ok, OperationInput.OptionalNumber(text).IsOk);
+
+    [Fact]
+    public void AddressList_AcceptsCommaAndSemicolon_AndEmpty()
+    {
+        Assert.Equal(2, OperationInput.AddressList("1.1.1.1, 8.8.8.8").Value!.Count);
+        Assert.Equal(2, OperationInput.AddressList("1.1.1.1;8.8.8.8").Value!.Count);
+        Assert.Empty(OperationInput.AddressList("").Value!);
+        Assert.Equal(InputError.BadAddress, OperationInput.AddressList("1.1.1.1, nope").Error);
+    }
+
+    [Fact]
+    public void OptionalAddress_EmptyIsNull()
+    {
+        Assert.Null(OperationInput.OptionalAddress("").Value);
+        Assert.Equal(InputError.BadAddress, OperationInput.OptionalAddress("x").Error);
+    }
+}
