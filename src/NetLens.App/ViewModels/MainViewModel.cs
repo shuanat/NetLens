@@ -11,6 +11,7 @@ using NetLens.Core.Changes;
 using NetLens.Core.Analysis;
 using NetLens.Core.Export;
 using NetLens.Core.Firewall;
+using NetLens.Core.Firewall.Service;
 using NetLens.Core.Models;
 using NetLens.Core.Monitoring;
 using NetLens.Core.Reading;
@@ -38,7 +39,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         IFirewallReader firewallReader, INeighborReader neighborReader, INrptReader nrptReader, NetworkEventSource? events = null)
     {
         builder = new NetworkSnapshotBuilder(adapterReader, routeReader);
-        Firewall = new FirewallViewModel(firewallReader);
+        Firewall = new FirewallViewModel(firewallReader, securityCenter: new CimSecurityCenterReader());
         Neighbors = new NeighborsViewModel(neighborReader, () => adapterNames);
         Nrpt = new NrptViewModel(nrptReader);
         PacketPath = new PacketPathViewModel(routeReader, osLookup, () => adapterNames, () => snapshot, Firewall.GetSnapshotAsync, Nrpt.GetRulesAsync);
@@ -73,6 +74,10 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         Monitor = new MonitorViewModel(
             new TrafficSampler(new IpHelperCounterReader()), new ProbeRunner(new SystemPingTransport()), new ConnectionReader(), events,
             () => adapterNames, () => snapshot);
+        var wfpClient = new WfpServiceClient();
+        var wfpTrial = new WfpTrialController(wfpClient, new HelperAdminChannel(), new ChangeJournal(ChangeJournal.DefaultPath));
+        Firewall.Wfp = new WfpRulesViewModel(wfpClient, wfpTrial, new ElevatedServiceInstaller(), () => snapshot?.Adapters ?? []);
+        Firewall.Drops = new WfpDropsViewModel(wfpClient, wfpTrial);
         Profiles = new ProfilesViewModel(new ProfileStore(ProfileStore.DefaultDirectory), Change, () => snapshot, ProfileAdapters);
         Monitor.PropertyChanged += (_, e) =>
         {
@@ -124,6 +129,8 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     {
         refreshThrottle?.Dispose();
         Monitor.Dispose();
+        Firewall.Wfp?.Dispose();
+        Firewall.Drops?.Dispose();
     }
 
     // The first change after a quiet time refreshes at once. A storm of changes gives one refresh in 2 s.

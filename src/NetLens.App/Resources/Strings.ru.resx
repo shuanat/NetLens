@@ -370,4 +370,55 @@
   <data name="M.W.Busy" xml:space="preserve"><value>Идёт пробное применение правил файрвола. Сначала сохраните его или откатите.</value></data>
   <data name="M.W.Failed" xml:space="preserve"><value>Служба не смогла это выполнить. Проверьте состояние службы и повторите.</value></data>
   <data name="M.W.TrialLost" xml:space="preserve"><value>Пробное применение закончилось раньше вашего ответа. Служба откатила изменение.</value></data>
+  <data name="FwSubWindows" xml:space="preserve"><value>Файрвол Windows (только чтение)</value></data>
+  <data name="FwSubNetLens" xml:space="preserve"><value>Правила NetLens (WFP)</value></data>
+  <data name="FwSubDrops" xml:space="preserve"><value>Отброшенные пакеты</value></data>
+  <data name="FwThirdParty" xml:space="preserve"><value>Включён другой файрвол: {0}. Он может перекрывать правила файрвола Windows, поэтому результат в программе — оценка.</value></data>
+  <data name="SvcNotInstalled" xml:space="preserve"><value>Служба не установлена. Программа работает в переносном режиме. Правила можно читать, но менять правила NetLens нельзя.</value></data>
+  <data name="SvcStopped" xml:space="preserve"><value>Служба установлена, но не отвечает. Запустите службу, чтобы менять правила.</value></data>
+  <data name="SvcRunning" xml:space="preserve"><value>Служба работает. Правил NetLens: {0}.</value></data>
+  <data name="SvcForeignTrial" xml:space="preserve"><value>В службе идёт пробное применение правил. Оно откатится через {0} с. Сохранить его может только окно, которое его запустило.</value></data>
+  <data name="SvcInstall" xml:space="preserve"><value>Установить службу</value></data>
+  <data name="SvcUninstall" xml:space="preserve"><value>Удалить службу</value></data>
+  <data name="SvcInstallTitle" xml:space="preserve"><value>Установка службы</value></data>
+  <data name="SvcUninstallTitle" xml:space="preserve"><value>Удаление службы</value></data>
+  <data name="SvcInstallAsk" xml:space="preserve"><value>NetLens.Service будет работать от имени LocalSystem и запускаться вместе с Windows. Windows запросит разрешение администратора. Продолжить?</value></data>
+  <data name="SvcUninstallAsk" xml:space="preserve"><value>Программа удалит службу, все правила файрвола NetLens и все объекты WFP NetLens. Windows запросит разрешение администратора. Продолжить?</value></data>
+  <data name="SvcInstalled" xml:space="preserve"><value>Служба установлена и работает.</value></data>
+  <data name="SvcUninstalled" xml:space="preserve"><value>Служба и все объекты WFP NetLens удалены.</value></data>
+  <data name="SvcExitCode" xml:space="preserve"><value>Программа службы завершилась с кодом {0}.</value></data>
+  <data name="SvcFileError" xml:space="preserve"><value>Программа службы не запускается: {0}</value></data>
+  <data name="WfpAdd" xml:space="preserve"><value>Добавить правило…</value></data>
+  <data name="WfpToggle" xml:space="preserve"><value>Включить или выключить</value></data>
+  <data name="WfpDelete" xml:space="preserve"><value>Удалить правило</value></data>
+  <data name="WfpRemoveAll" xml:space="preserve"><value>Удалить все правила NetLens</value></data>
+  <data name="WfpEmpty" xml:space="preserve"><value>У NetLens нет правил файрвола. Нажмите «Добавить правило».</value></data>
+  <data name="WfpInputError" xml:space="preserve"><value>Правило недопустимо: {0}</value></data>
+  <data name="WfpNoteCritical" xml:space="preserve"><value>Критические разрешающие правила всегда действуют: loopback, DHCP, DNS-серверы адаптеров, входящий RDP и ICMPv6. Их нельзя отключить.</value></data>
+  <data name="WfpNoteKeep" xml:space="preserve"><value>Во время пробы действуют только новые и включённые правила. Удаление или отключение вступит в силу только после нажатия «Сохранить изменение».</value></data>
+  <data name="WfpNoteRemoveAll" xml:space="preserve"><value>Это удалит все правила, фильтры, подуровень и провайдера NetLens. Откатить это нельзя.</value></data>
+  <data name="WfpRemoveAllLine" xml:space="preserve"><value>Удалить все правила и все объекты WFP NetLens</value></data>
+  <data name="WfpRemovedAll" xml:space="preserve"><value>Все правила и объекты WFP NetLens удалены.</value></data>
+  <data name="WfpResultKept" xml:space="preserve"><value>Правила файрвола сохранены.</value></data>
+  <data name="WfpBannerAwaiting" xml:space="preserve"><value>Правила файрвола проверяются. Они откатятся через {0} с, если не нажать «Сохранить изменение».</value></data>
+  <data name="WfpRuleTitle" xml:space="preserve"><value>Новое правило файрвола</value></data>
+  <data name="FieldRuleName" xml:space="preserve"><value>Имя (от 1 до 64 символов)</value></data>
+  <data name="FieldLocalAddress" xml:space="preserve"><value>Локальный адрес или CIDR, например 192.168.1.0/24 (пусто: любой)</value></data>
+  <data name="FieldRemoteAddress" xml:space="preserve"><value>Удалённый адрес или CIDR, например 203.0.113.5 (пусто: любой)</value></data>
+  <data name="FieldLocalPort" xml:space="preserve"><value>Локальный порт или диапазон, например 443 или 1000-2000 (пусто: любой)</value></data>
+  <data name="FieldRemotePort" xml:space="preserve"><value>Удалённый порт или диапазон (пусто: любой)</value></data>
+  <data name="FieldProgramExe" xml:space="preserve"><value>Программа (полный путь к файлу .exe, пусто: любая)</value></data>
+  <data name="Browse" xml:space="preserve"><value>Обзор…</value></data>
+  <data name="AnyAdapter" xml:space="preserve"><value>Любой адаптер</value></data>
+  <data name="ColLocalAddresses" xml:space="preserve"><value>Локальный адрес</value></data>
+  <data name="ColFilterId" xml:space="preserve"><value>ID фильтра</value></data>
+  <data name="DropStart" xml:space="preserve"><value>Старт</value></data>
+  <data name="DropStop" xml:space="preserve"><value>Стоп</value></data>
+  <data name="DropClear" xml:space="preserve"><value>Очистить список</value></data>
+  <data name="DropFilterLabel" xml:space="preserve"><value>Фильтр (программа, IP-адрес, порт):</value></data>
+  <data name="DropOffInfo" xml:space="preserve"><value>Наблюдение выключено. «Старт» включает в службе аудит отброшенных пакетов. Аудит остаётся включённым, пока вы не нажмёте «Стоп» или служба не остановится.</value></data>
+  <data name="DropOnInfo" xml:space="preserve"><value>Наблюдение включено. В списке — последние 1000 отброшенных пакетов.</value></data>
+  <data name="DropStopFailed" xml:space="preserve"><value>Наблюдение в службе могло остаться включённым. Нажмите «Стоп» ещё раз или остановите службу.</value></data>
+  <data name="DropStreamEnded" xml:space="preserve"><value>Служба закрыла поток событий.</value></data>
+  <data name="DropCount" xml:space="preserve"><value>Показано событий: {0} (хранятся последние {1})</value></data>
 </root>

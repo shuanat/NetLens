@@ -10,6 +10,16 @@ using NetLens.Core.Models;
 
 namespace NetLens.App;
 
+/// <summary>What the preview window shows. A trial of firewall rules uses <see cref="TimerRequired"/>.</summary>
+internal sealed record PreviewContent(
+    IReadOnlyList<string> DiffLines,
+    IReadOnlyList<ValidationIssue> Issues,
+    IReadOnlyList<string> Commands,
+    bool HasErrors,
+    IReadOnlyList<string> Notes,
+    bool TimerRequired,
+    bool ShowTimer);
+
 /// <summary>The preview and confirmation window (F-12, N-02). Apply is off if the plan has errors.</summary>
 internal sealed class PreviewWindow : Window
 {
@@ -18,6 +28,11 @@ internal sealed class PreviewWindow : Window
     private readonly Button apply;
 
     public PreviewWindow(Window owner, ChangePreview preview)
+        : this(owner, new PreviewContent(preview.DiffLines, preview.Plan.Issues, preview.Plan.PreviewCommands, preview.Plan.HasErrors, [], TimerRequired: false, ShowTimer: true))
+    {
+    }
+
+    public PreviewWindow(Window owner, PreviewContent preview)
     {
         Owner = owner;
         Title = Loc.Instance["PreviewTitle"];
@@ -28,7 +43,7 @@ internal sealed class PreviewWindow : Window
 
         var root = new DockPanel { Margin = new Thickness(14) };
 
-        apply = new Button { Content = Loc.Instance["Apply"], IsDefault = true, MinWidth = 90, Margin = new Thickness(0, 0, 8, 0), Padding = new Thickness(8, 3, 8, 3), IsEnabled = !preview.Plan.HasErrors };
+        apply = new Button { Content = Loc.Instance["Apply"], IsDefault = true, MinWidth = 90, Margin = new Thickness(0, 0, 8, 0), Padding = new Thickness(8, 3, 8, 3), IsEnabled = !preview.HasErrors };
         apply.Click += (_, _) => Accept();
         var cancel = new Button { Content = Loc.Instance["Cancel"], IsCancel = true, MinWidth = 90, Padding = new Thickness(8, 3, 8, 3) };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0), Children = { apply, cancel } };
@@ -40,6 +55,14 @@ internal sealed class PreviewWindow : Window
         timer.Children.Add(seconds);
         timer.SetBinding(IsEnabledProperty, new System.Windows.Data.Binding(nameof(CheckBox.IsChecked)) { Source = autoRollback });
         var options = new StackPanel { Margin = new Thickness(0, 0, 0, 0), Children = { autoRollback, timer } };
+        if (preview.TimerRequired)
+        {
+            // A trial of firewall rules always needs the timer. Without it a wrong rule could cut the connection for good.
+            autoRollback.IsEnabled = false;
+            timer.SetBinding(IsEnabledProperty, new System.Windows.Data.Binding { Source = true });
+        }
+
+        options.Visibility = preview.ShowTimer ? Visibility.Visible : Visibility.Collapsed;
         DockPanel.SetDock(options, Dock.Bottom);
         root.Children.Add(options);
 
@@ -55,10 +78,10 @@ internal sealed class PreviewWindow : Window
             content.Children.Add(new TextBlock { Text = line, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 1) });
         }
 
-        if (preview.Plan.Issues.Count > 0)
+        if (preview.Issues.Count > 0)
         {
             content.Children.Add(Header(Loc.Instance["PreviewIssues"]));
-            foreach (var issue in preview.Plan.Issues)
+            foreach (var issue in preview.Issues)
             {
                 var (key, brush) = issue.Severity switch
                 {
@@ -70,18 +93,23 @@ internal sealed class PreviewWindow : Window
             }
         }
 
-        if (preview.Plan.PreviewCommands.Count > 0)
+        if (preview.Commands.Count > 0)
         {
             content.Children.Add(Header(Loc.Instance["PreviewCommands"]));
             content.Children.Add(new TextBox
             {
-                Text = string.Join(Environment.NewLine, preview.Plan.PreviewCommands),
+                Text = string.Join(Environment.NewLine, preview.Commands),
                 IsReadOnly = true,
                 TextWrapping = TextWrapping.Wrap,
                 FontFamily = new FontFamily("Consolas"),
                 Padding = new Thickness(4),
                 Background = new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF4)),
             });
+        }
+
+        foreach (var note in preview.Notes)
+        {
+            content.Children.Add(new TextBlock { Text = note, TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 0) });
         }
 
         content.Children.Add(new TextBlock { Text = Loc.Instance["PreviewAdminNote"], Foreground = Brushes.Gray, Margin = new Thickness(0, 12, 0, 0), TextWrapping = TextWrapping.Wrap });

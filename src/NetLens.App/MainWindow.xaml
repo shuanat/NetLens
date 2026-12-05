@@ -60,6 +60,16 @@
             </DockPanel>
         </Border>
 
+        <!-- Countdown banner of a trial of firewall rules (F-15, T-21) -->
+        <Border DockPanel.Dock="Top" Background="#FFFFF1C2" BorderBrush="#FFB45309" BorderThickness="0,0,0,1" Padding="8,6"
+                DataContext="{Binding Firewall.Wfp}" Visibility="{Binding BannerVisible, Converter={StaticResource BoolToVisibility}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="{l:Tr RollbackNow}" Command="{Binding RollbackCommand}" Padding="10,3" Margin="6,0,0,0" />
+                <Button DockPanel.Dock="Right" Content="{l:Tr Confirm}" Command="{Binding ConfirmCommand}" Padding="10,3" />
+                <TextBlock Text="{Binding BannerText}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </DockPanel>
+        </Border>
+
         <!-- Result of the last change -->
         <Border DockPanel.Dock="Top" Padding="8,4" BorderThickness="0,0,0,1" BorderBrush="LightGray"
                 Visibility="{Binding Change.HasResult, Converter={StaticResource BoolToVisibility}}">
@@ -290,7 +300,15 @@
 
             <!-- Firewall (F-30) -->
             <TabItem Header="{l:Tr TabFirewall}" IsSelected="{Binding IsTabActive, Mode=TwoWay}" DataContext="{Binding Firewall}">
-                <DockPanel Margin="8">
+                <DockPanel>
+                    <!-- Another firewall can override the rules (R-13) -->
+                    <Border DockPanel.Dock="Top" Background="#FFE8F1FB" BorderBrush="#FF1565C0" BorderThickness="0,0,0,1" Padding="8,4"
+                            Visibility="{Binding HasThirdParty, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding ThirdPartyText}" TextWrapping="Wrap" />
+                    </Border>
+                    <TabControl>
+                        <TabItem Header="{l:Tr FwSubWindows}">
+                            <DockPanel Margin="8">
                     <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding ProfileLines}" Margin="0,0,0,6">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate><TextBlock Text="{Binding}" FontWeight="SemiBold" /></DataTemplate>
@@ -341,6 +359,100 @@
                         <TextBlock Text="{l:Tr FwLoading}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="Gray" FontSize="16" IsHitTestVisible="False"
                                    Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}" />
                     </Grid>
+
+                            </DockPanel>
+                        </TabItem>
+
+                        <!-- NetLens rules in the Windows Filtering Platform (F-31) -->
+                        <TabItem Header="{l:Tr FwSubNetLens}" DataContext="{Binding Wfp}" IsSelected="{Binding IsTabActive, Mode=TwoWay}">
+                            <DockPanel Margin="8">
+                                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                                    <Button DockPanel.Dock="Right" Content="{l:Tr SvcUninstall}" Command="{Binding UninstallCommand}" Padding="10,2" Margin="6,0,0,0" />
+                                    <Button DockPanel.Dock="Right" Content="{l:Tr SvcInstall}" Command="{Binding InstallCommand}" Padding="10,2" Margin="6,0,0,0" />
+                                    <Button DockPanel.Dock="Right" Content="{l:Tr Refresh}" Command="{Binding RefreshCommand}" Padding="10,2" />
+                                    <TextBlock Text="{Binding StatusText}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                </DockPanel>
+                                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                                    <Button Content="{l:Tr WfpAdd}" Command="{Binding AddRuleCommand}" Padding="10,2" Margin="0,0,8,0" />
+                                    <Button Content="{l:Tr WfpToggle}" Command="{Binding ToggleCommand}" Padding="10,2" Margin="0,0,8,0" />
+                                    <Button Content="{l:Tr WfpDelete}" Command="{Binding DeleteCommand}" Padding="10,2" Margin="0,0,8,0" />
+                                    <Button Content="{l:Tr WfpRemoveAll}" Command="{Binding RemoveAllCommand}" Padding="10,2" />
+                                </WrapPanel>
+                                <Border DockPanel.Dock="Top" Padding="8,4" Margin="0,0,0,6" Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="#FFE8F1FB" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ResultIsWarning}" Value="True"><Setter Property="Background" Value="#FFFDE7E7" /></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap" />
+                                </Border>
+                                <Grid>
+                                    <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected, Mode=TwoWay}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                                              SelectionMode="Single" EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizing="True" GridLinesVisibility="Horizontal">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="{l:Tr ColName}" Binding="{Binding Name}" Width="2*" />
+                                            <DataGridTextColumn Header="{l:Tr ColDirection}" Binding="{Binding Direction}" />
+                                            <DataGridTextColumn Header="{l:Tr ColAction}" Binding="{Binding Action}" />
+                                            <DataGridCheckBoxColumn Header="{l:Tr ColEnabled}" Binding="{Binding Enabled, Mode=OneWay}" />
+                                            <DataGridTextColumn Header="{l:Tr ColProto}" Binding="{Binding Protocol}" />
+                                            <DataGridTextColumn Header="{l:Tr ColLocalAddresses}" Binding="{Binding LocalAddress}" />
+                                            <DataGridTextColumn Header="{l:Tr ColRemoteAddresses}" Binding="{Binding RemoteAddress}" />
+                                            <DataGridTextColumn Header="{l:Tr ColLocalPorts}" Binding="{Binding LocalPort}" />
+                                            <DataGridTextColumn Header="{l:Tr ColRemotePorts}" Binding="{Binding RemotePort}" />
+                                            <DataGridTextColumn Header="{l:Tr ColProgram}" Binding="{Binding Program}" Width="*" />
+                                            <DataGridTextColumn Header="{l:Tr ColAdapter}" Binding="{Binding Adapter}" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                    <TextBlock Text="{l:Tr WfpEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="Gray" FontSize="16" IsHitTestVisible="False" TextWrapping="Wrap">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding IsRunning}" Value="True" />
+                                                            <Condition Binding="{Binding Rows.Count}" Value="0" />
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </MultiDataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                            </DockPanel>
+                        </TabItem>
+
+                        <!-- Dropped packets (F-33). Off by default (N-05). -->
+                        <TabItem Header="{l:Tr FwSubDrops}" DataContext="{Binding Drops}">
+                            <DockPanel Margin="8">
+                                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                                    <Button Content="{l:Tr DropStart}" Command="{Binding StartCommand}" Padding="10,2" Margin="0,0,8,0" />
+                                    <Button Content="{l:Tr DropStop}" Command="{Binding StopCommand}" Padding="10,2" Margin="0,0,8,0" />
+                                    <Button Content="{l:Tr DropClear}" Command="{Binding ClearCommand}" Padding="10,2" Margin="0,0,12,0" />
+                                    <TextBlock Text="{l:Tr DropFilterLabel}" VerticalAlignment="Center" />
+                                    <TextBox Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}" MinWidth="220" Margin="6,0,12,0" VerticalContentAlignment="Center" />
+                                    <TextBlock Text="{Binding CountText}" VerticalAlignment="Center" Foreground="Gray" />
+                                </WrapPanel>
+                                <TextBlock DockPanel.Dock="Top" Text="{Binding StatusText}" Margin="0,0,0,6" TextWrapping="Wrap" Foreground="Gray" />
+                                <DataGrid ItemsSource="{Binding View}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                                          EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizing="True" GridLinesVisibility="Horizontal">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="{l:Tr ColTime}" Binding="{Binding Time}" />
+                                        <DataGridTextColumn Header="{l:Tr ColDirection}" Binding="{Binding Direction}" />
+                                        <DataGridTextColumn Header="{l:Tr ColProto}" Binding="{Binding Protocol}" />
+                                        <DataGridTextColumn Header="{l:Tr ColLocal}" Binding="{Binding Local}" />
+                                        <DataGridTextColumn Header="{l:Tr ColRemote}" Binding="{Binding Remote}" />
+                                        <DataGridTextColumn Header="{l:Tr ColProgram}" Binding="{Binding Program}" Width="*" />
+                                        <DataGridTextColumn Header="{l:Tr ColFilterId}" Binding="{Binding FilterId}" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </DockPanel>
+                        </TabItem>
+                    </TabControl>
                 </DockPanel>
             </TabItem>
 

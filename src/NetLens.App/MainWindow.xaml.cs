@@ -5,11 +5,13 @@ using NetLens.App.ViewModels;
 using NetLens.Core.Monitoring;
 using NetLens.Core.Analysis;
 using NetLens.Core.Firewall;
+using NetLens.Core.Firewall.Service;
+using NetLens.Core.Models;
 using NetLens.Core.Reading;
 
 namespace NetLens.App;
 
-public partial class MainWindow : Window, IChangeDialogs
+public partial class MainWindow : Window, IChangeDialogs, IWfpDialogs
 {
     public MainWindow()
     {
@@ -37,6 +39,7 @@ public partial class MainWindow : Window, IChangeDialogs
             events.Dispose();
         };
         vm.Change.Dialogs = this;
+        vm.Firewall.Wfp!.Dialogs = this;
         DataContext = vm;
         Loaded += (_, _) =>
         {
@@ -59,6 +62,18 @@ public partial class MainWindow : Window, IChangeDialogs
     {
         var window = new PreviewWindow(this, preview);
         return window.ShowDialog() == true ? window.Decision : null;
+    }
+
+    public WfpRuleInput? AskNewRule(IReadOnlyList<AdapterInfo> adapters)
+    {
+        var window = new WfpRuleWindow(this, adapters);
+        return window.ShowDialog() == true ? window.Input : null;
+    }
+
+    public PreviewDecision? ShowWfpPreview(WfpPreview preview)
+    {
+        var window = new PreviewWindow(this, new PreviewContent(preview.Lines, preview.Issues, [], preview.HasErrors, preview.Notes, TimerRequired: preview.ShowTimer, ShowTimer: preview.ShowTimer));
+        return window.ShowDialog() == true ? window.Decision ?? new PreviewDecision(null) : null;
     }
 
     private string? PickProgramPath()

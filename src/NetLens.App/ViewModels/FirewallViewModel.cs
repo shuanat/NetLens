@@ -5,6 +5,7 @@ using System.Windows.Data;
 using NetLens.App.Localization;
 using NetLens.App.Mvvm;
 using NetLens.Core.Firewall;
+using NetLens.Core.Firewall.Service;
 
 namespace NetLens.App.ViewModels;
 
@@ -54,15 +55,58 @@ public sealed class FirewallViewModel : ViewModelBase
     private int profileIndex;
     private bool enabledOnly;
     private string? error;
+    private readonly ISecurityCenterReader? securityCenter;
+    private IReadOnlyList<string> thirdParty = [];
+    private bool thirdPartyChecked;
 
-    public FirewallViewModel(IFirewallReader reader, TimeProvider? time = null)
+    public FirewallViewModel(IFirewallReader reader, TimeProvider? time = null, ISecurityCenterReader? securityCenter = null)
     {
         this.reader = reader;
+        this.securityCenter = securityCenter;
         this.time = time ?? TimeProvider.System;
         RulesView = CollectionViewSource.GetDefaultView(Rows);
         RulesView.Filter = Matches;
         RefreshCommand = new RelayCommand(async () => { _ = await ReadAsync(); });
-        Loc.Instance.PropertyChanged += (_, _) => Rebuild();
+        Loc.Instance.PropertyChanged += (_, _) =>
+        {
+            Rebuild();
+            OnPropertyChanged(nameof(ThirdPartyText));
+        };
+    }
+
+    /// <summary>The sub tab "NetLens rules (WFP)". The main view model sets it.</summary>
+    public WfpRulesViewModel? Wfp { get; set; }
+
+    /// <summary>The sub tab "Packet drops". The main view model sets it.</summary>
+    public WfpDropsViewModel? Drops { get; set; }
+
+    /// <summary>The names of the other firewalls that are on (R-13). Empty text means that there is none or that the program cannot tell.</summary>
+    public string ThirdPartyText => thirdParty.Count == 0 ? string.Empty : Loc.Format("FwThirdParty", string.Join(", ", thirdParty));
+
+    public bool HasThirdParty => thirdParty.Count > 0;
+
+    private async Task LoadThirdPartyAsync()
+    {
+        if (securityCenter is null || thirdPartyChecked)
+        {
+            return;
+        }
+
+        thirdPartyChecked = true;
+        var names = await Task.Run(() =>
+        {
+            try
+            {
+                return ThirdPartyFirewall.ActiveNames(securityCenter.ReadFirewallProducts());
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                return []; // The check is a hint only. A failure is not an error of the program (N-06).
+            }
+        });
+        thirdParty = names;
+        OnPropertyChanged(nameof(ThirdPartyText));
+        OnPropertyChanged(nameof(HasThirdParty));
     }
 
     public ObservableCollection<FirewallRuleRow> Rows { get; } = [];
@@ -75,9 +119,13 @@ public sealed class FirewallViewModel : ViewModelBase
         get => isTabActive;
         set
         {
-            if (Set(ref isTabActive, value) && value && data is null && running is null)
+            if (Set(ref isTabActive, value) && value)
             {
-                _ = ReadAsync();
+                _ = LoadThirdPartyAsync();
+                if (data is null && running is null)
+                {
+                    _ = ReadAsync();
+                }
             }
         }
     }

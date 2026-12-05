@@ -4,6 +4,8 @@
     <ProjectReference Include="..\NetLens.Core\NetLens.Core.csproj" />
     <!-- The UI starts the helper. The helper file must be in the folder of the application. -->
     <ProjectReference Include="..\NetLens.Helper\NetLens.Helper.csproj" />
+    <!-- The UI installs and removes the service. The service file must be in the folder of the application. -->
+    <ProjectReference Include="..\NetLens.Service\NetLens.Service.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

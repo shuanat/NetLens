@@ -370,4 +370,55 @@
   <data name="M.W.Busy" xml:space="preserve"><value>A trial of firewall rules is active. Keep it or roll it back first.</value></data>
   <data name="M.W.Failed" xml:space="preserve"><value>The service could not do this. Check the state of the service and try again.</value></data>
   <data name="M.W.TrialLost" xml:space="preserve"><value>The trial ended before you answered. The service rolled the change back.</value></data>
+  <data name="FwSubWindows" xml:space="preserve"><value>Windows Firewall (read only)</value></data>
+  <data name="FwSubNetLens" xml:space="preserve"><value>NetLens rules (WFP)</value></data>
+  <data name="FwSubDrops" xml:space="preserve"><value>Packet drops</value></data>
+  <data name="FwThirdParty" xml:space="preserve"><value>Another firewall is on: {0}. It can override the rules of Windows Firewall, so a result in this program is an estimate.</value></data>
+  <data name="SvcNotInstalled" xml:space="preserve"><value>The service is not installed. The program works in the portable mode. You can read the rules, but you cannot change the rules of NetLens.</value></data>
+  <data name="SvcStopped" xml:space="preserve"><value>The service is installed but does not answer. Start the service to change the rules.</value></data>
+  <data name="SvcRunning" xml:space="preserve"><value>The service runs. NetLens has {0} rules.</value></data>
+  <data name="SvcForeignTrial" xml:space="preserve"><value>A trial of rules is active in the service. It rolls back in {0} s. Only the window that started the trial can keep it.</value></data>
+  <data name="SvcInstall" xml:space="preserve"><value>Install service</value></data>
+  <data name="SvcUninstall" xml:space="preserve"><value>Remove service</value></data>
+  <data name="SvcInstallTitle" xml:space="preserve"><value>Install the service</value></data>
+  <data name="SvcUninstallTitle" xml:space="preserve"><value>Remove the service</value></data>
+  <data name="SvcInstallAsk" xml:space="preserve"><value>NetLens.Service will run as LocalSystem and start with Windows. Windows asks for administrator permission. Continue?</value></data>
+  <data name="SvcUninstallAsk" xml:space="preserve"><value>The program removes the service, all firewall rules of NetLens, and all WFP objects of NetLens. Windows asks for administrator permission. Continue?</value></data>
+  <data name="SvcInstalled" xml:space="preserve"><value>The service is installed and runs.</value></data>
+  <data name="SvcUninstalled" xml:space="preserve"><value>The program removed the service and all WFP objects of NetLens.</value></data>
+  <data name="SvcExitCode" xml:space="preserve"><value>The service program ended with code {0}.</value></data>
+  <data name="SvcFileError" xml:space="preserve"><value>The service program cannot start: {0}</value></data>
+  <data name="WfpAdd" xml:space="preserve"><value>Add rule…</value></data>
+  <data name="WfpToggle" xml:space="preserve"><value>Turn on or off</value></data>
+  <data name="WfpDelete" xml:space="preserve"><value>Delete rule</value></data>
+  <data name="WfpRemoveAll" xml:space="preserve"><value>Delete all NetLens rules</value></data>
+  <data name="WfpEmpty" xml:space="preserve"><value>NetLens has no firewall rules. Click "Add rule".</value></data>
+  <data name="WfpInputError" xml:space="preserve"><value>The rule is not valid: {0}</value></data>
+  <data name="WfpNoteCritical" xml:space="preserve"><value>The critical allow rules always stay in force: loopback, DHCP, the DNS servers of the adapters, inbound RDP, and ICMPv6. You cannot turn them off.</value></data>
+  <data name="WfpNoteKeep" xml:space="preserve"><value>During the trial, only new and enabled rules apply. A removal or a turn off takes effect only after you click "Keep the change".</value></data>
+  <data name="WfpNoteRemoveAll" xml:space="preserve"><value>This deletes all rules, the filters, the sublayer, and the provider of NetLens. You cannot roll it back.</value></data>
+  <data name="WfpRemoveAllLine" xml:space="preserve"><value>Delete all rules and all WFP objects of NetLens</value></data>
+  <data name="WfpRemovedAll" xml:space="preserve"><value>The program deleted all rules and WFP objects of NetLens.</value></data>
+  <data name="WfpResultKept" xml:space="preserve"><value>The program kept the firewall rules.</value></data>
+  <data name="WfpBannerAwaiting" xml:space="preserve"><value>Firewall rules are on trial. They roll back in {0} s unless you click "Keep the change".</value></data>
+  <data name="WfpRuleTitle" xml:space="preserve"><value>New firewall rule</value></data>
+  <data name="FieldRuleName" xml:space="preserve"><value>Name (1 to 64 characters)</value></data>
+  <data name="FieldLocalAddress" xml:space="preserve"><value>Local address or CIDR, for example 192.168.1.0/24 (empty: any)</value></data>
+  <data name="FieldRemoteAddress" xml:space="preserve"><value>Remote address or CIDR, for example 203.0.113.5 (empty: any)</value></data>
+  <data name="FieldLocalPort" xml:space="preserve"><value>Local port or range, for example 443 or 1000-2000 (empty: any)</value></data>
+  <data name="FieldRemotePort" xml:space="preserve"><value>Remote port or range (empty: any)</value></data>
+  <data name="FieldProgramExe" xml:space="preserve"><value>Program (full path of an .exe file, empty: any)</value></data>
+  <data name="Browse" xml:space="preserve"><value>Browse…</value></data>
+  <data name="AnyAdapter" xml:space="preserve"><value>Any adapter</value></data>
+  <data name="ColLocalAddresses" xml:space="preserve"><value>Local address</value></data>
+  <data name="ColFilterId" xml:space="preserve"><value>Filter ID</value></data>
+  <data name="DropStart" xml:space="preserve"><value>Start</value></data>
+  <data name="DropStop" xml:space="preserve"><value>Stop</value></data>
+  <data name="DropClear" xml:space="preserve"><value>Clear list</value></data>
+  <data name="DropFilterLabel" xml:space="preserve"><value>Filter (program, IP address, port):</value></data>
+  <data name="DropOffInfo" xml:space="preserve"><value>Monitoring is off. Start turns on the audit of dropped packets in the service. The audit stays on until you click Stop or the service stops.</value></data>
+  <data name="DropOnInfo" xml:space="preserve"><value>Monitoring is on. The list shows the last 1000 dropped packets.</value></data>
+  <data name="DropStopFailed" xml:space="preserve"><value>The monitoring may still run in the service. Click Stop again, or stop the service.</value></data>
+  <data name="DropStreamEnded" xml:space="preserve"><value>The service closed the stream of events.</value></data>
+  <data name="DropCount" xml:space="preserve"><value>{0} events shown (the last {1} are kept)</value></data>
 </root>

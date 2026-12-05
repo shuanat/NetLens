@@ -370,4 +370,55 @@
   <data name="M.W.Busy" xml:space="preserve"><value>Un essai de règles de pare-feu est actif. Conservez-le ou annulez-le d'abord.</value></data>
   <data name="M.W.Failed" xml:space="preserve"><value>Le service n'a pas pu le faire. Vérifiez l'état du service et réessayez.</value></data>
   <data name="M.W.TrialLost" xml:space="preserve"><value>L'essai s'est terminé avant votre réponse. Le service a annulé la modification.</value></data>
+  <data name="FwSubWindows" xml:space="preserve"><value>Pare-feu Windows (lecture seule)</value></data>
+  <data name="FwSubNetLens" xml:space="preserve"><value>Règles NetLens (WFP)</value></data>
+  <data name="FwSubDrops" xml:space="preserve"><value>Paquets rejetés</value></data>
+  <data name="FwThirdParty" xml:space="preserve"><value>Un autre pare-feu est actif : {0}. Il peut remplacer les règles du pare-feu Windows, donc un résultat dans ce programme est une estimation.</value></data>
+  <data name="SvcNotInstalled" xml:space="preserve"><value>Le service n'est pas installé. Le programme fonctionne en mode portable. Vous pouvez lire les règles, mais vous ne pouvez pas modifier les règles de NetLens.</value></data>
+  <data name="SvcStopped" xml:space="preserve"><value>Le service est installé mais ne répond pas. Démarrez le service pour modifier les règles.</value></data>
+  <data name="SvcRunning" xml:space="preserve"><value>Le service fonctionne. NetLens a {0} règles.</value></data>
+  <data name="SvcForeignTrial" xml:space="preserve"><value>Un essai de règles est actif dans le service. Il sera annulé dans {0} s. Seule la fenêtre qui l'a démarré peut le conserver.</value></data>
+  <data name="SvcInstall" xml:space="preserve"><value>Installer le service</value></data>
+  <data name="SvcUninstall" xml:space="preserve"><value>Supprimer le service</value></data>
+  <data name="SvcInstallTitle" xml:space="preserve"><value>Installer le service</value></data>
+  <data name="SvcUninstallTitle" xml:space="preserve"><value>Supprimer le service</value></data>
+  <data name="SvcInstallAsk" xml:space="preserve"><value>NetLens.Service s'exécutera en tant que LocalSystem et démarrera avec Windows. Windows demande l'autorisation de l'administrateur. Continuer ?</value></data>
+  <data name="SvcUninstallAsk" xml:space="preserve"><value>Le programme supprime le service, toutes les règles de pare-feu de NetLens et tous les objets WFP de NetLens. Windows demande l'autorisation de l'administrateur. Continuer ?</value></data>
+  <data name="SvcInstalled" xml:space="preserve"><value>Le service est installé et fonctionne.</value></data>
+  <data name="SvcUninstalled" xml:space="preserve"><value>Le service et tous les objets WFP de NetLens sont supprimés.</value></data>
+  <data name="SvcExitCode" xml:space="preserve"><value>Le programme du service s'est terminé avec le code {0}.</value></data>
+  <data name="SvcFileError" xml:space="preserve"><value>Le programme du service ne peut pas démarrer : {0}</value></data>
+  <data name="WfpAdd" xml:space="preserve"><value>Ajouter une règle…</value></data>
+  <data name="WfpToggle" xml:space="preserve"><value>Activer ou désactiver</value></data>
+  <data name="WfpDelete" xml:space="preserve"><value>Supprimer la règle</value></data>
+  <data name="WfpRemoveAll" xml:space="preserve"><value>Supprimer toutes les règles NetLens</value></data>
+  <data name="WfpEmpty" xml:space="preserve"><value>NetLens n'a aucune règle de pare-feu. Cliquez sur « Ajouter une règle ».</value></data>
+  <data name="WfpInputError" xml:space="preserve"><value>La règle n'est pas valide : {0}</value></data>
+  <data name="WfpNoteCritical" xml:space="preserve"><value>Les règles d'autorisation critiques restent toujours en vigueur : loopback, DHCP, serveurs DNS des cartes, RDP entrant et ICMPv6. Vous ne pouvez pas les désactiver.</value></data>
+  <data name="WfpNoteKeep" xml:space="preserve"><value>Pendant l'essai, seules les règles nouvelles et activées s'appliquent. Une suppression ou une désactivation ne prend effet qu'après un clic sur « Conserver la modification ».</value></data>
+  <data name="WfpNoteRemoveAll" xml:space="preserve"><value>Cela supprime toutes les règles, les filtres, la sous-couche et le fournisseur de NetLens. Vous ne pouvez pas l'annuler.</value></data>
+  <data name="WfpRemoveAllLine" xml:space="preserve"><value>Supprimer toutes les règles et tous les objets WFP de NetLens</value></data>
+  <data name="WfpRemovedAll" xml:space="preserve"><value>Toutes les règles et tous les objets WFP de NetLens sont supprimés.</value></data>
+  <data name="WfpResultKept" xml:space="preserve"><value>Les règles de pare-feu sont conservées.</value></data>
+  <data name="WfpBannerAwaiting" xml:space="preserve"><value>Les règles de pare-feu sont à l'essai. Elles seront annulées dans {0} s sauf si vous cliquez sur « Conserver la modification ».</value></data>
+  <data name="WfpRuleTitle" xml:space="preserve"><value>Nouvelle règle de pare-feu</value></data>
+  <data name="FieldRuleName" xml:space="preserve"><value>Nom (1 à 64 caractères)</value></data>
+  <data name="FieldLocalAddress" xml:space="preserve"><value>Adresse locale ou CIDR, par exemple 192.168.1.0/24 (vide : toutes)</value></data>
+  <data name="FieldRemoteAddress" xml:space="preserve"><value>Adresse distante ou CIDR, par exemple 203.0.113.5 (vide : toutes)</value></data>
+  <data name="FieldLocalPort" xml:space="preserve"><value>Port local ou plage, par exemple 443 ou 1000-2000 (vide : tous)</value></data>
+  <data name="FieldRemotePort" xml:space="preserve"><value>Port distant ou plage (vide : tous)</value></data>
+  <data name="FieldProgramExe" xml:space="preserve"><value>Programme (chemin complet d'un fichier .exe, vide : tous)</value></data>
+  <data name="Browse" xml:space="preserve"><value>Parcourir…</value></data>
+  <data name="AnyAdapter" xml:space="preserve"><value>Toute carte</value></data>
+  <data name="ColLocalAddresses" xml:space="preserve"><value>Adresse locale</value></data>
+  <data name="ColFilterId" xml:space="preserve"><value>ID du filtre</value></data>
+  <data name="DropStart" xml:space="preserve"><value>Démarrer</value></data>
+  <data name="DropStop" xml:space="preserve"><value>Arrêter</value></data>
+  <data name="DropClear" xml:space="preserve"><value>Vider la liste</value></data>
+  <data name="DropFilterLabel" xml:space="preserve"><value>Filtre (programme, adresse IP, port) :</value></data>
+  <data name="DropOffInfo" xml:space="preserve"><value>La surveillance est désactivée. Démarrer active l'audit des paquets rejetés dans le service. L'audit reste actif jusqu'à ce que vous cliquiez sur Arrêter ou que le service s'arrête.</value></data>
+  <data name="DropOnInfo" xml:space="preserve"><value>La surveillance est active. La liste affiche les 1000 derniers paquets rejetés.</value></data>
+  <data name="DropStopFailed" xml:space="preserve"><value>La surveillance peut encore fonctionner dans le service. Cliquez de nouveau sur Arrêter ou arrêtez le service.</value></data>
+  <data name="DropStreamEnded" xml:space="preserve"><value>Le service a fermé le flux d'événements.</value></data>
+  <data name="DropCount" xml:space="preserve"><value>{0} événements affichés (les {1} derniers sont conservés)</value></data>
 </root>
