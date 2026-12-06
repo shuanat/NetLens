@@ -1,4 +1,6 @@
 using Windows.Win32;
+using Windows.Win32.Foundation;
+using Windows.Win32.Security;
 using Windows.Win32.Security.Authentication.Identity;
 
 namespace NetLens.Core.Firewall.Wfp;
@@ -15,6 +17,7 @@ public sealed unsafe class NativeAuditPolicy : IAuditPolicy
 
     public AuditSetting? Query()
     {
+        EnableSecurityPrivilege();
         var guid = SubCategory;
         AUDIT_POLICY_INFORMATION* info = null;
         if (!PInvoke.AuditQuerySystemPolicy(&guid, 1, &info))
@@ -37,6 +40,7 @@ public sealed unsafe class NativeAuditPolicy : IAuditPolicy
 
     public void Apply(AuditSetting setting)
     {
+        EnableSecurityPrivilege();
         var flags = setting == AuditSetting.None ? EventNone : 0u;
         if ((setting & AuditSetting.Success) != 0)
         {
@@ -52,6 +56,30 @@ public sealed unsafe class NativeAuditPolicy : IAuditPolicy
         if (!PInvoke.AuditSetSystemPolicy(&info, 1))
         {
             throw new WfpException("AuditSetSystemPolicy", (uint)System.Runtime.InteropServices.Marshal.GetLastWin32Error(), "The audit policy could not change.");
+        }
+    }
+
+    /// <summary>
+    /// The audit functions need SeSecurityPrivilege. An administrator token and the SYSTEM token have it, but it is off until the process turns it on.
+    /// The function does nothing for a token that does not have the privilege. The audit call then fails and reports the error.
+    /// </summary>
+    private static void EnableSecurityPrivilege()
+    {
+        if (!PInvoke.OpenProcessToken(System.Diagnostics.Process.GetCurrentProcess().SafeHandle, TOKEN_ACCESS_MASK.TOKEN_ADJUST_PRIVILEGES | TOKEN_ACCESS_MASK.TOKEN_QUERY, out var token))
+        {
+            return;
+        }
+
+        using (token)
+        {
+            if (!PInvoke.LookupPrivilegeValue(null, "SeSecurityPrivilege", out var luid))
+            {
+                return;
+            }
+
+            var privileges = new TOKEN_PRIVILEGES { PrivilegeCount = 1 };
+            privileges.Privileges[0] = new LUID_AND_ATTRIBUTES { Luid = luid, Attributes = TOKEN_PRIVILEGES_ATTRIBUTES.SE_PRIVILEGE_ENABLED };
+            _ = PInvoke.AdjustTokenPrivileges(new HANDLE(token.DangerousGetHandle()), false, &privileges, 0, null, null);
         }
     }
 }

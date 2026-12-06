@@ -45,7 +45,7 @@ public sealed class WfpStandScenarioTests
             name,
             direction,
             action,
-            remote is null ? WfpProtocol.Any : WfpProtocol.Tcp,
+            WfpProtocol.Tcp, // The validator needs one condition, so "block all" means all TCP.
             null,
             remote is null ? null : new WfpAddress(remote, 32),
             null,
@@ -109,6 +109,18 @@ public sealed class WfpStandScenarioTests
         var text = File.ReadAllText(path);
         File.Delete(path);
         return text;
+    }
+
+    private static int References(string dump)
+    {
+        var key = WfpIdentity.ProviderKey.ToString();
+        var count = 0;
+        for (var at = dump.IndexOf(key, StringComparison.OrdinalIgnoreCase); at >= 0; at = dump.IndexOf(key, at + key.Length, StringComparison.OrdinalIgnoreCase))
+        {
+            count++;
+        }
+
+        return count;
     }
 
     private static bool DumpHasNetLens(string dump) =>
@@ -178,6 +190,7 @@ public sealed class WfpStandScenarioTests
         {
             await ApplyAndKeepAsync(Rule("stand trial", FirewallAction.Block, null, null), keep: false);
             Assert.Equal(SocketError.AccessDenied, await ConnectAsync(BlockedTarget, 443));
+            Assert.True(References(WfpDump()) > 2);
             foreach (var process in Process.GetProcessesByName("NetLens.Service"))
             {
                 process.Kill();
@@ -192,7 +205,10 @@ public sealed class WfpStandScenarioTests
             }
 
             Assert.NotEqual(SocketError.AccessDenied, result);
-            Assert.False(DumpHasNetLens(WfpDump()));
+            // The provider and the sublayer are persistent, so two references to the provider key stay: the provider and the sublayer.
+            // Every filter of NetLens adds one more reference.
+            var left = References(WfpDump());
+            Assert.True(left == 2, "The dump has " + left + " references to the provider key. Two are expected: the provider and the sublayer.");
         }
         finally
         {
