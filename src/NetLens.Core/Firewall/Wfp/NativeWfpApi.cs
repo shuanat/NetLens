@@ -189,10 +189,23 @@ public sealed class NativeWfpApi : IWfpApi
 
         public IReadOnlyList<WfpStoredFilter> EnumFilters()
         {
+            // The template needs a real layer key: with a zero key, WFP answers FWP_E_LAYER_NOT_FOUND.
+            // NetLens adds filters on these layers only.
             var result = new List<WfpStoredFilter>();
+            foreach (var layer in Enum.GetValues<WfpLayer>())
+            {
+                EnumFiltersOnLayer(layer, result);
+            }
+
+            return result;
+        }
+
+        private void EnumFiltersOnLayer(WfpLayer layer, List<WfpStoredFilter> result)
+        {
             using var arena = new Arena();
             var template = default(FWPM_FILTER_ENUM_TEMPLATE0);
             template.providerKey = arena.Copy(WfpIdentity.ProviderKey);
+            template.layerKey = LayerKey(layer);
             template.enumType = FWP_FILTER_ENUM_TYPE.FWP_FILTER_ENUM_OVERLAPPING;
             template.actionMask = 0xFFFFFFFF;
 
@@ -236,8 +249,6 @@ public sealed class NativeWfpApi : IWfpApi
             {
                 _ = PInvoke.FwpmFilterDestroyEnumHandle0(Handle, enumHandle);
             }
-
-            return result;
         }
 
         public void DeleteFilter(Guid key) =>
