@@ -111,6 +111,10 @@ public static class CoreMessages
         ["B.Routes"] = "Routes: {0}",
         ["B.Neighbors"] = "Neighbors: {0}",
         ["B.Nrpt"] = "NRPT rules: {0}",
+        ["B.MainRoute"] = "Main internet route: {0}",
+        ["O.Empty"] = "Type an IP address, an address with a port, or a name. Example: 10.0.0.5:443",
+        ["O.Bad"] = "This is not an IP address or a DNS name. Examples: 10.0.0.5, 10.0.0.5:443, [2001:db8::1]:443, example.com",
+        ["O.Port"] = "The port must be a number from 1 to 65535. Example: 10.0.0.5:443",
         ["PR.AdapterMissing"] = "The adapter \"{0}\" of the profile is not on this computer. The program skipped it.",
         // Firewall rules of NetLens (WFP)
         ["F.NameLength"] = "The rule name must have 1 to {0} characters and no control characters.",

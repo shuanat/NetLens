@@ -26,11 +26,27 @@ public sealed class JournalRow(JournalEntry entry)
 }
 
 /// <summary>A finding with text in the language of the window.</summary>
-public sealed class FindingRow(Finding finding)
+public sealed class FindingRow(Finding finding, Action<ulong>? showAdapter = null)
 {
+    private RelayCommand? showAdapterCommand;
+
     public Severity Severity => finding.Severity;
     public string Title => FindingText.Title(finding, Loc.Instance.Translate);
     public string Details => FindingText.Details(finding, Loc.Instance.Translate);
+
+    /// <summary>True if the finding names an adapter, so "Show adapter" can open it.</summary>
+    public bool HasAdapter => showAdapter is not null && finding.RelatedInterfaceLuids.Count > 0;
+
+    /// <summary>Opens the Adapters page and selects the first adapter of the finding.</summary>
+    public RelayCommand ShowAdapterCommand => showAdapterCommand ??= new(() =>
+    {
+        if (HasAdapter)
+        {
+            showAdapter!(finding.RelatedInterfaceLuids[0]);
+        }
+
+        return Task.CompletedTask;
+    });
 }
 
 public sealed class SnapshotRow(SnapshotInfo info)

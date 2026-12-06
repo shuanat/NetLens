@@ -258,6 +258,10 @@
   <data name="EvUnavailable" xml:space="preserve"><value>No se puede suscribir a los eventos del sistema: {0}</value></data>
   <data name="M.B.Neighbors" xml:space="preserve"><value>Vecinos: {0}</value></data>
   <data name="M.B.Nrpt" xml:space="preserve"><value>Reglas NRPT: {0}</value></data>
+  <data name="M.B.MainRoute" xml:space="preserve"><value>Ruta principal a Internet: {0}</value></data>
+  <data name="M.O.Empty" xml:space="preserve"><value>Escriba una dirección IP, una dirección con puerto o un nombre. Ejemplo: 10.0.0.5:443</value></data>
+  <data name="M.O.Bad" xml:space="preserve"><value>No es una dirección IP ni un nombre DNS. Ejemplos: 10.0.0.5, 10.0.0.5:443, [2001:db8::1]:443, example.com</value></data>
+  <data name="M.O.Port" xml:space="preserve"><value>El puerto debe ser un número de 1 a 65535. Ejemplo: 10.0.0.5:443</value></data>
   <data name="M.W.Block" xml:space="preserve"><value>La regla «{0}» bloquea este tráfico. Una regla de bloqueo prevalece sobre una de permiso.</value></data>
   <data name="M.W.Allow" xml:space="preserve"><value>La regla «{0}» permite este tráfico. Ninguna regla coincidente lo bloquea.</value></data>
   <data name="M.W.Unknown" xml:space="preserve"><value>El programa no puede decidir. La regla «{0}» puede aplicarse, pero tiene una condición que el programa no puede comprobar (por ejemplo un usuario, un servicio, un paquete, un tipo ICMP o un nombre como Internet).</value></data>
@@ -425,4 +429,67 @@
   <data name="DropStopFailed" xml:space="preserve"><value>Es posible que la supervisión siga activa en el servicio. Haga clic de nuevo en Detener o detenga el servicio.</value></data>
   <data name="DropStreamEnded" xml:space="preserve"><value>El servicio cerró el flujo de eventos.</value></data>
   <data name="DropCount" xml:space="preserve"><value>{0} eventos mostrados (se conservan los últimos {1})</value></data>
+  <data name="GroupNetwork" xml:space="preserve"><value>Red</value></data>
+  <data name="GroupProtection" xml:space="preserve"><value>Protección</value></data>
+  <data name="GroupMonitoring" xml:space="preserve"><value>Supervisión</value></data>
+  <data name="GroupHistory" xml:space="preserve"><value>Historial</value></data>
+  <data name="PagePacketPath" xml:space="preserve"><value>Ruta del paquete</value></data>
+  <data name="PageWindowsFirewall" xml:space="preserve"><value>Firewall de Windows</value></data>
+  <data name="PageNrpt" xml:space="preserve"><value>Reglas DNS (NRPT)</value></data>
+  <data name="TipAdapters" xml:space="preserve"><value>Muestra los adaptadores de red con sus direcciones, métricas, MTU y servidores DNS.</value></data>
+  <data name="TipRoutes" xml:space="preserve"><value>Muestra las rutas IPv4 e IPv6 de Windows. Puede agregar, cambiar y eliminar rutas.</value></data>
+  <data name="TipPacketPath" xml:space="preserve"><value>Muestra la ruta, el adaptador y la dirección de origen que Windows usa para un destino.</value></data>
+  <data name="TipMap" xml:space="preserve"><value>Muestra los adaptadores, las subredes y las puertas de enlace en un diagrama.</value></data>
+  <data name="TipWindowsFirewall" xml:space="preserve"><value>Muestra las reglas del Firewall de Windows. NetLens no cambia estas reglas.</value></data>
+  <data name="TipNetLensRules" xml:space="preserve"><value>Muestra las reglas que NetLens agrega a Windows Filtering Platform (WFP).</value></data>
+  <data name="TipPacketDrops" xml:space="preserve"><value>Muestra los paquetes que Windows Filtering Platform bloquea mientras la auditoría está activa.</value></data>
+  <data name="TipTraffic" xml:space="preserve"><value>Muestra la velocidad de recepción y envío de un adaptador.</value></data>
+  <data name="TipProbes" xml:space="preserve"><value>Envía solicitudes ping a los destinos que agregue y muestra las respuestas.</value></data>
+  <data name="TipConnections" xml:space="preserve"><value>Muestra las conexiones TCP y los puertos UDP, con sus programas.</value></data>
+  <data name="TipEvents" xml:space="preserve"><value>Muestra los cambios de adaptadores, direcciones y rutas que Windows notifica.</value></data>
+  <data name="TipNeighbors" xml:space="preserve"><value>Muestra la tabla ARP y NDP: las direcciones MAC de los vecinos.</value></data>
+  <data name="TipNrpt" xml:space="preserve"><value>Muestra la tabla de directivas de resolución de nombres: los servidores DNS que Windows usa para algunos nombres.</value></data>
+  <data name="TipJournal" xml:space="preserve"><value>Muestra los cambios que aplicó NetLens y sus resultados.</value></data>
+  <data name="TipSnapshots" xml:space="preserve"><value>Muestra los estados guardados de la red. Puede restaurar uno de ellos.</value></data>
+  <data name="TipProfiles" xml:space="preserve"><value>Muestra los perfiles de red guardados. Puede aplicar uno de ellos.</value></data>
+  <data name="HealthMainLabel" xml:space="preserve"><value>Internet principal:</value></data>
+  <data name="HealthDnsLabel" xml:space="preserve"><value>DNS:</value></data>
+  <data name="HealthServiceLabel" xml:space="preserve"><value>Servicio:</value></data>
+  <data name="HealthVia" xml:space="preserve"><value>{0} vía {1}</value></data>
+  <data name="HealthNoRoute" xml:space="preserve"><value>Sin ruta predeterminada</value></data>
+  <data name="HealthNotAvailable" xml:space="preserve"><value>No disponible</value></data>
+  <data name="HealthNoDns" xml:space="preserve"><value>Ninguno</value></data>
+  <data name="HealthMore" xml:space="preserve"><value>+{0}</value></data>
+  <data name="HealthRx" xml:space="preserve"><value>RX {0}</value></data>
+  <data name="HealthTx" xml:space="preserve"><value>TX {0}</value></data>
+  <data name="SvcShortRunning" xml:space="preserve"><value>Iniciado</value></data>
+  <data name="SvcShortStopped" xml:space="preserve"><value>Detenido</value></data>
+  <data name="SvcShortNotInstalled" xml:space="preserve"><value>No instalado</value></data>
+  <data name="HealthMainTip" xml:space="preserve"><value>Windows envía el tráfico de Internet por este adaptador. NetLens pidió a Windows la mejor ruta y no envió ningún paquete. Haga clic para abrir el adaptador.</value></data>
+  <data name="HealthDnsTip" xml:space="preserve"><value>Los servidores DNS del adaptador principal. Haga clic para abrir el adaptador.</value></data>
+  <data name="HealthServiceTip" xml:space="preserve"><value>El estado del servicio NetLens. Haga clic para abrir las reglas de NetLens.</value></data>
+  <data name="HealthRateTip" xml:space="preserve"><value>La velocidad de recepción (RX) y envío (TX) del adaptador principal. Haga clic para abrir la página de tráfico.</value></data>
+  <data name="HealthFindingsTip" xml:space="preserve"><value>Haga clic para ver las advertencias sobre la configuración de red.</value></data>
+  <data name="FindingsTitle" xml:space="preserve"><value>Advertencias sobre la configuración de red</value></data>
+  <data name="ShowAdapter" xml:space="preserve"><value>Mostrar adaptador</value></data>
+  <data name="BannerChangeTitle" xml:space="preserve"><value>El cambio espera su decisión</value></data>
+  <data name="BannerTrialTitle" xml:space="preserve"><value>Prueba de reglas de firewall</value></data>
+  <data name="BannerResultTitle" xml:space="preserve"><value>Resultado del cambio</value></data>
+  <data name="BannerMore" xml:space="preserve"><value>{0} más</value></data>
+  <data name="BannerLess" xml:space="preserve"><value>Mostrar menos</value></data>
+  <data name="Close" xml:space="preserve"><value>Cerrar</value></data>
+  <data name="OmniPlaceholder" xml:space="preserve"><value>¿Adónde va el paquete? Dirección IP, IP:puerto o nombre (Ctrl+K)</value></data>
+  <data name="OmniResolving" xml:space="preserve"><value>NetLens pide a Windows las direcciones de {0}...</value></data>
+  <data name="OmniResolved" xml:space="preserve"><value>NetLens pidió a Windows las direcciones de {0}. Windows puede enviar una consulta DNS para ello. Direcciones: {1}.</value></data>
+  <data name="OmniResolveFailed" xml:space="preserve"><value>Windows no encontró las direcciones de {0}: {1}</value></data>
+  <data name="OmniNoAddresses" xml:space="preserve"><value>sin direcciones</value></data>
+  <data name="OmniAddressLabel" xml:space="preserve"><value>Dirección:</value></data>
+  <data name="More" xml:space="preserve"><value>Más</value></data>
+  <data name="RefreshTip" xml:space="preserve"><value>Actualizar (F5)</value></data>
+  <data name="MenuLanguage" xml:space="preserve"><value>Idioma</value></data>
+  <data name="MenuTheme" xml:space="preserve"><value>Tema</value></data>
+  <data name="SidebarToggle" xml:space="preserve"><value>Mostrar u ocultar los nombres de las páginas</value></data>
+  <data name="RegionPages" xml:space="preserve"><value>Páginas</value></data>
+  <data name="RegionHealth" xml:space="preserve"><value>Estado de la red</value></data>
+  <data name="RegionBanners" xml:space="preserve"><value>Mensajes</value></data>
 </root>

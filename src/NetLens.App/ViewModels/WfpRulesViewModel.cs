@@ -78,6 +78,7 @@ public sealed class WfpRulesViewModel : ViewModelBase, IDisposable
     private bool isBusy;
     private bool bannerVisible;
     private string bannerText = string.Empty;
+    private int countdownSeconds;
     private string resultText = string.Empty;
     private bool resultIsWarning;
     private bool ticking;
@@ -147,9 +148,15 @@ public sealed class WfpRulesViewModel : ViewModelBase, IDisposable
         _ => Loc.Format("SvcRunning", status?.RuleCount ?? rules.Count),
     };
 
+    /// <summary>The state of the service after the last read. The health strip shows it.</summary>
+    public WfpServiceState State => state;
+
     public bool IsRunning => state == WfpServiceState.Running;
     public bool BannerVisible { get => bannerVisible; private set => Set(ref bannerVisible, value); }
     public string BannerText { get => bannerText; private set => Set(ref bannerText, value); }
+
+    /// <summary>The seconds to the end of the trial. The banner zone uses it for the screen reader.</summary>
+    public int CountdownSeconds { get => countdownSeconds; private set => Set(ref countdownSeconds, value); }
     public string ResultText { get => resultText; private set { if (Set(ref resultText, value)) { OnPropertyChanged(nameof(HasResult)); } } }
     public bool ResultIsWarning { get => resultIsWarning; private set => Set(ref resultIsWarning, value); }
     public bool HasResult => ResultText.Length > 0;
@@ -173,6 +180,7 @@ public sealed class WfpRulesViewModel : ViewModelBase, IDisposable
         {
             // A trial from another window or an earlier run. This window has no token, so it can only show the time.
             BannerVisible = true;
+            CountdownSeconds = newStatus.SecondsLeft;
             BannerText = Loc.Format("SvcForeignTrial", newStatus.SecondsLeft);
         }
         else if (!trial.IsActive)
@@ -194,6 +202,7 @@ public sealed class WfpRulesViewModel : ViewModelBase, IDisposable
         Selected = keep is { } id ? Rows.FirstOrDefault(r => r.Rule.Id == id) : null;
         OnPropertyChanged(nameof(StatusText));
         OnPropertyChanged(nameof(IsRunning));
+        OnPropertyChanged(nameof(State));
         RaiseAll();
     }
 
@@ -360,7 +369,11 @@ public sealed class WfpRulesViewModel : ViewModelBase, IDisposable
         await RefreshAsync();
     }
 
-    private void UpdateBanner() => BannerText = Loc.Format("WfpBannerAwaiting", trial.SecondsLeft);
+    private void UpdateBanner()
+    {
+        CountdownSeconds = trial.SecondsLeft;
+        BannerText = Loc.Format("WfpBannerAwaiting", trial.SecondsLeft);
+    }
 
     private async Task RemoveAllAsync()
     {

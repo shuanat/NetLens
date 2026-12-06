@@ -43,6 +43,7 @@ public sealed class ChangeViewModel : ViewModelBase
     private ChangeSession? session;
     private bool isBusy;
     private bool bannerVisible;
+    private int? countdownSeconds;
     private string bannerText = string.Empty;
     private string resultText = string.Empty;
     private bool resultIsWarning;
@@ -82,6 +83,9 @@ public sealed class ChangeViewModel : ViewModelBase
     }
 
     public bool BannerVisible { get => bannerVisible; private set => Set(ref bannerVisible, value); }
+
+    /// <summary>The seconds to the auto-rollback, or null if the change has no timer. The banner zone uses it for the screen reader.</summary>
+    public int? CountdownSeconds { get => countdownSeconds; private set => Set(ref countdownSeconds, value); }
     public string BannerText { get => bannerText; private set => Set(ref bannerText, value); }
     public string ResultText { get => resultText; private set { if (Set(ref resultText, value)) { OnPropertyChanged(nameof(HasResult)); } } }
     public bool ResultIsWarning { get => resultIsWarning; private set => Set(ref resultIsWarning, value); }
@@ -92,6 +96,9 @@ public sealed class ChangeViewModel : ViewModelBase
         ResultText = text;
         ResultIsWarning = warning;
     }
+
+    /// <summary>The user closed the result banner.</summary>
+    public void DismissResult() => ResultText = string.Empty;
 
     public async Task RunAsync(IReadOnlyList<NetworkOperation> operations)
     {
@@ -165,10 +172,12 @@ public sealed class ChangeViewModel : ViewModelBase
         if (session?.AutoRollbackAt is { } at)
         {
             var seconds = Math.Max(0, (int)Math.Ceiling((at - DateTimeOffset.UtcNow).TotalSeconds));
+            CountdownSeconds = seconds;
             BannerText = Loc.Format("BannerAwaiting", seconds);
         }
         else
         {
+            CountdownSeconds = null;
             BannerText = Loc.Instance["BannerAwaitingNoTimer"];
         }
     }

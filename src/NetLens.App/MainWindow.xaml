@@ -3,135 +3,147 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l="clr-namespace:NetLens.App.Localization"
         xmlns:c="clr-namespace:NetLens.App.Controls"
-        Title="NetLens" Height="640" Width="1100" MinHeight="400" MinWidth="720">
+        Title="NetLens" Height="800" Width="1280" MinHeight="640" MinWidth="1024"
+        PreviewKeyDown="OnPreviewKeyDown" SizeChanged="OnSizeChanged" Deactivated="OnDeactivated">
+    <Window.Resources>
+        <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+        <FontFamily x:Key="DataFont">Cascadia Mono, Consolas</FontFamily>
+
+        <!-- A flat button for the header, the health strip, and the sidebar. The ground shows only on hover. -->
+        <Style x:Key="FlatButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource Text.Primary}" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Nav.Hover}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Nav.Selected}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Icon" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="Caption" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource Text.Secondary}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="Data" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource DataFont}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <!-- A badge: a small label with a state color. The text carries the meaning, not the color. -->
+        <Style x:Key="Badge" TargetType="Border">
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="6,1" />
+            <Setter Property="Margin" Value="6,0,0,0" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="{DynamicResource State.Neutral.Background}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource State.Neutral.Foreground}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource State.Neutral.Foreground}" />
+            <Setter Property="TextElement.FontSize" Value="12" />
+        </Style>
+
+        <!-- The pages of the sidebar -->
+        <Style x:Key="NavItem" TargetType="ListBoxItem">
+            <Setter Property="ToolTip" Value="{Binding Tip}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+            <Setter Property="AutomationProperties.HelpText" Value="{Binding Tip}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Margin="4,1" Height="36">
+                            <Grid>
+                                <Border x:Name="Marker" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left"
+                                        Background="{DynamicResource Accent.Marker}" Visibility="Collapsed" />
+                                <ContentPresenter VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Nav.Hover}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Nav.Selected}" />
+                                <Setter TargetName="Marker" Property="Visibility" Value="Visible" />
+                                <Setter Property="Foreground" Value="{DynamicResource Nav.SelectedText}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Hides an element when the sidebar is compact -->
+        <Style x:Key="HideWhenCompact" TargetType="FrameworkElement">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding DataContext.Navigation.IsCompact, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Each page has a margin of 16 px -->
+        <Thickness x:Key="PagePadding">16,8,16,16</Thickness>
+    </Window.Resources>
+
     <DockPanel>
-        <!-- Top bar -->
-        <ToolBarTray DockPanel.Dock="Top">
-            <ToolBar>
-                <Button Content="{l:Tr Refresh}" Command="{Binding RefreshCommand}" Padding="10,3" />
-                <Separator />
-                <Button Content="{l:Tr ExportJson}" Command="{Binding ExportJsonCommand}" Padding="10,3" />
-                <Button Content="{l:Tr ExportText}" Command="{Binding ExportTextCommand}" Padding="10,3" />
-                <Separator />
-                <TextBlock Text="{l:Tr Language}" VerticalAlignment="Center" Margin="4,0" />
-                <ComboBox MinWidth="130" ItemsSource="{Binding Languages}" DisplayMemberPath="NativeName"
-                          SelectedValuePath="Code" SelectedValue="{Binding LanguageCode}" />
-                <TextBlock Text="{l:Tr Theme}" VerticalAlignment="Center" Margin="12,0,4,0" />
-                <ComboBox MinWidth="110" SelectedIndex="{Binding ThemeIndex}">
-                    <ComboBoxItem Content="{l:Tr ThemeSystem}" />
-                    <ComboBoxItem Content="{l:Tr ThemeLight}" />
-                    <ComboBoxItem Content="{l:Tr ThemeDark}" />
-                </ComboBox>
-            </ToolBar>
-        </ToolBarTray>
+        <!-- Header, 48 px: product name, omnibox, Refresh, and the menu "More" -->
+        <Grid DockPanel.Dock="Top" Height="48" Margin="16,0,8,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="NetLens" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
 
-        <StatusBar DockPanel.Dock="Bottom">
-            <StatusBarItem Content="{Binding StatusText}" />
-        </StatusBar>
-
-        <!-- Banners: read errors (N-06), warnings (F-06), the change countdown, and the result of a change -->
-        <StackPanel DockPanel.Dock="Top">
-            <Border Background="{DynamicResource State.Critical.Background}" BorderBrush="{DynamicResource State.Critical.Foreground}" BorderThickness="0,0,0,1" Padding="8,4"
-                    Visibility="{Binding HasErrors, Converter={StaticResource BoolToVisibility}}">
-                <StackPanel>
-                    <TextBlock Text="{l:Tr ReadErrors}" FontWeight="SemiBold" Foreground="{DynamicResource State.Critical.Foreground}" />
-                    <ItemsControl ItemsSource="{Binding Errors}" />
-                </StackPanel>
-            </Border>
-            <Expander Background="{DynamicResource State.Caution.Background}" Padding="8,2" IsExpanded="False"
-                      Header="{Binding FindingsHeader}"
-                      Visibility="{Binding HasFindings, Converter={StaticResource BoolToVisibility}}">
-                <ItemsControl ItemsSource="{Binding Findings}" Margin="0,4">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <StackPanel Margin="0,2,0,6">
-                                <TextBlock FontWeight="SemiBold">
-                                    <Run Text="[" /><Run Text="{Binding Severity, Mode=OneWay}" /><Run Text="] " /><Run Text="{Binding Title, Mode=OneWay}" />
-                                </TextBlock>
-                                <TextBlock Text="{Binding Details}" TextWrapping="Wrap" />
-                            </StackPanel>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </Expander>
-        </StackPanel>
-
-        <!-- Countdown banner: the change is applied and waits for confirmation (F-15) -->
-        <Border DockPanel.Dock="Top" Background="{DynamicResource State.Caution.Background}" BorderBrush="{DynamicResource State.Caution.Foreground}" BorderThickness="0,0,0,1" Padding="8,6"
-                Visibility="{Binding Change.BannerVisible, Converter={StaticResource BoolToVisibility}}">
-            <DockPanel>
-                <Button DockPanel.Dock="Right" Content="{l:Tr RollbackNow}" Command="{Binding Change.RollbackCommand}" Padding="10,3" Margin="6,0,0,0" />
-                <Button DockPanel.Dock="Right" Content="{l:Tr Confirm}" Command="{Binding Change.ConfirmCommand}" Padding="10,3" />
-                <TextBlock Text="{Binding Change.BannerText}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
-            </DockPanel>
-        </Border>
-
-        <!-- Countdown banner of a trial of firewall rules (F-15, T-21) -->
-        <Border DockPanel.Dock="Top" Background="{DynamicResource State.Caution.Background}" BorderBrush="{DynamicResource State.Caution.Foreground}" BorderThickness="0,0,0,1" Padding="8,6"
-                DataContext="{Binding Firewall.Wfp}" Visibility="{Binding BannerVisible, Converter={StaticResource BoolToVisibility}}">
-            <DockPanel>
-                <Button DockPanel.Dock="Right" Content="{l:Tr RollbackNow}" Command="{Binding RollbackCommand}" Padding="10,3" Margin="6,0,0,0" />
-                <Button DockPanel.Dock="Right" Content="{l:Tr Confirm}" Command="{Binding ConfirmCommand}" Padding="10,3" />
-                <TextBlock Text="{Binding BannerText}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
-            </DockPanel>
-        </Border>
-
-        <!-- Result of the last change -->
-        <Border DockPanel.Dock="Top" Padding="8,4" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Stroke.Card}"
-                Visibility="{Binding Change.HasResult, Converter={StaticResource BoolToVisibility}}">
-            <Border.Style>
-                <Style TargetType="Border">
-                    <Setter Property="Background" Value="{DynamicResource State.Info.Background}" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding Change.ResultIsWarning}" Value="True">
-                            <Setter Property="Background" Value="{DynamicResource State.Critical.Background}" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Border.Style>
-            <TextBlock Text="{Binding Change.ResultText}" TextWrapping="Wrap" />
-        </Border>
-
-        <TabControl>
-            <TabItem Header="{l:Tr TabAdapters}">
-                <DockPanel>
-                    <WrapPanel DockPanel.Dock="Top" Margin="8,8,8,0">
-                        <Button Content="{l:Tr SetInterfaceMetric}" Command="{Binding SetInterfaceMetricCommand}" Padding="8,3" Margin="0,0,6,6" />
-                        <Button Content="{l:Tr SetMtu}" Command="{Binding SetMtuCommand}" Padding="8,3" Margin="0,0,6,6" />
-                        <Button Content="{l:Tr SetDns}" Command="{Binding SetDnsCommand}" Padding="8,3" Margin="0,0,6,6" />
-                        <Button Content="{l:Tr SetStaticIp}" Command="{Binding SetStaticIpCommand}" Padding="8,3" Margin="0,0,6,6" />
-                        <Button Content="{l:Tr EnableDhcp}" Command="{Binding EnableDhcpCommand}" Padding="8,3" Margin="0,0,6,6" />
-                    </WrapPanel>
-                    <CheckBox DockPanel.Dock="Top" Margin="8" Content="{l:Tr ShowServiceAdapters}"
-                              IsChecked="{Binding ShowServiceAdapters}" />
+            <Grid Grid.Column="1" MinWidth="360" MaxWidth="560" Margin="24,0" VerticalAlignment="Center" DataContext="{Binding Omnibox}">
+                <Border x:Name="OmniBorder" CornerRadius="4" BorderThickness="2">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="BorderBrush" Value="Transparent" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasError}" Value="True">
+                                    <Setter Property="BorderBrush" Value="{DynamicResource State.Critical.Foreground}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
                     <Grid>
-                        <DataGrid ItemsSource="{Binding AdaptersView}" AutoGenerateColumns="False" IsReadOnly="True"
-                                  EnableRowVirtualization="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                                  CanUserSortColumns="True" SelectionMode="Single"
-                                  SelectedItem="{Binding SelectedAdapter, Mode=TwoWay}">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="{l:Tr ColName}" Binding="{Binding Name}" />
-                                <DataGridTextColumn Header="{l:Tr ColType}" Binding="{Binding Category}" />
-                                <DataGridTextColumn Header="{l:Tr ColStatus}" Binding="{Binding Status}" />
-                                <DataGridTextColumn Header="{l:Tr ColIndex}" Binding="{Binding Index}" />
-                                <DataGridTextColumn Header="{l:Tr ColMac}" Binding="{Binding Mac}" />
-                                <DataGridTextColumn Header="{l:Tr ColSpeed}" Binding="{Binding SpeedMbps, StringFormat={}{0:0.#}}" />
-                                <DataGridTextColumn Header="{l:Tr ColMetricV4}" Binding="{Binding Ipv4Metric}" />
-                                <DataGridTextColumn Header="{l:Tr ColMetricV6}" Binding="{Binding Ipv6Metric}" />
-                                <DataGridTextColumn Header="{l:Tr ColMtu}" Binding="{Binding Mtu}" />
-                                <DataGridTextColumn Header="{l:Tr ColAddresses}" Binding="{Binding Addresses}" />
-                                <DataGridTextColumn Header="{l:Tr ColGateways}" Binding="{Binding Gateways}" />
-                                <DataGridTextColumn Header="{l:Tr ColDns}" Binding="{Binding Dns}" />
-                            </DataGrid.Columns>
-                        </DataGrid>
-                        <!-- Empty state (T-10) -->
-                        <TextBlock Text="{l:Tr NoAdapters}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                   Foreground="{DynamicResource Text.Secondary}" FontSize="16" IsHitTestVisible="False">
+                        <ComboBox x:Name="Omnibox" IsEditable="True" IsTextSearchEnabled="False" ItemsSource="{Binding History}"
+                                  Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
+                                  AutomationProperties.Name="{l:Tr OmniPlaceholder}" ToolTip="{l:Tr OmniPlaceholder}">
+                            <ComboBox.InputBindings>
+                                <KeyBinding Key="Enter" Command="{Binding SubmitCommand}" />
+                            </ComboBox.InputBindings>
+                        </ComboBox>
+                        <TextBlock Text="{l:Tr OmniPlaceholder}" Foreground="{DynamicResource Text.Secondary}" Margin="12,0,36,0"
+                                   VerticalAlignment="Center" IsHitTestVisible="False" TextTrimming="CharacterEllipsis">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Visibility" Value="Collapsed" />
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding HasAdapters}" Value="False">
+                                        <DataTrigger Binding="{Binding Text}" Value="">
                                             <Setter Property="Visibility" Value="Visible" />
                                         </DataTrigger>
                                     </Style.Triggers>
@@ -139,353 +151,900 @@
                             </TextBlock.Style>
                         </TextBlock>
                     </Grid>
-                </DockPanel>
-            </TabItem>
-
-            <TabItem Header="{l:Tr TabRoutes}">
-                <DockPanel>
-                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8">
-                        <TextBlock Text="{l:Tr Filter}" VerticalAlignment="Center" Margin="0,0,6,0" />
-                        <TextBox Width="220" Text="{Binding RouteFilterText, UpdateSourceTrigger=PropertyChanged}"
-                                 ToolTip="{l:Tr FilterTip}" />
-                        <ComboBox MinWidth="90" Margin="12,0,0,0" ItemsSource="{Binding FamilyOptions}"
-                                  SelectedItem="{Binding FamilyFilter}" />
-                        <ComboBox MinWidth="220" Margin="12,0,0,0" ItemsSource="{Binding AdapterChoices}"
-                                  DisplayMemberPath="Name" SelectedItem="{Binding SelectedAdapterChoice}" />
-                    </StackPanel>
-                    <WrapPanel DockPanel.Dock="Top" Margin="8,0,8,6">
-                        <Button Content="{l:Tr AddRoute}" Command="{Binding AddRouteCommand}" Padding="8,3" Margin="0,0,6,0" ToolTip="{l:Tr ErrSelectAdapter}" />
-                        <Button Content="{l:Tr ChangeRouteMetric}" Command="{Binding ChangeRouteMetricCommand}" Padding="8,3" Margin="0,0,6,0" />
-                        <Button Content="{l:Tr DeleteRoute}" Command="{Binding DeleteRouteCommand}" Padding="8,3" />
-                    </WrapPanel>
-                    <DataGrid ItemsSource="{Binding RoutesView}" AutoGenerateColumns="False" IsReadOnly="True"
-                              EnableRowVirtualization="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                              CanUserSortColumns="True" SelectionMode="Single"
-                              SelectedItem="{Binding SelectedRoute, Mode=TwoWay}">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="{l:Tr ColDestination}" Binding="{Binding Destination}" SortMemberPath="SortKey" />
-                            <DataGridTextColumn Header="{l:Tr ColNextHop}" Binding="{Binding NextHop}" />
-                            <DataGridTextColumn Header="{l:Tr ColAdapter}" Binding="{Binding Adapter}" />
-                            <DataGridTextColumn Header="{l:Tr ColIndex}" Binding="{Binding InterfaceIndex}" />
-                            <DataGridTextColumn Header="{l:Tr ColRouteMetric}" Binding="{Binding RouteMetric}" />
-                            <DataGridTextColumn Header="{l:Tr ColInterfaceMetric}" Binding="{Binding InterfaceMetric}" />
-                            <DataGridTextColumn Header="{l:Tr ColTotal}" Binding="{Binding TotalMetric}" />
-                            <DataGridTextColumn Header="{l:Tr ColFamily}" Binding="{Binding Family}" />
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </DockPanel>
-            </TabItem>
-
-            <TabItem Header="{l:Tr TabPacket}">
-                <DockPanel DataContext="{Binding PacketPath}" Margin="12">
-                    <StackPanel DockPanel.Dock="Top">
+                </Border>
+                <!-- Invalid input: one line under the omnibox. The focus stays in the omnibox. -->
+                <Popup PlacementTarget="{Binding ElementName=OmniBorder}" Placement="Bottom" IsOpen="{Binding HasError, Mode=OneWay}"
+                       AllowsTransparency="True" Focusable="False">
+                    <Border Background="{DynamicResource Surface.Flyout}" BorderBrush="{DynamicResource State.Critical.Foreground}" BorderThickness="1"
+                            CornerRadius="4" Padding="10,6" Margin="0,4,0,0" MaxWidth="560">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{l:Tr DestinationAddress}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                            <TextBox Width="280" Text="{Binding DestinationText, UpdateSourceTrigger=PropertyChanged}">
-                                <TextBox.InputBindings>
-                                    <KeyBinding Key="Enter" Command="{Binding CheckCommand}" />
-                                </TextBox.InputBindings>
-                            </TextBox>
-                            <Button Content="{l:Tr Check}" Command="{Binding CheckCommand}" Margin="8,0,0,0" Padding="14,3" />
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE7BA;" Foreground="{DynamicResource State.Critical.Foreground}" Margin="0,0,8,0" VerticalAlignment="Top" />
+                            <TextBlock Text="{Binding ErrorText}" TextWrapping="Wrap" MaxWidth="500"
+                                       AutomationProperties.LiveSetting="Assertive" />
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                            <TextBlock Text="{l:Tr PktPort}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                            <TextBox Width="70" Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" />
-                            <TextBlock Text="{l:Tr PktProtocol}" VerticalAlignment="Center" Margin="16,0,8,0" />
-                            <ComboBox MinWidth="80" SelectedIndex="{Binding ProtocolIndex}">
-                                <ComboBoxItem Content="TCP" />
-                                <ComboBoxItem Content="UDP" />
-                                <ComboBoxItem Content="ICMP" />
-                            </ComboBox>
-                            <TextBlock Text="{l:Tr PktDomain}" VerticalAlignment="Center" Margin="16,0,8,0" />
-                            <TextBox Width="220" Text="{Binding DomainText, UpdateSourceTrigger=PropertyChanged}" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                            <TextBlock Text="{l:Tr PktProgram}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                            <TextBox Width="420" Text="{Binding ProgramPath, UpdateSourceTrigger=PropertyChanged}" />
-                            <Button Content="{l:Tr PktBrowse}" Command="{Binding BrowseCommand}" Margin="8,0,0,0" Padding="10,3" />
-                        </StackPanel>
-                        <TextBlock Text="{Binding Hint}" Foreground="{DynamicResource State.Caution.Foreground}" Margin="0,6,0,0" TextWrapping="Wrap"
-                                   Visibility="{Binding HasHint, Converter={StaticResource BoolToVisibility}}" />
-                        <TextBlock Margin="0,10,0,0" Foreground="{DynamicResource Text.Secondary}" TextWrapping="Wrap"
-                                   Text="{l:Tr PacketNote}" />
-                    </StackPanel>
+                    </Border>
+                </Popup>
+            </Grid>
 
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0" Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}">
-                    <StackPanel Margin="0,4,0,0">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition /><RowDefinition /><RowDefinition />
-                            </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Text="{l:Tr RouteLabel}" FontWeight="SemiBold" Margin="0,0,12,4" />
-                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Summary}" />
-                            <TextBlock Grid.Row="1" Text="{l:Tr AdapterLabel}" FontWeight="SemiBold" Margin="0,0,12,4" />
-                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding AdapterText}" />
-                            <TextBlock Grid.Row="2" Text="{l:Tr SourceIp}" FontWeight="SemiBold" Margin="0,0,12,4" />
-                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SourceText}" />
-                        </Grid>
-                        <TextBlock Text="{Binding Reason}" TextWrapping="Wrap" Margin="0,6,0,0">
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Style="{StaticResource FlatButton}" Command="{Binding RefreshCommand}" Padding="10,8"
+                        ToolTip="{l:Tr RefreshTip}" AutomationProperties.Name="{l:Tr RefreshTip}">
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE72C;" />
+                </Button>
+                <Menu Background="Transparent" VerticalAlignment="Center">
+                    <MenuItem ToolTip="{l:Tr More}" AutomationProperties.Name="{l:Tr More}">
+                        <MenuItem.Header>
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE712;" />
+                        </MenuItem.Header>
+                        <MenuItem Header="{l:Tr ExportJson}" Command="{Binding ExportJsonCommand}" />
+                        <MenuItem Header="{l:Tr ExportText}" Command="{Binding ExportTextCommand}" />
+                        <Separator />
+                        <MenuItem Header="{l:Tr MenuLanguage}">
+                            <MenuItem DataContext="{Binding LanguageItems[0]}" Header="{Binding Name}" Command="{Binding SelectCommand}" IsChecked="{Binding IsChecked, Mode=OneWay}" />
+                            <MenuItem DataContext="{Binding LanguageItems[1]}" Header="{Binding Name}" Command="{Binding SelectCommand}" IsChecked="{Binding IsChecked, Mode=OneWay}" />
+                            <MenuItem DataContext="{Binding LanguageItems[2]}" Header="{Binding Name}" Command="{Binding SelectCommand}" IsChecked="{Binding IsChecked, Mode=OneWay}" />
+                            <MenuItem DataContext="{Binding LanguageItems[3]}" Header="{Binding Name}" Command="{Binding SelectCommand}" IsChecked="{Binding IsChecked, Mode=OneWay}" />
+                            <MenuItem DataContext="{Binding LanguageItems[4]}" Header="{Binding Name}" Command="{Binding SelectCommand}" IsChecked="{Binding IsChecked, Mode=OneWay}" />
+                            <MenuItem DataContext="{Binding LanguageItems[5]}" Header="{Binding Name}" Command="{Binding SelectCommand}" IsChecked="{Binding IsChecked, Mode=OneWay}" />
+                        </MenuItem>
+                        <MenuItem Header="{l:Tr MenuTheme}">
+                            <MenuItem DataContext="{Binding ThemeItems[0]}" Header="{Binding Name}" Command="{Binding SelectCommand}" IsChecked="{Binding IsChecked, Mode=OneWay}" />
+                            <MenuItem DataContext="{Binding ThemeItems[1]}" Header="{Binding Name}" Command="{Binding SelectCommand}" IsChecked="{Binding IsChecked, Mode=OneWay}" />
+                            <MenuItem DataContext="{Binding ThemeItems[2]}" Header="{Binding Name}" Command="{Binding SelectCommand}" IsChecked="{Binding IsChecked, Mode=OneWay}" />
+                        </MenuItem>
+                    </MenuItem>
+                </Menu>
+            </StackPanel>
+        </Grid>
+
+        <!-- Health strip, 40 px: local data only (N-05). It wraps to 2 lines in a narrow window and never cuts a value. -->
+        <Border DockPanel.Dock="Top" MinHeight="40" Background="{DynamicResource Surface.Sidebar}" BorderBrush="{DynamicResource Stroke.Card}" BorderThickness="0,1"
+                DataContext="{Binding Health}" AutomationProperties.Name="{l:Tr RegionHealth}">
+            <WrapPanel Margin="8,2" VerticalAlignment="Center">
+                <Button Style="{StaticResource FlatButton}" Command="{Binding OpenMainCommand}" ToolTip="{l:Tr HealthMainTip}" AutomationProperties.Name="{Binding MainName}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Caption}" Text="{l:Tr HealthMainLabel}" Margin="0,0,6,0" />
+                        <!-- The Warning icon shows when there is no main route or the lookup failed, so the color is not the only sign. -->
+                        <TextBlock Text="&#xE7BA;" FontSize="14" Margin="0,0,4,0">
                             <TextBlock.Style>
-                                <Style TargetType="TextBlock">
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Icon}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Mismatch}" Value="True">
+                                        <DataTrigger Binding="{Binding MainState}" Value="Caution">
+                                            <Setter Property="Visibility" Value="Visible" />
                                             <Setter Property="Foreground" Value="{DynamicResource State.Caution.Foreground}" />
-                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding MainState}" Value="Error">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Setter Property="Foreground" Value="{DynamicResource State.Critical.Foreground}" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
-                        <Border Margin="0,12,0,0" Padding="8" BorderBrush="{DynamicResource Stroke.Card}" BorderThickness="1" CornerRadius="3"
-                                Visibility="{Binding HasFirewall, Converter={StaticResource BoolToVisibility}}">
-                            <StackPanel>
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="{l:Tr PktFwHeader}" FontWeight="SemiBold" />
-                                    <TextBlock Text="{Binding FirewallText}" FontWeight="Bold" Margin="12,0,0,0">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding FirewallKind}" Value="Allowed"><Setter Property="Foreground" Value="{DynamicResource State.Success.Foreground}" /></DataTrigger>
-                                                    <DataTrigger Binding="{Binding FirewallKind}" Value="Blocked"><Setter Property="Foreground" Value="{DynamicResource State.Critical.Foreground}" /></DataTrigger>
-                                                    <DataTrigger Binding="{Binding FirewallKind}" Value="Unknown"><Setter Property="Foreground" Value="{DynamicResource State.Caution.Foreground}" /></DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                    <TextBlock Text="{l:Tr PktEstimateTag}" Foreground="{DynamicResource Text.Secondary}" FontStyle="Italic" Margin="12,0,0,0" />
-                                </StackPanel>
-                                <TextBlock Text="{Binding FirewallRuleText}" Margin="0,4,0,0" TextWrapping="Wrap" />
-                                <ItemsControl ItemsSource="{Binding FirewallReasons}" Margin="0,4,0,0">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="{DynamicResource Text.Secondary}" /></DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                                <TextBlock Text="{l:Tr PktEstimateNote}" Foreground="{DynamicResource Text.Secondary}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                            </StackPanel>
-                        </Border>
-                        <TextBlock Text="{l:Tr PktFwUnavailable}" Foreground="{DynamicResource State.Caution.Foreground}" Margin="0,8,0,0"
-                                   Visibility="{Binding FirewallUnavailable, Converter={StaticResource BoolToVisibility}}" />
-                        <Border Margin="0,8,0,0" Padding="8" BorderBrush="{DynamicResource Stroke.Card}" BorderThickness="1" CornerRadius="3"
-                                Visibility="{Binding HasNrpt, Converter={StaticResource BoolToVisibility}}">
-                            <StackPanel>
-                                <TextBlock Text="{l:Tr PktNrptHeader}" FontWeight="SemiBold" />
-                                <TextBlock Text="{Binding NrptText}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                                <TextBlock Text="{l:Tr PktNrptUnavailable}" Foreground="{DynamicResource State.Caution.Foreground}" Margin="0,4,0,0"
-                                           Visibility="{Binding NrptUnavailable, Converter={StaticResource BoolToVisibility}}" />
-                                <TextBlock Text="{l:Tr PktEstimateNote}" Foreground="{DynamicResource Text.Secondary}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                            </StackPanel>
-                        </Border>
-                        <TextBlock Text="{l:Tr CandidatesHeader}" FontWeight="SemiBold" Margin="0,14,0,4" />
-                        <DataGrid ItemsSource="{Binding Candidates}" AutoGenerateColumns="False" IsReadOnly="True"
-                                  HeadersVisibility="Column" MaxHeight="320" CanUserSortColumns="False">
-                            <DataGrid.RowStyle>
-                                <Style TargetType="DataGridRow">
+                        <TextBlock Text="{Binding MainText}" VerticalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsOsChoice}" Value="True">
+                                        <DataTrigger Binding="{Binding MainState}" Value="Loading"><Setter Property="Foreground" Value="{DynamicResource Text.Secondary}" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding MainState}" Value="Caution"><Setter Property="Foreground" Value="{DynamicResource State.Caution.Foreground}" /></DataTrigger>
+                                        <DataTrigger Binding="{Binding MainState}" Value="Error"><Setter Property="Foreground" Value="{DynamicResource State.Critical.Foreground}" /></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <Border Style="{StaticResource Badge}" Visibility="{Binding HasIPv4, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="IPv4" />
+                        </Border>
+                        <Border Style="{StaticResource Badge}" Visibility="{Binding HasIPv6, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="IPv6" />
+                        </Border>
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource FlatButton}" Command="{Binding OpenMainCommand}" ToolTip="{l:Tr HealthDnsTip}" Margin="8,0,0,0" AutomationProperties.Name="{Binding DnsName}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Caption}" Text="{l:Tr HealthDnsLabel}" Margin="0,0,6,0" />
+                        <TextBlock Style="{StaticResource Data}" Text="{Binding DnsText}" />
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource FlatButton}" Command="{Binding OpenServiceCommand}" ToolTip="{l:Tr HealthServiceTip}" Margin="8,0,0,0" AutomationProperties.Name="{Binding ServiceName}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Caption}" Text="{l:Tr HealthServiceLabel}" />
+                        <Border>
+                            <Border.Style>
+                                <Style TargetType="Border" BasedOn="{StaticResource Badge}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ServiceState}" Value="Good">
                                             <Setter Property="Background" Value="{DynamicResource State.Success.Background}" />
-                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                            <Setter Property="BorderBrush" Value="{DynamicResource State.Success.Foreground}" />
+                                            <Setter Property="TextElement.Foreground" Value="{DynamicResource State.Success.Foreground}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding ServiceState}" Value="Caution">
+                                            <Setter Property="Background" Value="{DynamicResource State.Caution.Background}" />
+                                            <Setter Property="BorderBrush" Value="{DynamicResource State.Caution.Foreground}" />
+                                            <Setter Property="TextElement.Foreground" Value="{DynamicResource State.Caution.Foreground}" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
-                            </DataGrid.RowStyle>
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="{l:Tr ColDestination}" Binding="{Binding Destination}" Width="200" />
-                                <DataGridTextColumn Header="{l:Tr ColNextHop}" Binding="{Binding NextHop}" Width="200" />
-                                <DataGridTextColumn Header="{l:Tr ColAdapter}" Binding="{Binding Adapter}" Width="*" />
-                                <DataGridTextColumn Header="{l:Tr ColTotalMetric}" Binding="{Binding TotalMetric}" Width="130" />
-                            </DataGrid.Columns>
-                        </DataGrid>
+                            </Border.Style>
+                            <TextBlock Text="{Binding ServiceText}" />
+                        </Border>
                     </StackPanel>
-                    </ScrollViewer>
-                </DockPanel>
-            </TabItem>
+                </Button>
 
-            <!-- Firewall (F-30) -->
-            <TabItem Header="{l:Tr TabFirewall}" IsSelected="{Binding IsTabActive, Mode=TwoWay}" DataContext="{Binding Firewall}">
-                <DockPanel>
-                    <!-- Another firewall can override the rules (R-13) -->
-                    <Border DockPanel.Dock="Top" Background="{DynamicResource State.Info.Background}" BorderBrush="{DynamicResource State.Info.Foreground}" BorderThickness="0,0,0,1" Padding="8,4"
-                            Visibility="{Binding HasThirdParty, Converter={StaticResource BoolToVisibility}}">
-                        <TextBlock Text="{Binding ThirdPartyText}" TextWrapping="Wrap" />
+                <Button Style="{StaticResource FlatButton}" Command="{Binding OpenTrafficCommand}" ToolTip="{l:Tr HealthRateTip}" Margin="8,0,0,0" AutomationProperties.Name="{Binding RateName}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Data}" Text="{Binding RxText}" Foreground="{DynamicResource Chart.Rx}" MinWidth="110" />
+                        <TextBlock Style="{StaticResource Data}" Text="{Binding TxText}" Foreground="{DynamicResource Chart.Tx}" MinWidth="110" Margin="8,0,0,0" />
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="FindingsButton" Command="{Binding ToggleFindingsCommand}" ToolTip="{l:Tr HealthFindingsTip}" Margin="8,0,0,0" AutomationProperties.Name="{Binding FindingsText}"
+                        Visibility="{Binding HasFindings, Converter={StaticResource BoolToVisibility}}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource FlatButton}">
+                            <Style.Triggers>
+                                <!-- While the flyout is open, a click on the button only closes the flyout. -->
+                                <DataTrigger Binding="{Binding IsFindingsOpen}" Value="True">
+                                    <Setter Property="IsHitTestVisible" Value="False" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE7BA;" FontSize="14" Foreground="{DynamicResource State.Caution.Foreground}" Margin="0,0,6,0" />
+                        <TextBlock Text="{Binding FindingsText}" Foreground="{DynamicResource State.Caution.Foreground}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Popup PlacementTarget="{Binding ElementName=FindingsButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True"
+                       IsOpen="{Binding IsFindingsOpen, Mode=TwoWay}">
+                    <Border Background="{DynamicResource Surface.Flyout}" BorderBrush="{DynamicResource Stroke.Card}" BorderThickness="1" CornerRadius="8"
+                            Padding="12" Margin="0,4,0,0" Width="520" MaxHeight="440"
+                            DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="{l:Tr FindingsTitle}" FontWeight="SemiBold" Margin="0,0,0,8" />
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding Findings}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="{DynamicResource Stroke.Card}" BorderThickness="0,0,0,1" Padding="0,6,0,8">
+                                                <DockPanel>
+                                                    <Button DockPanel.Dock="Right" Content="{l:Tr ShowAdapter}" Command="{Binding ShowAdapterCommand}" Padding="8,2" Margin="8,0,0,0"
+                                                            VerticalAlignment="Top" Visibility="{Binding HasAdapter, Converter={StaticResource BoolToVisibility}}" />
+                                                    <StackPanel>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Border Style="{StaticResource Badge}" Margin="0,0,8,0">
+                                                                <TextBlock Text="{Binding Severity}" />
+                                                            </Border>
+                                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" MaxWidth="300" />
+                                                        </StackPanel>
+                                                        <TextBlock Text="{Binding Details}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </DockPanel>
                     </Border>
-                    <TabControl>
-                        <TabItem Header="{l:Tr FwSubWindows}">
-                            <DockPanel Margin="8">
-                    <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding ProfileLines}" Margin="0,0,0,6">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate><TextBlock Text="{Binding}" FontWeight="SemiBold" /></DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-                        <TextBlock Text="{l:Tr FwSearch}" VerticalAlignment="Center" />
-                        <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" MinWidth="200" Margin="6,0,12,0" VerticalContentAlignment="Center" />
-                        <ComboBox SelectedIndex="{Binding DirectionIndex}" MinWidth="110" Margin="0,0,8,0">
-                            <ComboBoxItem Content="{l:Tr FwAnyDirection}" />
-                            <ComboBoxItem Content="{l:Tr FwIn}" />
-                            <ComboBoxItem Content="{l:Tr FwOut}" />
-                        </ComboBox>
-                        <ComboBox SelectedIndex="{Binding ActionIndex}" MinWidth="110" Margin="0,0,8,0">
-                            <ComboBoxItem Content="{l:Tr FwAnyAction}" />
-                            <ComboBoxItem Content="{l:Tr FwAllow}" />
-                            <ComboBoxItem Content="{l:Tr FwBlock}" />
-                        </ComboBox>
-                        <ComboBox SelectedIndex="{Binding ProfileIndex}" MinWidth="120" Margin="0,0,12,0">
-                            <ComboBoxItem Content="{l:Tr FwAnyProfile}" />
-                            <ComboBoxItem Content="{l:Tr FwDomain}" />
-                            <ComboBoxItem Content="{l:Tr FwPrivate}" />
-                            <ComboBoxItem Content="{l:Tr FwPublic}" />
-                        </ComboBox>
-                        <CheckBox Content="{l:Tr FwEnabledOnly}" IsChecked="{Binding EnabledOnly}" VerticalAlignment="Center" Margin="0,0,12,0" />
-                        <Button Content="{l:Tr Refresh}" Command="{Binding RefreshCommand}" Padding="10,2" Margin="0,0,12,0" />
-                        <TextBlock Text="{Binding CountText}" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}" />
-                    </WrapPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="{Binding Error}" Foreground="{DynamicResource State.Critical.Foreground}" Margin="0,0,0,6" TextWrapping="Wrap"
-                               Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" />
-                    <Grid>
-                        <DataGrid ItemsSource="{Binding RulesView}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
-                                  EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizing="True" GridLinesVisibility="Horizontal">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="{l:Tr ColName}" Binding="{Binding Name}" Width="2*" />
-                                <DataGridTextColumn Header="{l:Tr ColDirection}" Binding="{Binding Direction}" />
-                                <DataGridTextColumn Header="{l:Tr ColAction}" Binding="{Binding Action}" />
-                                <DataGridCheckBoxColumn Header="{l:Tr ColEnabled}" Binding="{Binding Enabled, Mode=OneWay}" />
-                                <DataGridTextColumn Header="{l:Tr ColProfiles}" Binding="{Binding Profiles}" />
-                                <DataGridTextColumn Header="{l:Tr ColProto}" Binding="{Binding Protocol}" />
-                                <DataGridTextColumn Header="{l:Tr ColLocalPorts}" Binding="{Binding LocalPorts}" />
-                                <DataGridTextColumn Header="{l:Tr ColRemotePorts}" Binding="{Binding RemotePorts}" />
-                                <DataGridTextColumn Header="{l:Tr ColRemoteAddresses}" Binding="{Binding RemoteAddresses}" />
-                                <DataGridTextColumn Header="{l:Tr ColProgram}" Binding="{Binding Program}" Width="*" />
-                                <DataGridTextColumn Header="{l:Tr ColGroup}" Binding="{Binding Group}" />
-                            </DataGrid.Columns>
-                        </DataGrid>
-                        <TextBlock Text="{l:Tr FwLoading}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}" FontSize="16" IsHitTestVisible="False"
-                                   Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}" />
-                    </Grid>
+                </Popup>
+            </WrapPanel>
+        </Border>
 
-                            </DockPanel>
-                        </TabItem>
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem>
+                <TextBlock Text="{Binding StatusText}" FontSize="12" />
+            </StatusBarItem>
+        </StatusBar>
 
-                        <!-- NetLens rules in the Windows Filtering Platform (F-31) -->
-                        <TabItem Header="{l:Tr FwSubNetLens}" DataContext="{Binding Wfp}" IsSelected="{Binding IsTabActive, Mode=TwoWay}">
-                            <DockPanel Margin="8">
-                                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-                                    <Button DockPanel.Dock="Right" Content="{l:Tr SvcUninstall}" Command="{Binding UninstallCommand}" Padding="10,2" Margin="6,0,0,0" />
-                                    <Button DockPanel.Dock="Right" Content="{l:Tr SvcInstall}" Command="{Binding InstallCommand}" Padding="10,2" Margin="6,0,0,0" />
-                                    <Button DockPanel.Dock="Right" Content="{l:Tr Refresh}" Command="{Binding RefreshCommand}" Padding="10,2" />
-                                    <TextBlock Text="{Binding StatusText}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
-                                </DockPanel>
-                                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-                                    <Button Content="{l:Tr WfpAdd}" Command="{Binding AddRuleCommand}" Padding="10,2" Margin="0,0,8,0" />
-                                    <Button Content="{l:Tr WfpToggle}" Command="{Binding ToggleCommand}" Padding="10,2" Margin="0,0,8,0" />
-                                    <Button Content="{l:Tr WfpDelete}" Command="{Binding DeleteCommand}" Padding="10,2" Margin="0,0,8,0" />
-                                    <Button Content="{l:Tr WfpRemoveAll}" Command="{Binding RemoveAllCommand}" Padding="10,2" />
-                                </WrapPanel>
-                                <Border DockPanel.Dock="Top" Padding="8,4" Margin="0,0,0,6" Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}">
-                                    <Border.Style>
-                                        <Style TargetType="Border">
-                                            <Setter Property="Background" Value="{DynamicResource State.Info.Background}" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding ResultIsWarning}" Value="True"><Setter Property="Background" Value="{DynamicResource State.Critical.Background}" /></DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Border.Style>
-                                    <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap" />
-                                </Border>
-                                <Grid>
-                                    <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected, Mode=TwoWay}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
-                                              SelectionMode="Single" EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizing="True" GridLinesVisibility="Horizontal">
-                                        <DataGrid.Columns>
-                                            <DataGridTextColumn Header="{l:Tr ColName}" Binding="{Binding Name}" Width="2*" />
-                                            <DataGridTextColumn Header="{l:Tr ColDirection}" Binding="{Binding Direction}" />
-                                            <DataGridTextColumn Header="{l:Tr ColAction}" Binding="{Binding Action}" />
-                                            <DataGridCheckBoxColumn Header="{l:Tr ColEnabled}" Binding="{Binding Enabled, Mode=OneWay}" />
-                                            <DataGridTextColumn Header="{l:Tr ColProto}" Binding="{Binding Protocol}" />
-                                            <DataGridTextColumn Header="{l:Tr ColLocalAddresses}" Binding="{Binding LocalAddress}" />
-                                            <DataGridTextColumn Header="{l:Tr ColRemoteAddresses}" Binding="{Binding RemoteAddress}" />
-                                            <DataGridTextColumn Header="{l:Tr ColLocalPorts}" Binding="{Binding LocalPort}" />
-                                            <DataGridTextColumn Header="{l:Tr ColRemotePorts}" Binding="{Binding RemotePort}" />
-                                            <DataGridTextColumn Header="{l:Tr ColProgram}" Binding="{Binding Program}" Width="*" />
-                                            <DataGridTextColumn Header="{l:Tr ColAdapter}" Binding="{Binding Adapter}" />
-                                        </DataGrid.Columns>
-                                    </DataGrid>
-                                    <TextBlock Text="{l:Tr WfpEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}" FontSize="16" IsHitTestVisible="False" TextWrapping="Wrap">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
+        <!-- Sidebar: 4 groups of pages (UI-02). Compact (icons only) at window widths less than 1100 px. -->
+        <DockPanel DockPanel.Dock="Left" Background="{DynamicResource Surface.Sidebar}">
+            <DockPanel.Style>
+                <Style TargetType="DockPanel">
+                    <Setter Property="Width" Value="220" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Navigation.IsCompact}" Value="True">
+                            <Setter Property="Width" Value="48" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DockPanel.Style>
+            <Button DockPanel.Dock="Top" Style="{StaticResource FlatButton}" Command="{Binding Navigation.ToggleCompactCommand}"
+                    HorizontalAlignment="Left" Margin="4,4,0,0" Padding="12,8"
+                    ToolTip="{l:Tr SidebarToggle}" AutomationProperties.Name="{l:Tr SidebarToggle}">
+                <TextBlock Style="{StaticResource Icon}" Text="&#xE700;" />
+            </Button>
+            <ListBox x:Name="Sidebar" ItemsSource="{Binding Navigation.View}" SelectedItem="{Binding Navigation.SelectedPage, Mode=TwoWay}"
+                     IsSynchronizedWithCurrentItem="False" ItemContainerStyle="{StaticResource NavItem}"
+                     Background="Transparent" BorderThickness="0" Padding="0,0,0,8"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{l:Tr RegionPages}">
+                <!-- In high contrast the scroll bar is not an overlay. In the compact sidebar it would cover the icons.
+                     The mouse wheel and the keys still scroll the list. -->
+                <ListBox.Style>
+                    <Style TargetType="ListBox" BasedOn="{StaticResource {x:Type ListBox}}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Navigation.IsCompact}" Value="True">
+                                <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Hidden" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ListBox.Style>
+                <ListBox.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.HeaderTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,10,0,2">
+                                    <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Text.Secondary}"
+                                               Margin="16,0,8,0" TextTrimming="CharacterEllipsis" Style="{StaticResource HideWhenCompact}" />
+                                    <Border Height="1" Margin="10,4" Background="{DynamicResource Stroke.Card}">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
                                                 <Setter Property="Visibility" Value="Collapsed" />
                                                 <Style.Triggers>
-                                                    <MultiDataTrigger>
-                                                        <MultiDataTrigger.Conditions>
-                                                            <Condition Binding="{Binding IsRunning}" Value="True" />
-                                                            <Condition Binding="{Binding Rows.Count}" Value="0" />
-                                                        </MultiDataTrigger.Conditions>
+                                                    <DataTrigger Binding="{Binding DataContext.Navigation.IsCompact, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
                                                         <Setter Property="Visibility" Value="Visible" />
-                                                    </MultiDataTrigger>
+                                                    </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
+                                        </Border.Style>
+                                    </Border>
                                 </Grid>
+                            </DataTemplate>
+                        </GroupStyle.HeaderTemplate>
+                    </GroupStyle>
+                </ListBox.GroupStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal" Margin="12,0,8,0">
+                            <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="18" Width="20" TextAlignment="Center" />
+                            <TextBlock Text="{Binding Name}" Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="160"
+                                       Style="{StaticResource HideWhenCompact}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <DockPanel>
+            <!-- Banner zone: countdown, read errors (N-06), and the result of the last change. Two banners or less. -->
+            <StackPanel DockPanel.Dock="Top" x:Name="BannerZone" DataContext="{Binding Banners}">
+                <ItemsControl ItemsSource="{Binding Visible}" Focusable="False" AutomationProperties.Name="{l:Tr RegionBanners}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="16,8,16,0" Padding="12,8" CornerRadius="8" BorderThickness="1">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="{DynamicResource State.Info.Background}" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource State.Info.Foreground}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Tone}" Value="Caution">
+                                                <Setter Property="Background" Value="{DynamicResource State.Caution.Background}" />
+                                                <Setter Property="BorderBrush" Value="{DynamicResource State.Caution.Foreground}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Tone}" Value="Critical">
+                                                <Setter Property="Background" Value="{DynamicResource State.Critical.Background}" />
+                                                <Setter Property="BorderBrush" Value="{DynamicResource State.Critical.Foreground}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Command="{Binding CloseCommand}" VerticalAlignment="Top" Margin="8,0,0,0"
+                                            ToolTip="{l:Tr Close}" AutomationProperties.Name="{l:Tr Close}"
+                                            Visibility="{Binding CanClose, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="12" />
+                                    </Button>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0"
+                                                Visibility="{Binding HasActions, Converter={StaticResource BoolToVisibility}}">
+                                        <Button Content="{l:Tr Confirm}" Command="{Binding ConfirmCommand}" Style="{DynamicResource AccentButtonStyle}" Padding="12,4" />
+                                        <Button Content="{l:Tr RollbackNow}" Command="{Binding RollbackCommand}" Padding="12,4" Margin="8,0,0,0" />
+                                    </StackPanel>
+                                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="{Binding Glyph}" VerticalAlignment="Top" Margin="0,2,10,0" />
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                                   c:LiveAnnounce.Counter="{Binding Announcement}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="AutomationProperties.LiveSetting" Value="Polite" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsAssertive}" Value="True">
+                                                            <Setter Property="AutomationProperties.LiveSetting" Value="Assertive" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Style="{StaticResource FlatButton}" Command="{Binding ToggleMoreCommand}" HorizontalAlignment="Left" Margin="16,4,0,0"
+                        Visibility="{Binding HasToggle, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="{Binding ToggleText}" FontSize="12" />
+                </Button>
+            </StackPanel>
+
+            <TextBlock DockPanel.Dock="Top" Text="{Binding Navigation.SelectedPage.Name}" FontSize="20" FontWeight="SemiBold" Margin="16,12,16,0" />
+
+            <!-- Page host: the sidebar selects the page. The tab headers are hidden. -->
+            <c:PageHost x:Name="PageHost" SelectedIndex="{Binding Navigation.SelectedIndex, Mode=OneWay}" Focusable="False"
+                        AutomationProperties.Name="{Binding Navigation.SelectedPage.Name}">
+                <c:PageHost.Template>
+                    <ControlTemplate TargetType="c:PageHost">
+                        <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" />
+                    </ControlTemplate>
+                </c:PageHost.Template>
+
+                <!-- Adapters -->
+                <TabItem>
+                    <DockPanel Margin="{StaticResource PagePadding}">
+                        <WrapPanel DockPanel.Dock="Top">
+                            <Button Content="{l:Tr SetInterfaceMetric}" Command="{Binding SetInterfaceMetricCommand}" Padding="8,3" Margin="0,0,6,6" />
+                            <Button Content="{l:Tr SetMtu}" Command="{Binding SetMtuCommand}" Padding="8,3" Margin="0,0,6,6" />
+                            <Button Content="{l:Tr SetDns}" Command="{Binding SetDnsCommand}" Padding="8,3" Margin="0,0,6,6" />
+                            <Button Content="{l:Tr SetStaticIp}" Command="{Binding SetStaticIpCommand}" Padding="8,3" Margin="0,0,6,6" />
+                            <Button Content="{l:Tr EnableDhcp}" Command="{Binding EnableDhcpCommand}" Padding="8,3" Margin="0,0,6,6" />
+                        </WrapPanel>
+                        <CheckBox DockPanel.Dock="Top" Margin="0,2,0,8" Content="{l:Tr ShowServiceAdapters}"
+                                  IsChecked="{Binding ShowServiceAdapters}" />
+                        <Grid>
+                            <DataGrid ItemsSource="{Binding AdaptersView}" AutoGenerateColumns="False" IsReadOnly="True"
+                                      EnableRowVirtualization="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                                      CanUserSortColumns="True" SelectionMode="Single" SelectionChanged="ScrollSelectionIntoView"
+                                      SelectedItem="{Binding SelectedAdapter, Mode=TwoWay}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="{l:Tr ColName}" Binding="{Binding Name}" />
+                                    <DataGridTextColumn Header="{l:Tr ColType}" Binding="{Binding Category}" />
+                                    <DataGridTextColumn Header="{l:Tr ColStatus}" Binding="{Binding Status}" />
+                                    <DataGridTextColumn Header="{l:Tr ColIndex}" Binding="{Binding Index}" />
+                                    <DataGridTextColumn Header="{l:Tr ColMac}" Binding="{Binding Mac}" />
+                                    <DataGridTextColumn Header="{l:Tr ColSpeed}" Binding="{Binding SpeedMbps, StringFormat={}{0:0.#}}" />
+                                    <DataGridTextColumn Header="{l:Tr ColMetricV4}" Binding="{Binding Ipv4Metric}" />
+                                    <DataGridTextColumn Header="{l:Tr ColMetricV6}" Binding="{Binding Ipv6Metric}" />
+                                    <DataGridTextColumn Header="{l:Tr ColMtu}" Binding="{Binding Mtu}" />
+                                    <DataGridTextColumn Header="{l:Tr ColAddresses}" Binding="{Binding Addresses}" />
+                                    <DataGridTextColumn Header="{l:Tr ColGateways}" Binding="{Binding Gateways}" />
+                                    <DataGridTextColumn Header="{l:Tr ColDns}" Binding="{Binding Dns}" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <!-- Empty state (T-10) -->
+                            <TextBlock Text="{l:Tr NoAdapters}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource Text.Secondary}" FontSize="16" IsHitTestVisible="False">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasAdapters}" Value="False">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                    </DockPanel>
+                </TabItem>
+
+                <!-- Routes -->
+                <TabItem>
+                    <DockPanel Margin="{StaticResource PagePadding}">
+                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <TextBlock Text="{l:Tr Filter}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBox x:Name="RoutesFilter" Width="220" Text="{Binding RouteFilterText, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="{l:Tr FilterTip}" AutomationProperties.Name="{l:Tr Filter}" />
+                            <ComboBox MinWidth="90" Margin="12,0,0,0" ItemsSource="{Binding FamilyOptions}"
+                                      SelectedItem="{Binding FamilyFilter}" />
+                            <ComboBox MinWidth="220" Margin="12,0,0,0" ItemsSource="{Binding AdapterChoices}"
+                                      DisplayMemberPath="Name" SelectedItem="{Binding SelectedAdapterChoice}" />
+                        </WrapPanel>
+                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                            <Button Content="{l:Tr AddRoute}" Command="{Binding AddRouteCommand}" Padding="8,3" Margin="0,0,6,0" ToolTip="{l:Tr ErrSelectAdapter}" />
+                            <Button Content="{l:Tr ChangeRouteMetric}" Command="{Binding ChangeRouteMetricCommand}" Padding="8,3" Margin="0,0,6,0" />
+                            <Button Content="{l:Tr DeleteRoute}" Command="{Binding DeleteRouteCommand}" Padding="8,3" />
+                        </WrapPanel>
+                        <DataGrid ItemsSource="{Binding RoutesView}" AutoGenerateColumns="False" IsReadOnly="True"
+                                  EnableRowVirtualization="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                                  CanUserSortColumns="True" SelectionMode="Single"
+                                  SelectedItem="{Binding SelectedRoute, Mode=TwoWay}">
+                            <!-- Delete opens the preview of the change. It does not delete at once (N-02). -->
+                            <DataGrid.InputBindings>
+                                <KeyBinding Key="Delete" Command="{Binding DeleteRouteCommand}" />
+                            </DataGrid.InputBindings>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{l:Tr ColDestination}" Binding="{Binding Destination}" SortMemberPath="SortKey" />
+                                <DataGridTextColumn Header="{l:Tr ColNextHop}" Binding="{Binding NextHop}" />
+                                <DataGridTextColumn Header="{l:Tr ColAdapter}" Binding="{Binding Adapter}" />
+                                <DataGridTextColumn Header="{l:Tr ColIndex}" Binding="{Binding InterfaceIndex}" />
+                                <DataGridTextColumn Header="{l:Tr ColRouteMetric}" Binding="{Binding RouteMetric}" />
+                                <DataGridTextColumn Header="{l:Tr ColInterfaceMetric}" Binding="{Binding InterfaceMetric}" />
+                                <DataGridTextColumn Header="{l:Tr ColTotal}" Binding="{Binding TotalMetric}" />
+                                <DataGridTextColumn Header="{l:Tr ColFamily}" Binding="{Binding Family}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </TabItem>
+
+                <!-- Packet path -->
+                <TabItem>
+                    <DockPanel DataContext="{Binding PacketPath}" Margin="{StaticResource PagePadding}">
+                        <StackPanel DockPanel.Dock="Top">
+                            <!-- The omnibox resolved a name: the user must know that Windows got a request for it (N-05). -->
+                            <StackPanel DataContext="{Binding DataContext.Omnibox, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,0,8"
+                                        Visibility="{Binding HasResolveText, Converter={StaticResource BoolToVisibility}}">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="&#xE946;" Foreground="{DynamicResource State.Info.Foreground}" Margin="0,0,8,0" VerticalAlignment="Top" />
+                                    <TextBlock Text="{Binding ResolveText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <StackPanel Orientation="Horizontal" Margin="24,6,0,0" Visibility="{Binding HasAddressChoice, Converter={StaticResource BoolToVisibility}}">
+                                    <TextBlock Text="{l:Tr OmniAddressLabel}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <ComboBox ItemsSource="{Binding Addresses}" SelectedItem="{Binding SelectedAddress}" MinWidth="240" />
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{l:Tr DestinationAddress}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <TextBox Width="280" Text="{Binding DestinationText, UpdateSourceTrigger=PropertyChanged}">
+                                    <TextBox.InputBindings>
+                                        <KeyBinding Key="Enter" Command="{Binding CheckCommand}" />
+                                    </TextBox.InputBindings>
+                                </TextBox>
+                                <Button Content="{l:Tr Check}" Command="{Binding CheckCommand}" Margin="8,0,0,0" Padding="14,3" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <TextBlock Text="{l:Tr PktPort}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <TextBox Width="70" Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text="{l:Tr PktProtocol}" VerticalAlignment="Center" Margin="16,0,8,0" />
+                                <ComboBox MinWidth="80" SelectedIndex="{Binding ProtocolIndex}">
+                                    <ComboBoxItem Content="TCP" />
+                                    <ComboBoxItem Content="UDP" />
+                                    <ComboBoxItem Content="ICMP" />
+                                </ComboBox>
+                                <TextBlock Text="{l:Tr PktDomain}" VerticalAlignment="Center" Margin="16,0,8,0" />
+                                <TextBox Width="220" Text="{Binding DomainText, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <TextBlock Text="{l:Tr PktProgram}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <TextBox Width="420" Text="{Binding ProgramPath, UpdateSourceTrigger=PropertyChanged}" />
+                                <Button Content="{l:Tr PktBrowse}" Command="{Binding BrowseCommand}" Margin="8,0,0,0" Padding="10,3" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding Hint}" Foreground="{DynamicResource State.Caution.Foreground}" Margin="0,6,0,0" TextWrapping="Wrap"
+                                       Visibility="{Binding HasHint, Converter={StaticResource BoolToVisibility}}" />
+                            <TextBlock Margin="0,10,0,0" Foreground="{DynamicResource Text.Secondary}" TextWrapping="Wrap"
+                                       Text="{l:Tr PacketNote}" />
+                        </StackPanel>
+
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0" Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel Margin="0,4,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition /><RowDefinition /><RowDefinition />
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Text="{l:Tr RouteLabel}" FontWeight="SemiBold" Margin="0,0,12,4" />
+                                <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Summary}" />
+                                <TextBlock Grid.Row="1" Text="{l:Tr AdapterLabel}" FontWeight="SemiBold" Margin="0,0,12,4" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding AdapterText}" />
+                                <TextBlock Grid.Row="2" Text="{l:Tr SourceIp}" FontWeight="SemiBold" Margin="0,0,12,4" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SourceText}" />
+                            </Grid>
+                            <TextBlock Text="{Binding Reason}" TextWrapping="Wrap" Margin="0,6,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Mismatch}" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource State.Caution.Foreground}" />
+                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <Border Margin="0,12,0,0" Padding="8" BorderBrush="{DynamicResource Stroke.Card}" BorderThickness="1" CornerRadius="3"
+                                    Visibility="{Binding HasFirewall, Converter={StaticResource BoolToVisibility}}">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{l:Tr PktFwHeader}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding FirewallText}" FontWeight="Bold" Margin="12,0,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding FirewallKind}" Value="Allowed"><Setter Property="Foreground" Value="{DynamicResource State.Success.Foreground}" /></DataTrigger>
+                                                        <DataTrigger Binding="{Binding FirewallKind}" Value="Blocked"><Setter Property="Foreground" Value="{DynamicResource State.Critical.Foreground}" /></DataTrigger>
+                                                        <DataTrigger Binding="{Binding FirewallKind}" Value="Unknown"><Setter Property="Foreground" Value="{DynamicResource State.Caution.Foreground}" /></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock Text="{l:Tr PktEstimateTag}" Foreground="{DynamicResource Text.Secondary}" FontStyle="Italic" Margin="12,0,0,0" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding FirewallRuleText}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                                    <ItemsControl ItemsSource="{Binding FirewallReasons}" Margin="0,4,0,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="{DynamicResource Text.Secondary}" /></DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="{l:Tr PktEstimateNote}" Foreground="{DynamicResource Text.Secondary}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="{l:Tr PktFwUnavailable}" Foreground="{DynamicResource State.Caution.Foreground}" Margin="0,8,0,0"
+                                       Visibility="{Binding FirewallUnavailable, Converter={StaticResource BoolToVisibility}}" />
+                            <Border Margin="0,8,0,0" Padding="8" BorderBrush="{DynamicResource Stroke.Card}" BorderThickness="1" CornerRadius="3"
+                                    Visibility="{Binding HasNrpt, Converter={StaticResource BoolToVisibility}}">
+                                <StackPanel>
+                                    <TextBlock Text="{l:Tr PktNrptHeader}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding NrptText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                    <TextBlock Text="{l:Tr PktNrptUnavailable}" Foreground="{DynamicResource State.Caution.Foreground}" Margin="0,4,0,0"
+                                               Visibility="{Binding NrptUnavailable, Converter={StaticResource BoolToVisibility}}" />
+                                    <TextBlock Text="{l:Tr PktEstimateNote}" Foreground="{DynamicResource Text.Secondary}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="{l:Tr CandidatesHeader}" FontWeight="SemiBold" Margin="0,14,0,4" />
+                            <DataGrid ItemsSource="{Binding Candidates}" AutoGenerateColumns="False" IsReadOnly="True"
+                                      HeadersVisibility="Column" MaxHeight="320" CanUserSortColumns="False">
+                                <DataGrid.RowStyle>
+                                    <Style TargetType="DataGridRow">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsOsChoice}" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource State.Success.Background}" />
+                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGrid.RowStyle>
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="{l:Tr ColDestination}" Binding="{Binding Destination}" Width="200" />
+                                    <DataGridTextColumn Header="{l:Tr ColNextHop}" Binding="{Binding NextHop}" Width="200" />
+                                    <DataGridTextColumn Header="{l:Tr ColAdapter}" Binding="{Binding Adapter}" Width="*" />
+                                    <DataGridTextColumn Header="{l:Tr ColTotalMetric}" Binding="{Binding TotalMetric}" Width="130" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
+                </TabItem>
+
+                <!-- Network map (F-08) -->
+                <TabItem>
+                    <DockPanel Margin="{StaticResource PagePadding}">
+                        <TextBlock DockPanel.Dock="Top" Text="{l:Tr MapNote}" Foreground="{DynamicResource Text.Secondary}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                        <c:NetworkMapCanvas Map="{Binding Map}" Background="{DynamicResource Surface.Canvas}" ClipToBounds="True" />
+                    </DockPanel>
+                </TabItem>
+
+                <!-- Windows Firewall (F-30), read only -->
+                <TabItem DataContext="{Binding Firewall}">
+                    <DockPanel Margin="{StaticResource PagePadding}">
+                        <!-- Another firewall can override the rules (R-13). This bar is on the page, not in the banner zone. -->
+                        <Border DockPanel.Dock="Top" Background="{DynamicResource State.Info.Background}" BorderBrush="{DynamicResource State.Info.Foreground}"
+                                BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,8"
+                                Visibility="{Binding HasThirdParty, Converter={StaticResource BoolToVisibility}}">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="&#xEA18;" Margin="0,0,10,0" VerticalAlignment="Top" />
+                                <TextBlock Text="{Binding ThirdPartyText}" TextWrapping="Wrap" />
                             </DockPanel>
-                        </TabItem>
+                        </Border>
+                        <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding ProfileLines}" Margin="0,0,0,6">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate><TextBlock Text="{Binding}" FontWeight="SemiBold" /></DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                            <TextBlock Text="{l:Tr FwSearch}" VerticalAlignment="Center" />
+                            <TextBox x:Name="FirewallFilter" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" MinWidth="200" Margin="6,0,12,0"
+                                     VerticalContentAlignment="Center" AutomationProperties.Name="{l:Tr FwSearch}" />
+                            <ComboBox SelectedIndex="{Binding DirectionIndex}" MinWidth="110" Margin="0,0,8,0">
+                                <ComboBoxItem Content="{l:Tr FwAnyDirection}" />
+                                <ComboBoxItem Content="{l:Tr FwIn}" />
+                                <ComboBoxItem Content="{l:Tr FwOut}" />
+                            </ComboBox>
+                            <ComboBox SelectedIndex="{Binding ActionIndex}" MinWidth="110" Margin="0,0,8,0">
+                                <ComboBoxItem Content="{l:Tr FwAnyAction}" />
+                                <ComboBoxItem Content="{l:Tr FwAllow}" />
+                                <ComboBoxItem Content="{l:Tr FwBlock}" />
+                            </ComboBox>
+                            <ComboBox SelectedIndex="{Binding ProfileIndex}" MinWidth="120" Margin="0,0,12,0">
+                                <ComboBoxItem Content="{l:Tr FwAnyProfile}" />
+                                <ComboBoxItem Content="{l:Tr FwDomain}" />
+                                <ComboBoxItem Content="{l:Tr FwPrivate}" />
+                                <ComboBoxItem Content="{l:Tr FwPublic}" />
+                            </ComboBox>
+                            <CheckBox Content="{l:Tr FwEnabledOnly}" IsChecked="{Binding EnabledOnly}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <Button Content="{l:Tr Refresh}" Command="{Binding RefreshCommand}" Padding="10,2" Margin="0,0,12,0" />
+                            <TextBlock Text="{Binding CountText}" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}" />
+                        </WrapPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding Error}" Foreground="{DynamicResource State.Critical.Foreground}" Margin="0,0,0,6" TextWrapping="Wrap"
+                                   Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" />
+                        <Grid>
+                            <DataGrid ItemsSource="{Binding RulesView}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                                      EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizing="True" GridLinesVisibility="Horizontal">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="{l:Tr ColName}" Binding="{Binding Name}" Width="2*" />
+                                    <DataGridTextColumn Header="{l:Tr ColDirection}" Binding="{Binding Direction}" />
+                                    <DataGridTextColumn Header="{l:Tr ColAction}" Binding="{Binding Action}" />
+                                    <DataGridCheckBoxColumn Header="{l:Tr ColEnabled}" Binding="{Binding Enabled, Mode=OneWay}" />
+                                    <DataGridTextColumn Header="{l:Tr ColProfiles}" Binding="{Binding Profiles}" />
+                                    <DataGridTextColumn Header="{l:Tr ColProto}" Binding="{Binding Protocol}" />
+                                    <DataGridTextColumn Header="{l:Tr ColLocalPorts}" Binding="{Binding LocalPorts}" />
+                                    <DataGridTextColumn Header="{l:Tr ColRemotePorts}" Binding="{Binding RemotePorts}" />
+                                    <DataGridTextColumn Header="{l:Tr ColRemoteAddresses}" Binding="{Binding RemoteAddresses}" />
+                                    <DataGridTextColumn Header="{l:Tr ColProgram}" Binding="{Binding Program}" Width="*" />
+                                    <DataGridTextColumn Header="{l:Tr ColGroup}" Binding="{Binding Group}" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock Text="{l:Tr FwLoading}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}" FontSize="16" IsHitTestVisible="False"
+                                       Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}" />
+                        </Grid>
+                    </DockPanel>
+                </TabItem>
 
-                        <!-- Dropped packets (F-33). Off by default (N-05). -->
-                        <TabItem Header="{l:Tr FwSubDrops}" DataContext="{Binding Drops}">
-                            <DockPanel Margin="8">
-                                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-                                    <Button Content="{l:Tr DropStart}" Command="{Binding StartCommand}" Padding="10,2" Margin="0,0,8,0" />
-                                    <Button Content="{l:Tr DropStop}" Command="{Binding StopCommand}" Padding="10,2" Margin="0,0,8,0" />
-                                    <Button Content="{l:Tr DropClear}" Command="{Binding ClearCommand}" Padding="10,2" Margin="0,0,12,0" />
-                                    <TextBlock Text="{l:Tr DropFilterLabel}" VerticalAlignment="Center" />
-                                    <TextBox Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}" MinWidth="220" Margin="6,0,12,0" VerticalContentAlignment="Center" />
-                                    <TextBlock Text="{Binding CountText}" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}" />
-                                </WrapPanel>
-                                <TextBlock DockPanel.Dock="Top" Text="{Binding StatusText}" Margin="0,0,0,6" TextWrapping="Wrap" Foreground="{DynamicResource Text.Secondary}" />
-                                <DataGrid ItemsSource="{Binding View}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
-                                          EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizing="True" GridLinesVisibility="Horizontal">
-                                    <DataGrid.Columns>
-                                        <DataGridTextColumn Header="{l:Tr ColTime}" Binding="{Binding Time}" />
-                                        <DataGridTextColumn Header="{l:Tr ColDirection}" Binding="{Binding Direction}" />
-                                        <DataGridTextColumn Header="{l:Tr ColProto}" Binding="{Binding Protocol}" />
-                                        <DataGridTextColumn Header="{l:Tr ColLocal}" Binding="{Binding Local}" />
-                                        <DataGridTextColumn Header="{l:Tr ColRemote}" Binding="{Binding Remote}" />
-                                        <DataGridTextColumn Header="{l:Tr ColProgram}" Binding="{Binding Program}" Width="*" />
-                                        <DataGridTextColumn Header="{l:Tr ColFilterId}" Binding="{Binding FilterId}" />
-                                    </DataGrid.Columns>
-                                </DataGrid>
-                            </DockPanel>
-                        </TabItem>
-                    </TabControl>
-                </DockPanel>
-            </TabItem>
+                <!-- NetLens rules in the Windows Filtering Platform (F-31) -->
+                <TabItem DataContext="{Binding Firewall.Wfp}">
+                    <DockPanel Margin="{StaticResource PagePadding}">
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                            <Button DockPanel.Dock="Right" Content="{l:Tr SvcUninstall}" Command="{Binding UninstallCommand}" Padding="10,2" Margin="6,0,0,0" />
+                            <Button DockPanel.Dock="Right" Content="{l:Tr SvcInstall}" Command="{Binding InstallCommand}" Padding="10,2" Margin="6,0,0,0" />
+                            <Button DockPanel.Dock="Right" Content="{l:Tr Refresh}" Command="{Binding RefreshCommand}" Padding="10,2" />
+                            <TextBlock Text="{Binding StatusText}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </DockPanel>
+                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                            <Button Content="{l:Tr WfpAdd}" Command="{Binding AddRuleCommand}" Padding="10,2" Margin="0,0,8,0" />
+                            <Button Content="{l:Tr WfpToggle}" Command="{Binding ToggleCommand}" Padding="10,2" Margin="0,0,8,0" />
+                            <Button Content="{l:Tr WfpDelete}" Command="{Binding DeleteCommand}" Padding="10,2" Margin="0,0,8,0" />
+                            <Button Content="{l:Tr WfpRemoveAll}" Command="{Binding RemoveAllCommand}" Padding="10,2" />
+                        </WrapPanel>
+                        <Border DockPanel.Dock="Top" Padding="8,4" Margin="0,0,0,6" Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="{DynamicResource State.Info.Background}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ResultIsWarning}" Value="True"><Setter Property="Background" Value="{DynamicResource State.Critical.Background}" /></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap" />
+                        </Border>
+                        <Grid>
+                            <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected, Mode=TwoWay}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                                      SelectionMode="Single" EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizing="True" GridLinesVisibility="Horizontal">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="{l:Tr ColName}" Binding="{Binding Name}" Width="2*" />
+                                    <DataGridTextColumn Header="{l:Tr ColDirection}" Binding="{Binding Direction}" />
+                                    <DataGridTextColumn Header="{l:Tr ColAction}" Binding="{Binding Action}" />
+                                    <DataGridCheckBoxColumn Header="{l:Tr ColEnabled}" Binding="{Binding Enabled, Mode=OneWay}" />
+                                    <DataGridTextColumn Header="{l:Tr ColProto}" Binding="{Binding Protocol}" />
+                                    <DataGridTextColumn Header="{l:Tr ColLocalAddresses}" Binding="{Binding LocalAddress}" />
+                                    <DataGridTextColumn Header="{l:Tr ColRemoteAddresses}" Binding="{Binding RemoteAddress}" />
+                                    <DataGridTextColumn Header="{l:Tr ColLocalPorts}" Binding="{Binding LocalPort}" />
+                                    <DataGridTextColumn Header="{l:Tr ColRemotePorts}" Binding="{Binding RemotePort}" />
+                                    <DataGridTextColumn Header="{l:Tr ColProgram}" Binding="{Binding Program}" Width="*" />
+                                    <DataGridTextColumn Header="{l:Tr ColAdapter}" Binding="{Binding Adapter}" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock Text="{l:Tr WfpEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}" FontSize="16" IsHitTestVisible="False" TextWrapping="Wrap">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding IsRunning}" Value="True" />
+                                                    <Condition Binding="{Binding Rows.Count}" Value="0" />
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </MultiDataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                    </DockPanel>
+                </TabItem>
 
-            <!-- Network map (F-08) -->
-            <TabItem Header="{l:Tr TabMap}">
-                <DockPanel Margin="8">
-                    <TextBlock DockPanel.Dock="Top" Text="{l:Tr MapNote}" Foreground="{DynamicResource Text.Secondary}" TextWrapping="Wrap" Margin="0,0,0,6" />
-                    <c:NetworkMapCanvas Map="{Binding Map}" Background="{DynamicResource Surface.Canvas}" ClipToBounds="True" />
-                </DockPanel>
-            </TabItem>
+                <!-- Dropped packets (F-33). Off by default (N-05). -->
+                <TabItem DataContext="{Binding Firewall.Drops}">
+                    <DockPanel Margin="{StaticResource PagePadding}">
+                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                            <Button Content="{l:Tr DropStart}" Command="{Binding StartCommand}" Padding="10,2" Margin="0,0,8,0" />
+                            <Button Content="{l:Tr DropStop}" Command="{Binding StopCommand}" Padding="10,2" Margin="0,0,8,0" />
+                            <Button Content="{l:Tr DropClear}" Command="{Binding ClearCommand}" Padding="10,2" Margin="0,0,12,0" />
+                            <TextBlock Text="{l:Tr DropFilterLabel}" VerticalAlignment="Center" />
+                            <TextBox Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}" MinWidth="220" Margin="6,0,12,0" VerticalContentAlignment="Center" />
+                            <TextBlock Text="{Binding CountText}" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}" />
+                        </WrapPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding StatusText}" Margin="0,0,0,6" TextWrapping="Wrap" Foreground="{DynamicResource Text.Secondary}" />
+                        <DataGrid ItemsSource="{Binding View}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                                  EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizing="True" GridLinesVisibility="Horizontal">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{l:Tr ColTime}" Binding="{Binding Time}" />
+                                <DataGridTextColumn Header="{l:Tr ColDirection}" Binding="{Binding Direction}" />
+                                <DataGridTextColumn Header="{l:Tr ColProto}" Binding="{Binding Protocol}" />
+                                <DataGridTextColumn Header="{l:Tr ColLocal}" Binding="{Binding Local}" />
+                                <DataGridTextColumn Header="{l:Tr ColRemote}" Binding="{Binding Remote}" />
+                                <DataGridTextColumn Header="{l:Tr ColProgram}" Binding="{Binding Program}" Width="*" />
+                                <DataGridTextColumn Header="{l:Tr ColFilterId}" Binding="{Binding FilterId}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </TabItem>
 
-            <TabItem Header="{l:Tr TabJournal}" DataContext="{Binding Journal}">
-                <Grid Margin="8">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-                    <DockPanel>
-                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,4">
-                            <TextBlock Text="{l:Tr JournalHeader}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                            <Button Content="{l:Tr Refresh}" Command="{Binding ReloadCommand}" Padding="8,2" Margin="12,0,0,0" />
+                <!-- Traffic (F-20) -->
+                <TabItem DataContext="{Binding Monitor}">
+                    <DockPanel Margin="{StaticResource PagePadding}">
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Text="{l:Tr MonAdapter}" VerticalAlignment="Center" />
+                            <ComboBox ItemsSource="{Binding TrafficAdapters}" SelectedItem="{Binding SelectedTrafficAdapter, Mode=TwoWay}"
+                                      DisplayMemberPath="Name" MinWidth="240" Margin="6,0,16,0" />
+                            <TextBlock Text="{Binding ReceiveText}" Foreground="{DynamicResource Chart.Rx}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,16,0" />
+                            <TextBlock Text="{Binding SendText}" Foreground="{DynamicResource Chart.Tx}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Grid>
+                            <c:TrafficChart Samples="{Binding Samples}" MinHeight="160" />
+                            <TextBlock Text="{l:Tr MonNoTraffic}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource Text.Secondary}" FontSize="16" IsHitTestVisible="False"
+                                       Visibility="{Binding NoTraffic, Converter={StaticResource BoolToVisibility}}" />
+                        </Grid>
+                    </DockPanel>
+                </TabItem>
+
+                <!-- Probes (F-21) -->
+                <TabItem DataContext="{Binding Monitor}">
+                    <DockPanel Margin="{StaticResource PagePadding}">
+                        <TextBlock DockPanel.Dock="Top" Text="{l:Tr ProbeNote}" Foreground="{DynamicResource Text.Secondary}" Margin="0,0,0,6" TextWrapping="Wrap" />
+                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                            <Button Content="{l:Tr ProbeAddGateways}" Command="{Binding AddGatewaysCommand}" Padding="8,3" Margin="0,0,6,0" />
+                            <Button Content="{l:Tr ProbeAddDns}" Command="{Binding AddDnsCommand}" Padding="8,3" Margin="0,0,16,0" />
+                            <TextBlock Text="{l:Tr ProbeHost}" VerticalAlignment="Center" />
+                            <TextBox Text="{Binding HostText, UpdateSourceTrigger=PropertyChanged}" MinWidth="180" Margin="6,0,6,0" VerticalContentAlignment="Center" />
+                            <Button Content="{l:Tr ProbeAdd}" Command="{Binding AddHostCommand}" Padding="8,3" Margin="0,0,6,0" />
+                            <Button Content="{l:Tr ProbeRemove}" Command="{Binding RemoveProbeCommand}" Padding="8,3" Margin="0,0,16,0" />
+                            <Button Content="{Binding ToggleProbesText}" Command="{Binding ToggleProbesCommand}" Padding="16,3" FontWeight="SemiBold" />
+                        </WrapPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding ProbeError}" Foreground="{DynamicResource State.Critical.Foreground}" Margin="0,0,0,6"
+                                   Visibility="{Binding HasProbeError, Converter={StaticResource BoolToVisibility}}" />
+                        <DataGrid ItemsSource="{Binding Probes}" SelectedItem="{Binding SelectedProbe, Mode=TwoWay}" AutoGenerateColumns="False"
+                                  IsReadOnly="True" HeadersVisibility="Column" SelectionMode="Single" EnableRowVirtualization="True">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{l:Tr ColTarget}" Binding="{Binding Label}" Width="*" />
+                                <DataGridTextColumn Header="{l:Tr ColHost}" Binding="{Binding Host}" />
+                                <DataGridTextColumn Header="{l:Tr ColSent}" Binding="{Binding Sent}" />
+                                <DataGridTextColumn Header="{l:Tr ColLoss}" Binding="{Binding Loss}" />
+                                <DataGridTextColumn Header="{l:Tr ColLastMs}" Binding="{Binding Last}" />
+                                <DataGridTextColumn Header="{l:Tr ColMinMs}" Binding="{Binding Min}" />
+                                <DataGridTextColumn Header="{l:Tr ColAvgMs}" Binding="{Binding Avg}" />
+                                <DataGridTextColumn Header="{l:Tr ColMaxMs}" Binding="{Binding Max}" />
+                                <DataGridTextColumn Header="{l:Tr ColResult}" Binding="{Binding Result}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </TabItem>
+
+                <!-- Connections (F-22) -->
+                <TabItem DataContext="{Binding Monitor}">
+                    <DockPanel Margin="{StaticResource PagePadding}">
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Text="{l:Tr ConnFilter}" VerticalAlignment="Center" />
+                            <TextBox x:Name="ConnectionsFilter" Text="{Binding ConnectionFilter, UpdateSourceTrigger=PropertyChanged}" MinWidth="220" Margin="6,0,12,0"
+                                     VerticalContentAlignment="Center" AutomationProperties.Name="{l:Tr ConnFilter}" />
+                            <Button Content="{Binding PauseText}" Command="{Binding TogglePauseCommand}" Padding="12,3" Margin="0,0,12,0" />
+                            <TextBlock Text="{Binding ConnectionCountText}" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}" />
+                        </StackPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding ConnectionError}" Foreground="{DynamicResource State.Critical.Foreground}" Margin="0,0,0,6"
+                                   Visibility="{Binding HasConnectionError, Converter={StaticResource BoolToVisibility}}" />
+                        <DataGrid ItemsSource="{Binding ConnectionsView}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                                  EnableRowVirtualization="True" CanUserSortColumns="True" GridLinesVisibility="Horizontal">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{l:Tr ColProto}" Binding="{Binding Protocol}" />
+                                <DataGridTextColumn Header="{l:Tr ColLocal}" Binding="{Binding Local}" />
+                                <DataGridTextColumn Header="{l:Tr ColRemote}" Binding="{Binding Remote}" />
+                                <DataGridTextColumn Header="{l:Tr ColState}" Binding="{Binding State}" />
+                                <DataGridTextColumn Header="{l:Tr ColPid}" Binding="{Binding ProcessId}" />
+                                <DataGridTextColumn Header="{l:Tr ColProcess}" Binding="{Binding Process}" Width="*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </TabItem>
+
+                <!-- System events (F-23, F-24) -->
+                <TabItem DataContext="{Binding Monitor}">
+                    <DockPanel Margin="{StaticResource PagePadding}">
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                            <Button Content="{l:Tr EvClear}" Command="{Binding ClearEventsCommand}" Padding="12,3" />
+                        </StackPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding EventsError}" Foreground="{DynamicResource State.Critical.Foreground}" Margin="0,0,0,6"
+                                   Visibility="{Binding HasEventsError, Converter={StaticResource BoolToVisibility}}" />
+                        <Grid>
+                            <DataGrid ItemsSource="{Binding Events}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                                      EnableRowVirtualization="True" GridLinesVisibility="Horizontal">
+                                <DataGrid.RowStyle>
+                                    <Style TargetType="DataGridRow">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsImportant}" Value="True">
+                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                                <Setter Property="Background" Value="{DynamicResource State.Caution.Background}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGrid.RowStyle>
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="{l:Tr ColTime}" Binding="{Binding Time}" />
+                                    <DataGridTextColumn Header="{l:Tr ColImportant}" Binding="{Binding Mark}" />
+                                    <DataGridTextColumn Header="{l:Tr ColEvent}" Binding="{Binding Kind}" />
+                                    <DataGridTextColumn Header="{l:Tr ColChange}" Binding="{Binding Change}" />
+                                    <DataGridTextColumn Header="{l:Tr ColName}" Binding="{Binding Adapter}" />
+                                    <DataGridTextColumn Header="{l:Tr ColDetails}" Binding="{Binding Details}" Width="*" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock Text="{l:Tr EvEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}"
+                                       FontSize="16" IsHitTestVisible="False"
+                                       Visibility="{Binding NoEvents, Converter={StaticResource BoolToVisibility}}" />
+                        </Grid>
+                    </DockPanel>
+                </TabItem>
+
+                <!-- Neighbors (F-32) -->
+                <TabItem DataContext="{Binding Neighbors}">
+                    <DockPanel Margin="{StaticResource PagePadding}">
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Text="{l:Tr ConnFilter}" VerticalAlignment="Center" />
+                            <TextBox Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" MinWidth="220" Margin="6,0,12,0" VerticalContentAlignment="Center" />
+                            <Button Content="{l:Tr Refresh}" Command="{Binding RefreshCommand}" Padding="10,2" Margin="0,0,12,0" />
+                            <TextBlock Text="{Binding CountText}" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}" />
+                        </StackPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding Error}" Foreground="{DynamicResource State.Critical.Foreground}" Margin="0,0,0,6" TextWrapping="Wrap"
+                                   Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" />
+                        <DataGrid ItemsSource="{Binding View}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                                  EnableRowVirtualization="True" GridLinesVisibility="Horizontal">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{l:Tr NbAddress}" Binding="{Binding Address}" Width="200" />
+                                <DataGridTextColumn Header="{l:Tr NbMac}" Binding="{Binding Mac}" Width="160" />
+                                <DataGridTextColumn Header="{l:Tr NbState}" Binding="{Binding State}" />
+                                <DataGridCheckBoxColumn Header="{l:Tr NbRouter}" Binding="{Binding IsRouter, Mode=OneWay}" />
+                                <DataGridTextColumn Header="{l:Tr NbAdapter}" Binding="{Binding Adapter}" Width="*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </TabItem>
+
+                <!-- DNS rules: NRPT (F-33) -->
+                <TabItem DataContext="{Binding Nrpt}">
+                    <DockPanel Margin="{StaticResource PagePadding}">
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                            <Button Content="{l:Tr Refresh}" Command="{Binding RefreshCommand}" Padding="10,2" />
+                        </StackPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding Error}" Foreground="{DynamicResource State.Critical.Foreground}" Margin="0,0,0,6" TextWrapping="Wrap"
+                                   Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" />
+                        <Grid>
+                            <DataGrid ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="{l:Tr ColName}" Binding="{Binding Name}" />
+                                    <DataGridTextColumn Header="{l:Tr NrNamespaces}" Binding="{Binding Namespaces}" Width="*" />
+                                    <DataGridTextColumn Header="{l:Tr NrServers}" Binding="{Binding Servers}" Width="*" />
+                                    <DataGridCheckBoxColumn Header="{l:Tr NrDa}" Binding="{Binding DirectAccess, Mode=OneWay}" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock Text="{l:Tr NrNone}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}" FontSize="16" IsHitTestVisible="False"
+                                       Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
+                        </Grid>
+                    </DockPanel>
+                </TabItem>
+
+                <!-- Journal (F-14) -->
+                <TabItem DataContext="{Binding Journal}">
+                    <DockPanel Margin="{StaticResource PagePadding}">
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                            <Button Content="{l:Tr Refresh}" Command="{Binding ReloadCommand}" Padding="8,2" />
                             <TextBlock Text="{Binding SkippedText}" Foreground="{DynamicResource State.Caution.Foreground}" VerticalAlignment="Center" Margin="12,0,0,0" />
                         </StackPanel>
-                        <DataGrid ItemsSource="{Binding Entries}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column">
+                        <DataGrid ItemsSource="{Binding Entries}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                                  EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizing="True" GridLinesVisibility="Horizontal">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="{l:Tr ColTime}" Binding="{Binding Time}" />
                                 <DataGridTextColumn Header="{l:Tr ColStatus}" Binding="{Binding Status}" />
@@ -495,199 +1054,44 @@
                             </DataGrid.Columns>
                         </DataGrid>
                     </DockPanel>
-                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,4">
-                        <TextBlock Text="{l:Tr SnapshotsHeader}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        <Button Content="{l:Tr RestoreToSnapshot}" Command="{Binding RestoreCommand}" Padding="8,2" Margin="12,0,0,0" />
-                    </StackPanel>
-                    <DataGrid Grid.Row="2" ItemsSource="{Binding Snapshots}" SelectedItem="{Binding SelectedSnapshot, Mode=TwoWay}"
-                              AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" SelectionMode="Single">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="{l:Tr ColTime}" Binding="{Binding Time}" />
-                            <DataGridTextColumn Header="{l:Tr ColId}" Binding="{Binding Id}" Width="*" />
-                            <DataGridTextColumn Header="{l:Tr ColSize}" Binding="{Binding Size}" />
-                        </DataGrid.Columns>
-                    </DataGrid>
-                    <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,10,0,4"
-                                DataContext="{Binding DataContext.Profiles, RelativeSource={RelativeSource AncestorType=Window}}">
-                        <TextBlock Text="{l:Tr ProfilesHeader}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        <Button Content="{l:Tr ProfileCreate}" Command="{Binding CreateCommand}" Padding="8,2" Margin="12,0,0,0" />
-                        <Button Content="{l:Tr ProfileApply}" Command="{Binding ApplyCommand}" Padding="8,2" Margin="8,0,0,0" />
-                        <Button Content="{l:Tr ProfileDelete}" Command="{Binding DeleteCommand}" Padding="8,2" Margin="8,0,0,0" />
-                    </StackPanel>
-                    <DataGrid Grid.Row="4" ItemsSource="{Binding DataContext.Profiles.Profiles, RelativeSource={RelativeSource AncestorType=Window}}"
-                              SelectedItem="{Binding DataContext.Profiles.Selected, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay}"
-                              AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" SelectionMode="Single">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="{l:Tr ColName}" Binding="{Binding Name}" Width="*" />
-                            <DataGridTextColumn Header="{l:Tr ColTime}" Binding="{Binding Time}" />
-                            <DataGridTextColumn Header="{l:Tr ColSize}" Binding="{Binding Size}" />
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </Grid>
-            </TabItem>
-            <TabItem Header="{l:Tr TabMonitor}" IsSelected="{Binding IsTabActive, Mode=TwoWay}" DataContext="{Binding Monitor}">
-                <TabControl SelectedIndex="{Binding SectionIndex, Mode=TwoWay}" Margin="4">
-                    <!-- Traffic (F-20) -->
-                    <TabItem Header="{l:Tr MonTraffic}">
-                        <DockPanel Margin="8">
-                            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
-                                <TextBlock Text="{l:Tr MonAdapter}" VerticalAlignment="Center" />
-                                <ComboBox ItemsSource="{Binding TrafficAdapters}" SelectedItem="{Binding SelectedTrafficAdapter, Mode=TwoWay}"
-                                          DisplayMemberPath="Name" MinWidth="240" Margin="6,0,16,0" />
-                                <TextBlock Text="{Binding ReceiveText}" Foreground="{DynamicResource Chart.Rx}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,16,0" />
-                                <TextBlock Text="{Binding SendText}" Foreground="{DynamicResource Chart.Tx}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                            </StackPanel>
-                            <Grid>
-                                <c:TrafficChart Samples="{Binding Samples}" MinHeight="160" />
-                                <TextBlock Text="{l:Tr MonNoTraffic}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           Foreground="{DynamicResource Text.Secondary}" FontSize="16" IsHitTestVisible="False"
-                                           Visibility="{Binding NoTraffic, Converter={StaticResource BoolToVisibility}}" />
-                            </Grid>
-                        </DockPanel>
-                    </TabItem>
+                </TabItem>
 
-                    <!-- Probes (F-21) -->
-                    <TabItem Header="{l:Tr MonProbes}">
-                        <DockPanel Margin="8">
-                            <TextBlock DockPanel.Dock="Top" Text="{l:Tr ProbeNote}" Foreground="{DynamicResource Text.Secondary}" Margin="0,0,0,6" />
-                            <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-                                <Button Content="{l:Tr ProbeAddGateways}" Command="{Binding AddGatewaysCommand}" Padding="8,3" Margin="0,0,6,0" />
-                                <Button Content="{l:Tr ProbeAddDns}" Command="{Binding AddDnsCommand}" Padding="8,3" Margin="0,0,16,0" />
-                                <TextBlock Text="{l:Tr ProbeHost}" VerticalAlignment="Center" />
-                                <TextBox Text="{Binding HostText, UpdateSourceTrigger=PropertyChanged}" MinWidth="180" Margin="6,0,6,0" VerticalContentAlignment="Center" />
-                                <Button Content="{l:Tr ProbeAdd}" Command="{Binding AddHostCommand}" Padding="8,3" Margin="0,0,6,0" />
-                                <Button Content="{l:Tr ProbeRemove}" Command="{Binding RemoveProbeCommand}" Padding="8,3" Margin="0,0,16,0" />
-                                <Button Content="{Binding ToggleProbesText}" Command="{Binding ToggleProbesCommand}" Padding="16,3" FontWeight="SemiBold" />
-                            </WrapPanel>
-                            <TextBlock DockPanel.Dock="Top" Text="{Binding ProbeError}" Foreground="{DynamicResource State.Critical.Foreground}" Margin="0,0,0,6"
-                                       Visibility="{Binding HasProbeError, Converter={StaticResource BoolToVisibility}}" />
-                            <DataGrid ItemsSource="{Binding Probes}" SelectedItem="{Binding SelectedProbe, Mode=TwoWay}" AutoGenerateColumns="False"
-                                      IsReadOnly="True" HeadersVisibility="Column" SelectionMode="Single" EnableRowVirtualization="True">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="{l:Tr ColTarget}" Binding="{Binding Label}" Width="*" />
-                                    <DataGridTextColumn Header="{l:Tr ColHost}" Binding="{Binding Host}" />
-                                    <DataGridTextColumn Header="{l:Tr ColSent}" Binding="{Binding Sent}" />
-                                    <DataGridTextColumn Header="{l:Tr ColLoss}" Binding="{Binding Loss}" />
-                                    <DataGridTextColumn Header="{l:Tr ColLastMs}" Binding="{Binding Last}" />
-                                    <DataGridTextColumn Header="{l:Tr ColMinMs}" Binding="{Binding Min}" />
-                                    <DataGridTextColumn Header="{l:Tr ColAvgMs}" Binding="{Binding Avg}" />
-                                    <DataGridTextColumn Header="{l:Tr ColMaxMs}" Binding="{Binding Max}" />
-                                    <DataGridTextColumn Header="{l:Tr ColResult}" Binding="{Binding Result}" />
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </DockPanel>
-                    </TabItem>
+                <!-- Snapshots (F-13) -->
+                <TabItem DataContext="{Binding Journal}">
+                    <DockPanel Margin="{StaticResource PagePadding}">
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                            <Button Content="{l:Tr RestoreToSnapshot}" Command="{Binding RestoreCommand}" Padding="8,2" />
+                        </StackPanel>
+                        <DataGrid ItemsSource="{Binding Snapshots}" SelectedItem="{Binding SelectedSnapshot, Mode=TwoWay}"
+                                  AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" SelectionMode="Single" GridLinesVisibility="Horizontal">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{l:Tr ColTime}" Binding="{Binding Time}" />
+                                <DataGridTextColumn Header="{l:Tr ColId}" Binding="{Binding Id}" Width="*" />
+                                <DataGridTextColumn Header="{l:Tr ColSize}" Binding="{Binding Size}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </TabItem>
 
-                    <!-- Connections (F-22) -->
-                    <TabItem Header="{l:Tr MonConnections}">
-                        <DockPanel Margin="8">
-                            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
-                                <TextBlock Text="{l:Tr ConnFilter}" VerticalAlignment="Center" />
-                                <TextBox Text="{Binding ConnectionFilter, UpdateSourceTrigger=PropertyChanged}" MinWidth="220" Margin="6,0,12,0" VerticalContentAlignment="Center" />
-                                <Button Content="{Binding PauseText}" Command="{Binding TogglePauseCommand}" Padding="12,3" Margin="0,0,12,0" />
-                                <TextBlock Text="{Binding ConnectionCountText}" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}" />
-                            </StackPanel>
-                            <TextBlock DockPanel.Dock="Top" Text="{Binding ConnectionError}" Foreground="{DynamicResource State.Critical.Foreground}" Margin="0,0,0,6"
-                                       Visibility="{Binding HasConnectionError, Converter={StaticResource BoolToVisibility}}" />
-                            <DataGrid ItemsSource="{Binding ConnectionsView}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
-                                      EnableRowVirtualization="True" CanUserSortColumns="True" GridLinesVisibility="Horizontal">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="{l:Tr ColProto}" Binding="{Binding Protocol}" />
-                                    <DataGridTextColumn Header="{l:Tr ColLocal}" Binding="{Binding Local}" />
-                                    <DataGridTextColumn Header="{l:Tr ColRemote}" Binding="{Binding Remote}" />
-                                    <DataGridTextColumn Header="{l:Tr ColState}" Binding="{Binding State}" />
-                                    <DataGridTextColumn Header="{l:Tr ColPid}" Binding="{Binding ProcessId}" />
-                                    <DataGridTextColumn Header="{l:Tr ColProcess}" Binding="{Binding Process}" Width="*" />
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </DockPanel>
-                    </TabItem>
-
-                    <!-- System events (F-23, F-24) -->
-                    <TabItem Header="{l:Tr MonEvents}">
-                        <DockPanel Margin="8">
-                            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
-                                <Button Content="{l:Tr EvClear}" Command="{Binding ClearEventsCommand}" Padding="12,3" />
-                            </StackPanel>
-                            <TextBlock DockPanel.Dock="Top" Text="{Binding EventsError}" Foreground="{DynamicResource State.Critical.Foreground}" Margin="0,0,0,6"
-                                       Visibility="{Binding HasEventsError, Converter={StaticResource BoolToVisibility}}" />
-                            <Grid>
-                                <DataGrid ItemsSource="{Binding Events}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
-                                          EnableRowVirtualization="True" GridLinesVisibility="Horizontal">
-                                    <DataGrid.RowStyle>
-                                        <Style TargetType="DataGridRow">
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsImportant}" Value="True">
-                                                    <Setter Property="FontWeight" Value="SemiBold" />
-                                                    <Setter Property="Background" Value="{DynamicResource State.Caution.Background}" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </DataGrid.RowStyle>
-                                    <DataGrid.Columns>
-                                        <DataGridTextColumn Header="{l:Tr ColTime}" Binding="{Binding Time}" />
-                                        <DataGridTextColumn Header="{l:Tr ColImportant}" Binding="{Binding Mark}" />
-                                        <DataGridTextColumn Header="{l:Tr ColEvent}" Binding="{Binding Kind}" />
-                                        <DataGridTextColumn Header="{l:Tr ColChange}" Binding="{Binding Change}" />
-                                        <DataGridTextColumn Header="{l:Tr ColName}" Binding="{Binding Adapter}" />
-                                        <DataGridTextColumn Header="{l:Tr ColDetails}" Binding="{Binding Details}" Width="*" />
-                                    </DataGrid.Columns>
-                                </DataGrid>
-                                <TextBlock Text="{l:Tr EvEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}"
-                                           FontSize="16" IsHitTestVisible="False"
-                                           Visibility="{Binding NoEvents, Converter={StaticResource BoolToVisibility}}" />
-                            </Grid>
-                        </DockPanel>
-                    </TabItem>
-
-                    <!-- Neighbors (F-32) -->
-                    <TabItem Header="{l:Tr MonNeighbors}">
-                        <DockPanel Margin="8" DataContext="{Binding DataContext.Neighbors, RelativeSource={RelativeSource AncestorType=Window}}">
-                            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
-                                <TextBlock Text="{l:Tr ConnFilter}" VerticalAlignment="Center" />
-                                <TextBox Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" MinWidth="220" Margin="6,0,12,0" VerticalContentAlignment="Center" />
-                                <Button Content="{l:Tr Refresh}" Command="{Binding RefreshCommand}" Padding="10,2" Margin="0,0,12,0" />
-                                <TextBlock Text="{Binding CountText}" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}" />
-                            </StackPanel>
-                            <TextBlock DockPanel.Dock="Top" Text="{Binding Error}" Foreground="{DynamicResource State.Critical.Foreground}" Margin="0,0,0,6" TextWrapping="Wrap"
-                                       Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" />
-                            <DataGrid ItemsSource="{Binding View}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
-                                      EnableRowVirtualization="True" GridLinesVisibility="Horizontal">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="{l:Tr NbAddress}" Binding="{Binding Address}" Width="200" />
-                                    <DataGridTextColumn Header="{l:Tr NbMac}" Binding="{Binding Mac}" Width="160" />
-                                    <DataGridTextColumn Header="{l:Tr NbState}" Binding="{Binding State}" />
-                                    <DataGridCheckBoxColumn Header="{l:Tr NbRouter}" Binding="{Binding IsRouter, Mode=OneWay}" />
-                                    <DataGridTextColumn Header="{l:Tr NbAdapter}" Binding="{Binding Adapter}" Width="*" />
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </DockPanel>
-                    </TabItem>
-
-                    <!-- NRPT (F-33) -->
-                    <TabItem Header="{l:Tr MonNrpt}">
-                        <DockPanel Margin="8" DataContext="{Binding DataContext.Nrpt, RelativeSource={RelativeSource AncestorType=Window}}">
-                            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
-                                <Button Content="{l:Tr Refresh}" Command="{Binding RefreshCommand}" Padding="10,2" />
-                            </StackPanel>
-                            <TextBlock DockPanel.Dock="Top" Text="{Binding Error}" Foreground="{DynamicResource State.Critical.Foreground}" Margin="0,0,0,6" TextWrapping="Wrap"
-                                       Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" />
-                            <Grid>
-                                <DataGrid ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
-                                    <DataGrid.Columns>
-                                        <DataGridTextColumn Header="{l:Tr ColName}" Binding="{Binding Name}" />
-                                        <DataGridTextColumn Header="{l:Tr NrNamespaces}" Binding="{Binding Namespaces}" Width="*" />
-                                        <DataGridTextColumn Header="{l:Tr NrServers}" Binding="{Binding Servers}" Width="*" />
-                                        <DataGridCheckBoxColumn Header="{l:Tr NrDa}" Binding="{Binding DirectAccess, Mode=OneWay}" />
-                                    </DataGrid.Columns>
-                                </DataGrid>
-                                <TextBlock Text="{l:Tr NrNone}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}" FontSize="16" IsHitTestVisible="False"
-                                           Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
-                            </Grid>
-                        </DockPanel>
-                    </TabItem>
-                </TabControl>
-            </TabItem>
-        </TabControl>
+                <!-- Network profiles (F-16) -->
+                <TabItem DataContext="{Binding Profiles}">
+                    <DockPanel Margin="{StaticResource PagePadding}">
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                            <Button Content="{l:Tr ProfileCreate}" Command="{Binding CreateCommand}" Padding="8,2" />
+                            <Button Content="{l:Tr ProfileApply}" Command="{Binding ApplyCommand}" Padding="8,2" Margin="8,0,0,0" />
+                            <Button Content="{l:Tr ProfileDelete}" Command="{Binding DeleteCommand}" Padding="8,2" Margin="8,0,0,0" />
+                        </StackPanel>
+                        <DataGrid ItemsSource="{Binding Profiles}" SelectedItem="{Binding Selected, Mode=TwoWay}"
+                                  AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" SelectionMode="Single" GridLinesVisibility="Horizontal">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="{l:Tr ColName}" Binding="{Binding Name}" Width="*" />
+                                <DataGridTextColumn Header="{l:Tr ColTime}" Binding="{Binding Time}" />
+                                <DataGridTextColumn Header="{l:Tr ColSize}" Binding="{Binding Size}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </TabItem>
+            </c:PageHost>
+        </DockPanel>
     </DockPanel>
 </Window>

@@ -6,6 +6,8 @@ using System.Windows.Data;
 using System.Net.Sockets;
 using NetLens.App.Localization;
 using NetLens.App.Mvvm;
+using NetLens.App.Navigation;
+using NetLens.App.Themes;
 using NetLens.Core;
 using NetLens.Core.Changes;
 using NetLens.Core.Analysis;
@@ -21,6 +23,7 @@ namespace NetLens.App.ViewModels;
 public sealed class MainViewModel : ViewModelBase, IDisposable
 {
     private readonly NetworkSnapshotBuilder builder;
+    private readonly IOsRouteLookup osLookup;
     private NetworkSnapshot? snapshot;
     private IReadOnlyList<Msg> readErrors = [];
     private readonly List<string> exportErrors = [];
@@ -36,9 +39,11 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
 
     public MainViewModel(
         IAdapterReader adapterReader, IRouteReader routeReader, IOsRouteLookup osLookup,
-        IFirewallReader firewallReader, INeighborReader neighborReader, INrptReader nrptReader, NetworkEventSource? events = null)
+        IFirewallReader firewallReader, INeighborReader neighborReader, INrptReader nrptReader, NetworkEventSource? events = null,
+        INameResolver? nameResolver = null)
     {
         builder = new NetworkSnapshotBuilder(adapterReader, routeReader);
+        this.osLookup = osLookup;
         Firewall = new FirewallViewModel(firewallReader, securityCenter: new CimSecurityCenterReader());
         Neighbors = new NeighborsViewModel(neighborReader, () => adapterNames);
         Nrpt = new NrptViewModel(nrptReader);
@@ -50,7 +55,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         RoutesView = CollectionViewSource.GetDefaultView(Routes);
         RoutesView.Filter = o => o is RouteRow r
             && RouteFilter.Matches(r.Route, RouteFilterText, FamilyFilter, SelectedAdapterChoice.Luid, r.Adapter);
-        RefreshCommand = new RelayCommand(RefreshAsync);
+        RefreshCommand = new RelayCommand(RefreshAllAsync);
         ExportJsonCommand = new RelayCommand(() => ExportAsync(json: true), () => snapshot is not null);
         ExportTextCommand = new RelayCommand(() => ExportAsync(json: false), () => snapshot is not null);
 
@@ -79,6 +84,19 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         Firewall.Wfp = new WfpRulesViewModel(wfpClient, wfpTrial, new ElevatedServiceInstaller(), () => snapshot?.Adapters ?? []);
         Firewall.Drops = new WfpDropsViewModel(wfpClient, wfpTrial);
         Profiles = new ProfilesViewModel(new ProfileStore(ProfileStore.DefaultDirectory), Change, () => snapshot, ProfileAdapters);
+        Navigation = new NavigationViewModel(Firewall, Monitor);
+        Health = new HealthViewModel(new IpHelperCounterReader(), OpenPage) { Wfp = Firewall.Wfp };
+        Banners = new BannerZoneViewModel(Change, Firewall.Wfp, Errors);
+        Omnibox = new OmniboxViewModel(PacketPath, nameResolver ?? new SystemNameResolver(), Navigation.Open);
+        LanguageItems = [.. Loc.Languages.Select(l => new OptionItem(() => l.NativeName, () => Loc.Instance.Code == l.Code, () => Loc.Instance.SetLanguage(l.Code)))];
+        ThemeItems = [.. Enum.GetValues<ThemeChoice>().Select(c => new OptionItem(() => Loc.Instance["Theme" + c], () => ThemeManager.Choice == c, () =>
+        {
+            ThemeManager.Set(c);
+            foreach (var item in ThemeItems!)
+            {
+                item.Refresh();
+            }
+        }))];
         Monitor.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is not (nameof(MonitorViewModel.SectionIndex) or nameof(MonitorViewModel.IsTabActive)))
@@ -122,6 +140,16 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     public NeighborsViewModel Neighbors { get; }
     public NrptViewModel Nrpt { get; }
     public ProfilesViewModel Profiles { get; }
+    public NavigationViewModel Navigation { get; }
+    public HealthViewModel Health { get; }
+    public BannerZoneViewModel Banners { get; }
+    public OmniboxViewModel Omnibox { get; }
+
+    /// <summary>The items of the menu "More &gt; Language".</summary>
+    public IReadOnlyList<OptionItem> LanguageItems { get; }
+
+    /// <summary>The items of the menu "More &gt; Theme": System, Light, Dark (UI-01).</summary>
+    public IReadOnlyList<OptionItem> ThemeItems { get; }
 
     // The order of the sub-tabs of the monitoring tab.
     private const int NeighborsSection = 4;
@@ -140,6 +168,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     public void Dispose()
     {
         refreshThrottle?.Dispose();
+        Health.Dispose();
         Monitor.Dispose();
         Firewall.Wfp?.Dispose();
         Firewall.Drops?.Dispose();
@@ -211,28 +240,40 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     /// <summary>The route that the user selected in the route table.</summary>
     public RouteRow? SelectedRoute { get => selectedRoute; set => Set(ref selectedRoute, value); }
 
-#pragma warning disable CA1822 // The view binds to these members, so they must be instance members.
-    public IReadOnlyList<LanguageOption> Languages => Loc.Languages;
-
-    public string LanguageCode
+    /// <summary>Opens a page from the health strip. An adapter LUID selects the adapter on Adapters or Traffic.</summary>
+    private void OpenPage(PageId page, ulong? luid)
     {
-        get => Loc.Instance.Code;
-        set => Loc.Instance.SetLanguage(value);
-    }
-
-    /// <summary>The index of the theme in the menu: System, Light, Dark (UI-01).</summary>
-    public int ThemeIndex
-    {
-        get => (int)Themes.ThemeManager.Choice;
-        set
+        if (page == PageId.Adapters && luid is { } a)
         {
-            if (Enum.IsDefined((Themes.ThemeChoice)value))
-            {
-                Themes.ThemeManager.Set((Themes.ThemeChoice)value);
-            }
+            ShowAdapter(a);
+            return;
         }
+
+        if (page == PageId.Traffic && luid is { } t && Monitor.TrafficAdapters.FirstOrDefault(c => c.Luid == t) is { } choice)
+        {
+            Monitor.SelectedTrafficAdapter = choice;
+        }
+
+        Navigation.Open(page);
     }
-#pragma warning restore CA1822
+
+    /// <summary>Opens Adapters and selects the adapter. A service adapter becomes visible, so the selection is not hidden.</summary>
+    private void ShowAdapter(ulong luid)
+    {
+        Health.IsFindingsOpen = false;
+        Navigation.Open(PageId.Adapters);
+        if (Adapters.FirstOrDefault(r => r.Info.InterfaceLuid == luid) is not { } row)
+        {
+            return;
+        }
+
+        if (row.IsService)
+        {
+            ShowServiceAdapters = true;
+        }
+
+        SelectedAdapter = row;
+    }
 
     private IEnumerable<RelayCommand> ChangeCommands =>
         [AddRouteCommand, DeleteRouteCommand, ChangeRouteMetricCommand, SetInterfaceMetricCommand, SetMtuCommand, SetDnsCommand, SetStaticIpCommand, EnableDhcpCommand];
@@ -251,10 +292,14 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
 
         OnPropertyChanged(nameof(StatusText));
         OnPropertyChanged(nameof(FindingsHeader));
-        OnPropertyChanged(nameof(LanguageCode));
+        foreach (var item in LanguageItems.Concat(ThemeItems))
+        {
+            item.Refresh();
+        }
+
         if (snapshot is { } snap)
         {
-            Replace(Findings, snap.Findings.Select(f => new FindingRow(f)));
+            Replace(Findings, snap.Findings.Select(f => new FindingRow(f, ShowAdapter)));
             RebuildErrors();
         }
     }
@@ -500,11 +545,29 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
 
     public IReadOnlyList<FamilyFilter> FamilyOptions { get; } = Enum.GetValues<FamilyFilter>();
 
+    // The Refresh button and F5 also read the state of the NetLens service. A refresh after a system event does not.
+    private async Task RefreshAllAsync()
+    {
+        await RefreshAsync();
+        if (Firewall.Wfp is { } wfp)
+        {
+            await wfp.RefreshAsync();
+        }
+    }
+
     private async Task RefreshAsync()
     {
         SetStatus("StatusReading");
-        var (snap, errors) = await Task.Run(builder.CaptureTolerant);
-        Apply(snap, errors);
+        var (snap, errors, main) = await Task.Run(() =>
+        {
+            var (s, e) = builder.CaptureTolerant();
+            var m = MainInternet.Find(osLookup, s.Adapters);
+            return (s, e, m);
+        });
+        Apply(snap, main.Error is { } mainError ? [.. errors, mainError] : errors);
+        Health.SetMain(main);
+        Health.FindingCount = Findings.Count;
+        Banners.OnRefreshed();
         SetStatus("StatusSnapshot", snap.CapturedAtUtc.ToLocalTime(), snap.Adapters.Count, snap.Routes.Count);
         ExportJsonCommand.RaiseCanExecuteChanged();
         ExportTextCommand.RaiseCanExecuteChanged();
@@ -531,7 +594,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         var keepLuid = SelectedAdapterChoice.Luid;
         Replace(Adapters, snap.Adapters.OrderBy(a => a.InterfaceIndex).Select(a => new AdapterRow(a)));
         Replace(Routes, snap.Routes.Select(r => new RouteRow(r, adapterNames.GetValueOrDefault(r.InterfaceLuid, r.InterfaceIndex.ToString(CultureInfo.InvariantCulture)))));
-        Replace(Findings, snap.Findings.Select(f => new FindingRow(f)));
+        Replace(Findings, snap.Findings.Select(f => new FindingRow(f, ShowAdapter)));
         RebuildErrors();
         Map = NetworkMapBuilder.Build(snap);
 

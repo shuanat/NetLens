@@ -24,8 +24,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The theme rules have no WPF types. The tests use the source file and not the WPF project. -->
+    <!-- These rules of the window have no WPF types. The tests use the source files and not the WPF project. -->
     <Compile Include="..\..\src\NetLens.App\Themes\ThemeChoice.cs" Link="Linked\ThemeChoice.cs" />
+    <Compile Include="..\..\src\NetLens.App\Navigation\Pages.cs" Link="Linked\Pages.cs" />
+    <Compile Include="..\..\src\NetLens.App\ViewModels\BannerRules.cs" Link="Linked\BannerRules.cs" />
   </ItemGroup>
 
 </Project>

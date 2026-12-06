@@ -34,4 +34,15 @@
 
     <x:Static x:Key="DataGridRowSelectedBackgroundThemeBrush" Member="SystemColors.HighlightBrush" />
     <x:Static x:Key="DataGridRowSelectedForegroundThemeBrush" Member="SystemColors.HighlightTextBrush" />
+
+    <!-- Frame: sidebar, health strip, flyouts, and the marker of the open page -->
+    <x:Static x:Key="Text.Primary" Member="SystemColors.WindowTextBrush" />
+    <x:Static x:Key="Surface.Sidebar" Member="SystemColors.WindowBrush" />
+    <x:Static x:Key="Surface.Flyout" Member="SystemColors.WindowBrush" />
+    <x:Static x:Key="Nav.Hover" Member="SystemColors.WindowBrush" />
+    <x:Static x:Key="Nav.Selected" Member="SystemColors.HighlightBrush" />
+    <x:Static x:Key="Nav.SelectedText" Member="SystemColors.HighlightTextBrush" />
+    <x:Static x:Key="Accent.Marker" Member="SystemColors.HighlightTextBrush" />
+    <x:Static x:Key="State.Neutral.Foreground" Member="SystemColors.WindowTextBrush" />
+    <x:Static x:Key="State.Neutral.Background" Member="SystemColors.WindowBrush" />
 </ResourceDictionary>

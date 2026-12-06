@@ -43,7 +43,8 @@ internal sealed class PreviewWindow : Window
 
         var root = new DockPanel { Margin = new Thickness(14) };
 
-        apply = new Button { Content = Loc.Instance["Apply"], IsDefault = true, MinWidth = 90, Margin = new Thickness(0, 0, 8, 0), Padding = new Thickness(8, 3, 8, 3), IsEnabled = !preview.HasErrors };
+        // No button is the default button, so Enter does not apply a change (N-02).
+        apply = new Button { Content = Loc.Instance["Apply"], MinWidth = 90, Margin = new Thickness(0, 0, 8, 0), Padding = new Thickness(8, 3, 8, 3), IsEnabled = !preview.HasErrors };
         apply.Click += (_, _) => Accept();
         var cancel = new Button { Content = Loc.Instance["Cancel"], IsCancel = true, MinWidth = 90, Padding = new Thickness(8, 3, 8, 3) };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0), Children = { apply, cancel } };

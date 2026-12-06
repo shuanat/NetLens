@@ -258,6 +258,10 @@
   <data name="EvUnavailable" xml:space="preserve"><value>Не вдається підписатися на події системи: {0}</value></data>
   <data name="M.B.Neighbors" xml:space="preserve"><value>Сусіди: {0}</value></data>
   <data name="M.B.Nrpt" xml:space="preserve"><value>Правила NRPT: {0}</value></data>
+  <data name="M.B.MainRoute" xml:space="preserve"><value>Основний інтернет-маршрут: {0}</value></data>
+  <data name="M.O.Empty" xml:space="preserve"><value>Введіть IP-адресу, адресу з портом або ім'я. Приклад: 10.0.0.5:443</value></data>
+  <data name="M.O.Bad" xml:space="preserve"><value>Це не IP-адреса і не DNS-ім'я. Приклади: 10.0.0.5, 10.0.0.5:443, [2001:db8::1]:443, example.com</value></data>
+  <data name="M.O.Port" xml:space="preserve"><value>Порт — число від 1 до 65535. Приклад: 10.0.0.5:443</value></data>
   <data name="M.W.Block" xml:space="preserve"><value>Правило «{0}» блокує цей трафік. Правило блокування сильніше за правило дозволу.</value></data>
   <data name="M.W.Allow" xml:space="preserve"><value>Правило «{0}» дозволяє цей трафік. Жодне відповідне правило його не блокує.</value></data>
   <data name="M.W.Unknown" xml:space="preserve"><value>Програма не може вирішити. Правило «{0}» може застосовуватися, але має умову, яку програма не перевіряє (наприклад, користувач, служба, пакет, тип ICMP або ім'я на кшталт Internet).</value></data>
@@ -425,4 +429,67 @@
   <data name="DropStopFailed" xml:space="preserve"><value>Спостереження у службі могло лишитися ввімкненим. Натисніть «Стоп» ще раз або зупиніть службу.</value></data>
   <data name="DropStreamEnded" xml:space="preserve"><value>Служба закрила потік подій.</value></data>
   <data name="DropCount" xml:space="preserve"><value>Показано подій: {0} (зберігаються останні {1})</value></data>
+  <data name="GroupNetwork" xml:space="preserve"><value>Мережа</value></data>
+  <data name="GroupProtection" xml:space="preserve"><value>Захист</value></data>
+  <data name="GroupMonitoring" xml:space="preserve"><value>Моніторинг</value></data>
+  <data name="GroupHistory" xml:space="preserve"><value>Історія</value></data>
+  <data name="PagePacketPath" xml:space="preserve"><value>Шлях пакета</value></data>
+  <data name="PageWindowsFirewall" xml:space="preserve"><value>Файрвол Windows</value></data>
+  <data name="PageNrpt" xml:space="preserve"><value>Правила DNS (NRPT)</value></data>
+  <data name="TipAdapters" xml:space="preserve"><value>Мережеві адаптери: адреси, метрики, MTU і DNS-сервери.</value></data>
+  <data name="TipRoutes" xml:space="preserve"><value>Маршрути IPv4 та IPv6 у Windows. Маршрути можна додавати, змінювати й видаляти.</value></data>
+  <data name="TipPacketPath" xml:space="preserve"><value>Маршрут, адаптер і адреса джерела, які Windows обере для адреси призначення.</value></data>
+  <data name="TipMap" xml:space="preserve"><value>Адаптери, підмережі та шлюзи у вигляді схеми.</value></data>
+  <data name="TipWindowsFirewall" xml:space="preserve"><value>Правила файрвола Windows. NetLens їх не змінює.</value></data>
+  <data name="TipNetLensRules" xml:space="preserve"><value>Правила, які NetLens додає до Windows Filtering Platform (WFP).</value></data>
+  <data name="TipPacketDrops" xml:space="preserve"><value>Пакети, які відкинула Windows Filtering Platform, поки ввімкнено спостереження.</value></data>
+  <data name="TipTraffic" xml:space="preserve"><value>Швидкість приймання та передавання адаптера.</value></data>
+  <data name="TipProbes" xml:space="preserve"><value>Надсилає ping на додані цілі та показує відповіді.</value></data>
+  <data name="TipConnections" xml:space="preserve"><value>З'єднання TCP і порти UDP з їхніми програмами.</value></data>
+  <data name="TipEvents" xml:space="preserve"><value>Зміни адаптерів, адрес і маршрутів, про які повідомляє Windows.</value></data>
+  <data name="TipNeighbors" xml:space="preserve"><value>Таблиця ARP і NDP: MAC-адреси сусідів.</value></data>
+  <data name="TipNrpt" xml:space="preserve"><value>Таблиця політик розпізнавання імен (NRPT): DNS-сервери, які Windows використовує для окремих імен.</value></data>
+  <data name="TipJournal" xml:space="preserve"><value>Зміни, які застосував NetLens, та їхній результат.</value></data>
+  <data name="TipSnapshots" xml:space="preserve"><value>Збережені стани мережі. Будь-який із них можна відновити.</value></data>
+  <data name="TipProfiles" xml:space="preserve"><value>Збережені мережеві профілі. Будь-який із них можна застосувати.</value></data>
+  <data name="HealthMainLabel" xml:space="preserve"><value>Інтернет:</value></data>
+  <data name="HealthDnsLabel" xml:space="preserve"><value>DNS:</value></data>
+  <data name="HealthServiceLabel" xml:space="preserve"><value>Служба:</value></data>
+  <data name="HealthVia" xml:space="preserve"><value>{0} через {1}</value></data>
+  <data name="HealthNoRoute" xml:space="preserve"><value>Немає маршруту за замовчуванням</value></data>
+  <data name="HealthNotAvailable" xml:space="preserve"><value>Недоступно</value></data>
+  <data name="HealthNoDns" xml:space="preserve"><value>Немає</value></data>
+  <data name="HealthMore" xml:space="preserve"><value>+{0}</value></data>
+  <data name="HealthRx" xml:space="preserve"><value>RX {0}</value></data>
+  <data name="HealthTx" xml:space="preserve"><value>TX {0}</value></data>
+  <data name="SvcShortRunning" xml:space="preserve"><value>Працює</value></data>
+  <data name="SvcShortStopped" xml:space="preserve"><value>Зупинена</value></data>
+  <data name="SvcShortNotInstalled" xml:space="preserve"><value>Не встановлена</value></data>
+  <data name="HealthMainTip" xml:space="preserve"><value>Через цей адаптер Windows надсилає трафік в інтернет. NetLens запитав у Windows найкращий маршрут і не надіслав жодного пакета. Натисніть, щоб відкрити адаптер.</value></data>
+  <data name="HealthDnsTip" xml:space="preserve"><value>DNS-сервери основного адаптера. Натисніть, щоб відкрити адаптер.</value></data>
+  <data name="HealthServiceTip" xml:space="preserve"><value>Стан служби NetLens. Натисніть, щоб відкрити правила NetLens.</value></data>
+  <data name="HealthRateTip" xml:space="preserve"><value>Швидкість приймання (RX) і передавання (TX) основного адаптера. Натисніть, щоб відкрити сторінку трафіку.</value></data>
+  <data name="HealthFindingsTip" xml:space="preserve"><value>Натисніть, щоб побачити попередження про налаштування мережі.</value></data>
+  <data name="FindingsTitle" xml:space="preserve"><value>Попередження про налаштування мережі</value></data>
+  <data name="ShowAdapter" xml:space="preserve"><value>Показати адаптер</value></data>
+  <data name="BannerChangeTitle" xml:space="preserve"><value>Зміна чекає на ваше рішення</value></data>
+  <data name="BannerTrialTitle" xml:space="preserve"><value>Перевірка правил файрвола</value></data>
+  <data name="BannerResultTitle" xml:space="preserve"><value>Результат зміни</value></data>
+  <data name="BannerMore" xml:space="preserve"><value>Ще {0}</value></data>
+  <data name="BannerLess" xml:space="preserve"><value>Згорнути</value></data>
+  <data name="Close" xml:space="preserve"><value>Закрити</value></data>
+  <data name="OmniPlaceholder" xml:space="preserve"><value>Куди піде пакет? IP-адреса, IP:порт або ім'я (Ctrl+K)</value></data>
+  <data name="OmniResolving" xml:space="preserve"><value>NetLens запитує у Windows адреси {0}...</value></data>
+  <data name="OmniResolved" xml:space="preserve"><value>NetLens запитав у Windows адреси {0}. Для цього Windows може надіслати DNS-запит. Адрес: {1}.</value></data>
+  <data name="OmniResolveFailed" xml:space="preserve"><value>Windows не знайшов адреси {0}: {1}</value></data>
+  <data name="OmniNoAddresses" xml:space="preserve"><value>адрес немає</value></data>
+  <data name="OmniAddressLabel" xml:space="preserve"><value>Адреса:</value></data>
+  <data name="More" xml:space="preserve"><value>Ще</value></data>
+  <data name="RefreshTip" xml:space="preserve"><value>Оновити (F5)</value></data>
+  <data name="MenuLanguage" xml:space="preserve"><value>Мова</value></data>
+  <data name="MenuTheme" xml:space="preserve"><value>Тема</value></data>
+  <data name="SidebarToggle" xml:space="preserve"><value>Показати або сховати назви сторінок</value></data>
+  <data name="RegionPages" xml:space="preserve"><value>Сторінки</value></data>
+  <data name="RegionHealth" xml:space="preserve"><value>Стан мережі</value></data>
+  <data name="RegionBanners" xml:space="preserve"><value>Повідомлення</value></data>
 </root>

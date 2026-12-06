@@ -35,4 +35,15 @@
     <!-- The selected row of a DataGrid. The light values are the values of Fluent. -->
     <SolidColorBrush x:Key="DataGridRowSelectedBackgroundThemeBrush" Color="#FF504D4B" />
     <SolidColorBrush x:Key="DataGridRowSelectedForegroundThemeBrush" Color="#FFFFFFFF" />
+
+    <!-- Frame: sidebar, health strip, flyouts, and the marker of the open page -->
+    <SolidColorBrush x:Key="Text.Primary" Color="#E4000000" />
+    <SolidColorBrush x:Key="Surface.Sidebar" Color="#FFEBEBEB" />
+    <SolidColorBrush x:Key="Surface.Flyout" Color="#FFF9F9F9" />
+    <SolidColorBrush x:Key="Nav.Hover" Color="#0F000000" />
+    <SolidColorBrush x:Key="Nav.Selected" Color="#17000000" />
+    <SolidColorBrush x:Key="Nav.SelectedText" Color="#E4000000" />
+    <x:Static x:Key="Accent.Marker" Member="SystemColors.AccentColorDark1Brush" />
+    <SolidColorBrush x:Key="State.Neutral.Foreground" Color="#FF5F5F5F" />
+    <SolidColorBrush x:Key="State.Neutral.Background" Color="#FFE6E6E6" />
 </ResourceDictionary>
