@@ -492,4 +492,77 @@
   <data name="RegionPages" xml:space="preserve"><value>Сторінки</value></data>
   <data name="RegionHealth" xml:space="preserve"><value>Стан мережі</value></data>
   <data name="RegionBanners" xml:space="preserve"><value>Повідомлення</value></data>
+  <data name="AdapterFilterTip" xml:space="preserve"><value>Ім'я, опис, адреса або MAC-адреса</value></data>
+  <data name="ViewCards" xml:space="preserve"><value>Картки</value></data>
+  <data name="ViewTable" xml:space="preserve"><value>Таблиця</value></data>
+  <data name="ViewSwitch" xml:space="preserve"><value>Вигляд адаптерів</value></data>
+  <data name="ColBadges" xml:space="preserve"><value>Мітки</value></data>
+  <data name="BadgeUp" xml:space="preserve"><value>Працює</value></data>
+  <data name="BadgeDown" xml:space="preserve"><value>Не працює</value></data>
+  <data name="BadgeMainV4" xml:space="preserve"><value>Основний інтернет (IPv4)</value></data>
+  <data name="BadgeMainV6" xml:space="preserve"><value>Основний інтернет (IPv6)</value></data>
+  <data name="BadgeMainRoute" xml:space="preserve"><value>Основний інтернет</value></data>
+  <data name="BadgeVpn" xml:space="preserve"><value>VPN</value></data>
+  <data name="BadgeConflict" xml:space="preserve"><value>Конфлікт</value></data>
+  <data name="BadgeHyperV" xml:space="preserve"><value>Hyper-V</value></data>
+  <data name="BadgeWsl" xml:space="preserve"><value>WSL</value></data>
+  <data name="BadgeDocker" xml:space="preserve"><value>Docker</value></data>
+  <data name="BadgeLoopback" xml:space="preserve"><value>Петля</value></data>
+  <data name="BadgeVirtual" xml:space="preserve"><value>Віртуальний</value></data>
+  <data name="TipBadgeUp" xml:space="preserve"><value>Windows повідомляє, що адаптер працює.</value></data>
+  <data name="TipBadgeDown" xml:space="preserve"><value>Windows повідомляє, що адаптер не працює. Мітка червона, якщо попередження називає цей адаптер.</value></data>
+  <data name="TipBadgeMainV4" xml:space="preserve"><value>Windows надсилає інтернет-трафік IPv4 через цей адаптер. NetLens запитав у Windows найкращий маршрут до публічної адреси.</value></data>
+  <data name="TipBadgeMainV6" xml:space="preserve"><value>Windows надсилає інтернет-трафік IPv6 через цей адаптер. NetLens запитав у Windows найкращий маршрут до публічної адреси.</value></data>
+  <data name="TipBadgeMainRoute" xml:space="preserve"><value>Windows використовує цей маршрут для інтернет-трафіку цього сімейства адрес.</value></data>
+  <data name="TipBadgeVpn" xml:space="preserve"><value>Ім'я або опис адаптера вказує на VPN.</value></data>
+  <data name="TipBadgeVirtual" xml:space="preserve"><value>Ім'я, опис або тип адаптера вказує на віртуальний адаптер.</value></data>
+  <data name="TipBadgeConflict" xml:space="preserve"><value>Попередження аналізу називає цей адаптер. Відкрийте попередження в рядку стану мережі.</value></data>
+  <data name="RegionInspector" xml:space="preserve"><value>Інспектор</value></data>
+  <data name="InspClose" xml:space="preserve"><value>Закрити інспектор (Esc)</value></data>
+  <data name="InspAddresses" xml:space="preserve"><value>Адреси</value></data>
+  <data name="InspDns" xml:space="preserve"><value>DNS-сервери</value></data>
+  <data name="InspLink" xml:space="preserve"><value>Підключення</value></data>
+  <data name="InspActions" xml:space="preserve"><value>Дії</value></data>
+  <data name="InspGateways" xml:space="preserve"><value>Шлюзи</value></data>
+  <data name="InspIpv4Mode" xml:space="preserve"><value>Налаштування IPv4</value></data>
+  <data name="ModeDhcp" xml:space="preserve"><value>DHCP</value></data>
+  <data name="ModeStatic" xml:space="preserve"><value>Статична</value></data>
+  <data name="InspNone" xml:space="preserve"><value>Немає</value></data>
+  <data name="InspStatus" xml:space="preserve"><value>Стан</value></data>
+  <data name="InspType" xml:space="preserve"><value>Тип</value></data>
+  <data name="InspMac" xml:space="preserve"><value>MAC-адреса</value></data>
+  <data name="InspMtu" xml:space="preserve"><value>MTU</value></data>
+  <data name="InspSpeed" xml:space="preserve"><value>Швидкість</value></data>
+  <data name="InspIfMetric" xml:space="preserve"><value>Метрика інтерфейсу</value></data>
+  <data name="InspIndex" xml:space="preserve"><value>Індекс інтерфейсу</value></data>
+  <data name="InspFamilies" xml:space="preserve"><value>IPv4: {0}, IPv6: {1}</value></data>
+  <data name="SpeedMbit" xml:space="preserve"><value>{0:0.#} Мбіт/с</value></data>
+  <data name="Copy" xml:space="preserve"><value>Копіювати</value></data>
+  <data name="CopyTip" xml:space="preserve"><value>Скопіювати дані адаптера як текст</value></data>
+  <data name="NoAdaptersHint" xml:space="preserve"><value>Адаптери без стека IP приховано. Щоб їх показати, позначте прапорець вище.</value></data>
+  <data name="NoAdaptersMatch" xml:space="preserve"><value>Немає адаптерів, що відповідають фільтру.</value></data>
+  <data name="NoRoutesMatch" xml:space="preserve"><value>Немає маршрутів, що відповідають фільтру.</value></data>
+  <data name="ClearFilter" xml:space="preserve"><value>Скинути фільтр</value></data>
+  <data name="InspNextHop" xml:space="preserve"><value>Наступний вузол</value></data>
+  <data name="InspAdapter" xml:space="preserve"><value>Адаптер</value></data>
+  <data name="InspRouteMetric" xml:space="preserve"><value>Метрика маршруту</value></data>
+  <data name="InspTotal" xml:space="preserve"><value>Підсумкова метрика</value></data>
+  <data name="InspProtocol" xml:space="preserve"><value>Протокол</value></data>
+  <data name="InspStore" xml:space="preserve"><value>Сховище</value></data>
+  <data name="StorePersistent" xml:space="preserve"><value>Постійний: маршрут залишиться після перезавантаження</value></data>
+  <data name="StoreActive" xml:space="preserve"><value>Лише активний: маршрут зникне після перезавантаження</value></data>
+  <data name="StoreUnknown" xml:space="preserve"><value>Невідомо</value></data>
+  <data name="InspWhy" xml:space="preserve"><value>Чому такий порядок</value></data>
+  <data name="WhyOnly" xml:space="preserve"><value>Це єдиний маршрут до {0}.</value></data>
+  <data name="WhyUnknown" xml:space="preserve"><value>Метрика інтерфейсу невідома, тому NetLens не може порівняти цей маршрут.</value></data>
+  <data name="WhyFirst" xml:space="preserve"><value>Windows віддає перевагу цьому маршруту. Його підсумкова метрика {0} — найменша з {1} маршрутів до цього префікса.</value></data>
+  <data name="WhyFirstNext" xml:space="preserve"><value>Наступний: маршрут через {0}, підсумкова метрика {1}.</value></data>
+  <data name="WhyTie" xml:space="preserve"><value>Інших маршрутів з тією ж підсумковою метрикою {1}: {0}. Метрика не обирає між ними.</value></data>
+  <data name="WhyLater" xml:space="preserve"><value>Маршрут через {0} має меншу підсумкову метрику ({1}), тому Windows віддає перевагу йому. У цього маршруту {2}: місце {3} з {4}.</value></data>
+  <data name="WhyNote" xml:space="preserve"><value>Спочатку Windows обирає найдовший відповідний префікс. Метрика вирішує лише між маршрутами до одного префікса.</value></data>
+  <data name="CheckPacket" xml:space="preserve"><value>Перевірити пакет у цю мережу</value></data>
+  <data name="CheckPacketTip" xml:space="preserve"><value>Підставляє адресу цієї мережі в «Куди піде пакет?» і запускає перевірку.</value></data>
+  <data name="OpenAdapterTip" xml:space="preserve"><value>Відкрити адаптер</value></data>
+  <data name="StatusCopied" xml:space="preserve"><value>NetLens скопіював дані адаптера в буфер обміну.</value></data>
+  <data name="StatusCopyFailed" xml:space="preserve"><value>NetLens не зміг скопіювати дані: {0}</value></data>
 </root>

@@ -4,7 +4,7 @@
         xmlns:l="clr-namespace:NetLens.App.Localization"
         xmlns:c="clr-namespace:NetLens.App.Controls"
         Title="NetLens" Height="800" Width="1280" MinHeight="640" MinWidth="1024"
-        PreviewKeyDown="OnPreviewKeyDown" SizeChanged="OnSizeChanged" Deactivated="OnDeactivated">
+        PreviewKeyDown="OnPreviewKeyDown" KeyDown="OnKeyDown" SizeChanged="OnSizeChanged" Deactivated="OnDeactivated">
     <Window.Resources>
         <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
         <FontFamily x:Key="DataFont">Cascadia Mono, Consolas</FontFamily>
@@ -62,6 +62,141 @@
             <Setter Property="BorderBrush" Value="{DynamicResource State.Neutral.Foreground}" />
             <Setter Property="TextElement.Foreground" Value="{DynamicResource State.Neutral.Foreground}" />
             <Setter Property="TextElement.FontSize" Value="12" />
+        </Style>
+
+        <!-- An adapter badge. The view model gives the tone. The icon and the text show the state, not only the color.
+             An accent badge has the card background, so that its text is clear also in a selected row. -->
+        <Style x:Key="ToneBadge" TargetType="Border" BasedOn="{StaticResource Badge}">
+            <Setter Property="Margin" Value="0,0,4,4" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tone}" Value="Success">
+                    <Setter Property="Background" Value="{DynamicResource State.Success.Background}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource State.Success.Foreground}" />
+                    <Setter Property="TextElement.Foreground" Value="{DynamicResource State.Success.Foreground}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tone}" Value="Caution">
+                    <Setter Property="Background" Value="{DynamicResource State.Caution.Background}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource State.Caution.Foreground}" />
+                    <Setter Property="TextElement.Foreground" Value="{DynamicResource State.Caution.Foreground}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tone}" Value="Critical">
+                    <Setter Property="Background" Value="{DynamicResource State.Critical.Background}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource State.Critical.Foreground}" />
+                    <Setter Property="TextElement.Foreground" Value="{DynamicResource State.Critical.Foreground}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tone}" Value="Info">
+                    <Setter Property="Background" Value="{DynamicResource State.Info.Background}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource State.Info.Foreground}" />
+                    <Setter Property="TextElement.Foreground" Value="{DynamicResource State.Info.Foreground}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tone}" Value="Accent">
+                    <Setter Property="Background" Value="{DynamicResource Surface.Card}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Accent.Stroke}" />
+                    <Setter Property="TextElement.Foreground" Value="{DynamicResource Text.Primary}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <DataTemplate x:Key="BadgeTemplate">
+            <Border Style="{StaticResource ToneBadge}" ToolTip="{Binding Tip}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource Icon}" FontSize="12" Text="{Binding Glyph}" Margin="0,0,4,0" />
+                    <TextBlock Text="{Binding Text}" VerticalAlignment="Center" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <ItemsPanelTemplate x:Key="BadgePanel">
+            <WrapPanel />
+        </ItemsPanelTemplate>
+
+        <!-- The "Main internet" badge of a route row. Only main routes get it, so the other rows have no extra element. -->
+        <DataTemplate x:Key="MainRouteBadge">
+            <Border Style="{StaticResource Badge}" Background="{DynamicResource Surface.Card}" BorderBrush="{DynamicResource Accent.Stroke}"
+                    TextElement.Foreground="{DynamicResource Text.Primary}" ToolTip="{l:Tr TipBadgeMainRoute}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource Icon}" FontSize="12" Text="&#xE774;" Margin="0,0,4,0" />
+                    <TextBlock Text="{l:Tr BadgeMainRoute}" VerticalAlignment="Center" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <Style x:Key="MainRouteMark" TargetType="ContentControl">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="IsTabStop" Value="False" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsMainInternet}" Value="True">
+                    <Setter Property="Content" Value="{Binding}" />
+                    <Setter Property="ContentTemplate" Value="{StaticResource MainRouteBadge}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Table cells: numbers align right, addresses left. Both use the data font. -->
+        <Style x:Key="NumCell" TargetType="TextBlock" BasedOn="{StaticResource Data}">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="Margin" Value="4,0" />
+        </Style>
+        <Style x:Key="DataCell" TargetType="TextBlock" BasedOn="{StaticResource Data}">
+            <Setter Property="Margin" Value="4,0" />
+        </Style>
+        <Style x:Key="TextCell" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="4,0" />
+        </Style>
+
+        <!-- An adapter card: 280 px. A selected card has a 2 px accent border. -->
+        <Style x:Key="CardItem" TargetType="ListBoxItem">
+            <Setter Property="Width" Value="280" />
+            <Setter Property="Margin" Value="0,0,12,12" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" Background="{DynamicResource Surface.Card}" BorderBrush="{DynamicResource Stroke.Card}"
+                                BorderThickness="1" CornerRadius="8" Padding="12,10">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Nav.Hover}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Accent.Stroke}" />
+                                <Setter TargetName="Bd" Property="BorderThickness" Value="2" />
+                                <Setter TargetName="Bd" Property="Padding" Value="11,9" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- The inspector: 320 px on the right of Adapters and Routes. Text wraps, so it has no horizontal scroll bar. -->
+        <Style x:Key="Inspector" TargetType="Border">
+            <Setter Property="Width" Value="320" />
+            <Setter Property="Margin" Value="12,0,0,0" />
+            <Setter Property="Background" Value="{DynamicResource Surface.Card}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Stroke.Card}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <!-- The text color goes with the card background. Without it the text is not clear in high contrast. -->
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource Text.Primary}" />
+        </Style>
+        <Style x:Key="InspSection" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,16,0,2" />
+        </Style>
+        <Style x:Key="InspLabel" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+            <Setter Property="Margin" Value="0,8,0,0" />
+        </Style>
+        <Style x:Key="InspValue" TargetType="TextBlock" BasedOn="{StaticResource Data}">
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="InspButton" TargetType="Button">
+            <Setter Property="Padding" Value="8,3" />
+            <Setter Property="Margin" Value="0,0,8,8" />
         </Style>
 
         <!-- The pages of the sidebar -->
@@ -481,43 +616,118 @@
                     </ControlTemplate>
                 </c:PageHost.Template>
 
-                <!-- Adapters -->
+                <!-- Adapters: cards or table, and the inspector -->
                 <TabItem>
                     <DockPanel Margin="{StaticResource PagePadding}">
-                        <WrapPanel DockPanel.Dock="Top">
-                            <Button Content="{l:Tr SetInterfaceMetric}" Command="{Binding SetInterfaceMetricCommand}" Padding="8,3" Margin="0,0,6,6" />
-                            <Button Content="{l:Tr SetMtu}" Command="{Binding SetMtuCommand}" Padding="8,3" Margin="0,0,6,6" />
-                            <Button Content="{l:Tr SetDns}" Command="{Binding SetDnsCommand}" Padding="8,3" Margin="0,0,6,6" />
-                            <Button Content="{l:Tr SetStaticIp}" Command="{Binding SetStaticIpCommand}" Padding="8,3" Margin="0,0,6,6" />
-                            <Button Content="{l:Tr EnableDhcp}" Command="{Binding EnableDhcpCommand}" Padding="8,3" Margin="0,0,6,6" />
-                        </WrapPanel>
-                        <CheckBox DockPanel.Dock="Top" Margin="0,2,0,8" Content="{l:Tr ShowServiceAdapters}"
-                                  IsChecked="{Binding ShowServiceAdapters}" />
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" AutomationProperties.Name="{l:Tr ViewSwitch}">
+                                <RadioButton GroupName="AdapterView" Content="{l:Tr ViewCards}" IsChecked="{Binding ShowCards}" Padding="12,4"
+                                             Style="{StaticResource {x:Type ToggleButton}}" />
+                                <RadioButton GroupName="AdapterView" Content="{l:Tr ViewTable}" IsChecked="{Binding ShowTable}" Padding="12,4" Margin="4,0,0,0"
+                                             Style="{StaticResource {x:Type ToggleButton}}" />
+                            </StackPanel>
+                            <WrapPanel>
+                                <TextBlock Text="{l:Tr Filter}" VerticalAlignment="Center" Margin="0,0,6,6" />
+                                <TextBox x:Name="AdapterFilter" Width="220" Margin="0,0,16,6" Text="{Binding AdapterFilterText, UpdateSourceTrigger=PropertyChanged}"
+                                         ToolTip="{l:Tr AdapterFilterTip}" AutomationProperties.Name="{l:Tr Filter}" />
+                                <CheckBox Content="{l:Tr ShowServiceAdapters}" IsChecked="{Binding ShowServiceAdapters}" VerticalAlignment="Center" Margin="0,0,0,6" />
+                            </WrapPanel>
+                        </DockPanel>
                         <Grid>
-                            <DataGrid ItemsSource="{Binding AdaptersView}" AutoGenerateColumns="False" IsReadOnly="True"
-                                      EnableRowVirtualization="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <ListBox x:Name="AdapterCards" ItemsSource="{Binding AdapterCardsView}" SelectedItem="{Binding SelectedAdapter, Mode=TwoWay}"
+                                     IsSynchronizedWithCurrentItem="False" ItemContainerStyle="{StaticResource CardItem}"
+                                     Background="Transparent" BorderThickness="0" Padding="0"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{l:Tr TabAdapters}"
+                                     Visibility="{Binding ShowCards, Converter={StaticResource BoolToVisibility}}">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                                            <TextBlock Text="{Binding Description}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis"
+                                                       ToolTip="{Binding Description}" Margin="0,2,0,0" />
+                                            <ItemsControl ItemsSource="{Binding Badges}" ItemTemplate="{StaticResource BadgeTemplate}" ItemsPanel="{StaticResource BadgePanel}"
+                                                          Focusable="False" Margin="0,8,0,4" />
+                                            <Grid>
+                                                <Grid.Style>
+                                                    <Style TargetType="Grid">
+                                                        <Style.Triggers>
+                                                            <!-- A Down adapter shows its data in the secondary text color -->
+                                                            <DataTrigger Binding="{Binding IsUp}" Value="False">
+                                                                <Setter Property="TextElement.Foreground" Value="{DynamicResource Text.Secondary}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Grid.Style>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition />
+                                                    <RowDefinition />
+                                                    <RowDefinition />
+                                                </Grid.RowDefinitions>
+                                                <TextBlock Style="{StaticResource Caption}" Text="{l:Tr InspAddresses}" Margin="0,2,12,0" />
+                                                <TextBlock Grid.Column="1" Style="{StaticResource Data}" Text="{Binding CardAddress}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                                                <TextBlock Grid.Row="1" Style="{StaticResource Caption}" Text="{l:Tr InspGateways}" Margin="0,2,12,0" />
+                                                <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Data}" Text="{Binding CardGateway}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                                                <TextBlock Grid.Row="2" Style="{StaticResource Caption}" Text="{l:Tr InspSpeed}" Margin="0,2,12,0" />
+                                                <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource Data}" Text="{Binding SpeedText}" Margin="0,2,0,0" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <DataGrid x:Name="AdaptersGrid" ItemsSource="{Binding AdaptersView}" AutoGenerateColumns="False" IsReadOnly="True"
+                                      IsSynchronizedWithCurrentItem="False" EnableRowVirtualization="True" EnableColumnVirtualization="True"
+                                      HeadersVisibility="Column" GridLinesVisibility="Horizontal"
                                       CanUserSortColumns="True" SelectionMode="Single" SelectionChanged="ScrollSelectionIntoView"
-                                      SelectedItem="{Binding SelectedAdapter, Mode=TwoWay}">
+                                      SelectedItem="{Binding SelectedAdapter, Mode=TwoWay}"
+                                      Visibility="{Binding ShowTable, Converter={StaticResource BoolToVisibility}}">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="{l:Tr ColName}" Binding="{Binding Name}" />
-                                    <DataGridTextColumn Header="{l:Tr ColType}" Binding="{Binding Category}" />
-                                    <DataGridTextColumn Header="{l:Tr ColStatus}" Binding="{Binding Status}" />
-                                    <DataGridTextColumn Header="{l:Tr ColIndex}" Binding="{Binding Index}" />
-                                    <DataGridTextColumn Header="{l:Tr ColMac}" Binding="{Binding Mac}" />
-                                    <DataGridTextColumn Header="{l:Tr ColSpeed}" Binding="{Binding SpeedMbps, StringFormat={}{0:0.#}}" />
-                                    <DataGridTextColumn Header="{l:Tr ColMetricV4}" Binding="{Binding Ipv4Metric}" />
-                                    <DataGridTextColumn Header="{l:Tr ColMetricV6}" Binding="{Binding Ipv6Metric}" />
-                                    <DataGridTextColumn Header="{l:Tr ColMtu}" Binding="{Binding Mtu}" />
-                                    <DataGridTextColumn Header="{l:Tr ColAddresses}" Binding="{Binding Addresses}" />
-                                    <DataGridTextColumn Header="{l:Tr ColGateways}" Binding="{Binding Gateways}" />
-                                    <DataGridTextColumn Header="{l:Tr ColDns}" Binding="{Binding Dns}" />
+                                    <DataGridTextColumn Header="{l:Tr ColName}" Binding="{Binding Name}" ElementStyle="{StaticResource TextCell}" />
+                                    <DataGridTemplateColumn Header="{l:Tr ColBadges}" ClipboardContentBinding="{Binding Status}">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <ItemsControl ItemsSource="{Binding Badges}" ItemTemplate="{StaticResource BadgeTemplate}" Focusable="False" Margin="0,4,0,0">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <StackPanel Orientation="Horizontal" />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                </ItemsControl>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="{l:Tr ColType}" Binding="{Binding Category}" ElementStyle="{StaticResource TextCell}" />
+                                    <DataGridTextColumn Header="{l:Tr ColStatus}" Binding="{Binding Status}" ElementStyle="{StaticResource TextCell}" />
+                                    <DataGridTextColumn Header="{l:Tr ColIndex}" Binding="{Binding Index}" ElementStyle="{StaticResource NumCell}" />
+                                    <DataGridTextColumn Header="{l:Tr ColMac}" Binding="{Binding Mac}" ElementStyle="{StaticResource DataCell}" />
+                                    <DataGridTextColumn Header="{l:Tr ColSpeed}" Binding="{Binding SpeedMbps, StringFormat={}{0:0.#}}" ElementStyle="{StaticResource NumCell}" />
+                                    <DataGridTextColumn Header="{l:Tr ColMetricV4}" Binding="{Binding Ipv4Metric}" ElementStyle="{StaticResource NumCell}" />
+                                    <DataGridTextColumn Header="{l:Tr ColMetricV6}" Binding="{Binding Ipv6Metric}" ElementStyle="{StaticResource NumCell}" />
+                                    <DataGridTextColumn Header="{l:Tr ColMtu}" Binding="{Binding Mtu}" ElementStyle="{StaticResource NumCell}" />
+                                    <DataGridTextColumn Header="{l:Tr ColAddresses}" Binding="{Binding Addresses}" ElementStyle="{StaticResource DataCell}" />
+                                    <DataGridTextColumn Header="{l:Tr ColGateways}" Binding="{Binding Gateways}" ElementStyle="{StaticResource DataCell}" />
+                                    <DataGridTextColumn Header="{l:Tr ColDns}" Binding="{Binding Dns}" ElementStyle="{StaticResource DataCell}" />
                                 </DataGrid.Columns>
                             </DataGrid>
-                            <!-- Empty state (T-10) -->
-                            <TextBlock Text="{l:Tr NoAdapters}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                       Foreground="{DynamicResource Text.Secondary}" FontSize="16" IsHitTestVisible="False">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
+
+                            <!-- Empty state (T-10): no adapter, or the filter hides all adapters -->
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="480">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
                                         <Setter Property="Visibility" Value="Collapsed" />
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding HasAdapters}" Value="False">
@@ -525,48 +735,211 @@
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
+                                </StackPanel.Style>
+                                <TextBlock HorizontalAlignment="Center" FontSize="16" Foreground="{DynamicResource Text.Secondary}" TextWrapping="Wrap" TextAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="{l:Tr NoAdapters}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasAdapterFilter}" Value="True">
+                                                    <Setter Property="Text" Value="{l:Tr NoAdaptersMatch}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Text="{l:Tr NoAdaptersHint}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="0,8,0,0"
+                                           Foreground="{DynamicResource Text.Secondary}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ShowServiceAdapters}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding HasAdapterFilter}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <Button Content="{l:Tr ClearFilter}" Command="{Binding ClearAdapterFilterCommand}" HorizontalAlignment="Center" Margin="0,12,0,0" Padding="12,4"
+                                        Visibility="{Binding HasAdapterFilter, Converter={StaticResource BoolToVisibility}}" />
+                            </StackPanel>
+
+                            <!-- Inspector of the selected adapter -->
+                            <c:Region x:Name="AdapterInspector" Grid.Column="1" Style="{StaticResource Inspector}" AutomationProperties.Name="{l:Tr RegionInspector}"
+                                    Visibility="{Binding AdapterInspectorVisible, Converter={StaticResource BoolToVisibility}}">
+                                <DockPanel>
+                                    <DockPanel DockPanel.Dock="Top" Margin="16,12,8,0">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Command="{Binding CloseInspectorCommand}" VerticalAlignment="Top"
+                                                ToolTip="{l:Tr InspClose}" AutomationProperties.Name="{l:Tr InspClose}">
+                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="12" />
+                                        </Button>
+                                        <TextBlock Text="{Binding SelectedAdapter.Name}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                                        <StackPanel Margin="16,4,16,16">
+                                            <StackPanel DataContext="{Binding SelectedAdapter}">
+                                                <TextBlock Text="{Binding Description}" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                                                <ItemsControl ItemsSource="{Binding Badges}" ItemTemplate="{StaticResource BadgeTemplate}" ItemsPanel="{StaticResource BadgePanel}"
+                                                              Focusable="False" Margin="0,8,0,0" />
+
+                                                <TextBlock Style="{StaticResource InspSection}" Text="{l:Tr InspAddresses}" />
+                                                <TextBlock Style="{StaticResource InspValue}" Text="{Binding AddressLines}" />
+                                                <TextBlock Style="{StaticResource InspLabel}" Text="{l:Tr InspGateways}" />
+                                                <TextBlock Style="{StaticResource InspValue}" Text="{Binding GatewayLines}" />
+                                                <TextBlock Style="{StaticResource InspLabel}" Text="{l:Tr InspIpv4Mode}" />
+                                                <TextBlock Style="{StaticResource InspValue}" Text="{Binding Ipv4Mode}" />
+
+                                                <TextBlock Style="{StaticResource InspSection}" Text="{l:Tr InspDns}" />
+                                                <TextBlock Style="{StaticResource InspValue}" Text="{Binding DnsLines}" />
+
+                                                <TextBlock Style="{StaticResource InspSection}" Text="{l:Tr InspLink}" />
+                                                <TextBlock Style="{StaticResource InspLabel}" Text="{l:Tr InspStatus}" />
+                                                <TextBlock Style="{StaticResource InspValue}" Text="{Binding Status}" />
+                                                <TextBlock Style="{StaticResource InspLabel}" Text="{l:Tr InspType}" />
+                                                <TextBlock Style="{StaticResource InspValue}" Text="{Binding Category}" />
+                                                <TextBlock Style="{StaticResource InspLabel}" Text="{l:Tr InspMac}" />
+                                                <TextBlock Style="{StaticResource InspValue}" Text="{Binding Mac}" />
+                                                <TextBlock Style="{StaticResource InspLabel}" Text="{l:Tr InspMtu}" />
+                                                <TextBlock Style="{StaticResource InspValue}" Text="{Binding MtuText}" />
+                                                <TextBlock Style="{StaticResource InspLabel}" Text="{l:Tr InspSpeed}" />
+                                                <TextBlock Style="{StaticResource InspValue}" Text="{Binding SpeedText}" />
+                                                <TextBlock Style="{StaticResource InspLabel}" Text="{l:Tr InspIfMetric}" />
+                                                <TextBlock Style="{StaticResource InspValue}" Text="{Binding MetricText}" />
+                                                <TextBlock Style="{StaticResource InspLabel}" Text="{l:Tr InspIndex}" />
+                                                <TextBlock Style="{StaticResource InspValue}" Text="{Binding Index}" />
+                                            </StackPanel>
+
+                                            <!-- The commands of v2.0. Each one opens its dialog and then the preview. No accent button and no default button. -->
+                                            <TextBlock Style="{StaticResource InspSection}" Text="{l:Tr InspActions}" Margin="0,16,0,8" />
+                                            <WrapPanel>
+                                                <Button Style="{StaticResource InspButton}" Content="{l:Tr SetDns}" Command="{Binding SetDnsCommand}" />
+                                                <Button Style="{StaticResource InspButton}" Content="{l:Tr SetInterfaceMetric}" Command="{Binding SetInterfaceMetricCommand}" />
+                                                <Button Style="{StaticResource InspButton}" Content="{l:Tr SetMtu}" Command="{Binding SetMtuCommand}" />
+                                                <Button Style="{StaticResource InspButton}" Content="{l:Tr SetStaticIp}" Command="{Binding SetStaticIpCommand}" />
+                                                <Button Style="{StaticResource InspButton}" Content="{l:Tr EnableDhcp}" Command="{Binding EnableDhcpCommand}" />
+                                                <Button Style="{StaticResource InspButton}" Content="{l:Tr Copy}" Command="{Binding CopyAdapterCommand}" ToolTip="{l:Tr CopyTip}" />
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </ScrollViewer>
+                                </DockPanel>
+                            </c:Region>
                         </Grid>
                     </DockPanel>
                 </TabItem>
 
-                <!-- Routes -->
+                <!-- Routes: the table and the inspector -->
                 <TabItem>
                     <DockPanel Margin="{StaticResource PagePadding}">
-                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                            <TextBlock Text="{l:Tr Filter}" VerticalAlignment="Center" Margin="0,0,6,0" />
-                            <TextBox x:Name="RoutesFilter" Width="220" Text="{Binding RouteFilterText, UpdateSourceTrigger=PropertyChanged}"
-                                     ToolTip="{l:Tr FilterTip}" AutomationProperties.Name="{l:Tr Filter}" />
-                            <ComboBox MinWidth="90" Margin="12,0,0,0" ItemsSource="{Binding FamilyOptions}"
-                                      SelectedItem="{Binding FamilyFilter}" />
-                            <ComboBox MinWidth="220" Margin="12,0,0,0" ItemsSource="{Binding AdapterChoices}"
-                                      DisplayMemberPath="Name" SelectedItem="{Binding SelectedAdapterChoice}" />
-                        </WrapPanel>
-                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-                            <Button Content="{l:Tr AddRoute}" Command="{Binding AddRouteCommand}" Padding="8,3" Margin="0,0,6,0" ToolTip="{l:Tr ErrSelectAdapter}" />
-                            <Button Content="{l:Tr ChangeRouteMetric}" Command="{Binding ChangeRouteMetricCommand}" Padding="8,3" Margin="0,0,6,0" />
-                            <Button Content="{l:Tr DeleteRoute}" Command="{Binding DeleteRouteCommand}" Padding="8,3" />
-                        </WrapPanel>
-                        <DataGrid ItemsSource="{Binding RoutesView}" AutoGenerateColumns="False" IsReadOnly="True"
-                                  EnableRowVirtualization="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                                  CanUserSortColumns="True" SelectionMode="Single"
-                                  SelectedItem="{Binding SelectedRoute, Mode=TwoWay}">
-                            <!-- Delete opens the preview of the change. It does not delete at once (N-02). -->
-                            <DataGrid.InputBindings>
-                                <KeyBinding Key="Delete" Command="{Binding DeleteRouteCommand}" />
-                            </DataGrid.InputBindings>
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="{l:Tr ColDestination}" Binding="{Binding Destination}" SortMemberPath="SortKey" />
-                                <DataGridTextColumn Header="{l:Tr ColNextHop}" Binding="{Binding NextHop}" />
-                                <DataGridTextColumn Header="{l:Tr ColAdapter}" Binding="{Binding Adapter}" />
-                                <DataGridTextColumn Header="{l:Tr ColIndex}" Binding="{Binding InterfaceIndex}" />
-                                <DataGridTextColumn Header="{l:Tr ColRouteMetric}" Binding="{Binding RouteMetric}" />
-                                <DataGridTextColumn Header="{l:Tr ColInterfaceMetric}" Binding="{Binding InterfaceMetric}" />
-                                <DataGridTextColumn Header="{l:Tr ColTotal}" Binding="{Binding TotalMetric}" />
-                                <DataGridTextColumn Header="{l:Tr ColFamily}" Binding="{Binding Family}" />
-                            </DataGrid.Columns>
-                        </DataGrid>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <Button DockPanel.Dock="Right" Content="{l:Tr AddRoute}" Command="{Binding AddRouteCommand}" Padding="12,4" VerticalAlignment="Top"
+                                    Style="{DynamicResource AccentButtonStyle}" ToolTip="{l:Tr ErrSelectAdapter}" />
+                            <WrapPanel>
+                                <TextBlock Text="{l:Tr Filter}" VerticalAlignment="Center" Margin="0,0,6,6" />
+                                <TextBox x:Name="RoutesFilter" Width="220" Margin="0,0,12,6" Text="{Binding RouteFilterText, UpdateSourceTrigger=PropertyChanged}"
+                                         ToolTip="{l:Tr FilterTip}" AutomationProperties.Name="{l:Tr Filter}" />
+                                <ComboBox MinWidth="90" Margin="0,0,12,6" ItemsSource="{Binding FamilyOptions}" SelectedItem="{Binding FamilyFilter}" />
+                                <ComboBox MinWidth="220" Margin="0,0,12,6" ItemsSource="{Binding AdapterChoices}"
+                                          DisplayMemberPath="Name" SelectedItem="{Binding SelectedAdapterChoice}" />
+                            </WrapPanel>
+                        </DockPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <DataGrid x:Name="RoutesGrid" ItemsSource="{Binding RoutesView}" AutoGenerateColumns="False" IsReadOnly="True"
+                                      IsSynchronizedWithCurrentItem="False" EnableRowVirtualization="True"
+                                      VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                                      HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                                      CanUserSortColumns="True" SelectionMode="Single"
+                                      SelectedItem="{Binding SelectedRoute, Mode=TwoWay}">
+                                <!-- Delete opens the preview of the change. It does not delete at once (N-02). -->
+                                <DataGrid.InputBindings>
+                                    <KeyBinding Key="Delete" Command="{Binding DeleteRouteCommand}" />
+                                </DataGrid.InputBindings>
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Header="{l:Tr ColDestination}" SortMemberPath="SortKey" ClipboardContentBinding="{Binding Destination}">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" Margin="4,0">
+                                                    <TextBlock Style="{StaticResource Data}" Text="{Binding Destination}" />
+                                                    <ContentControl Style="{StaticResource MainRouteMark}" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="{l:Tr ColNextHop}" Binding="{Binding NextHop}" ElementStyle="{StaticResource DataCell}" />
+                                    <DataGridTextColumn Header="{l:Tr ColAdapter}" Binding="{Binding Adapter}" ElementStyle="{StaticResource TextCell}" />
+                                    <DataGridTextColumn Header="{l:Tr ColIndex}" Binding="{Binding InterfaceIndex}" ElementStyle="{StaticResource NumCell}" />
+                                    <DataGridTextColumn Header="{l:Tr ColRouteMetric}" Binding="{Binding RouteMetric}" ElementStyle="{StaticResource NumCell}" />
+                                    <DataGridTextColumn Header="{l:Tr ColInterfaceMetric}" Binding="{Binding InterfaceMetric}" ElementStyle="{StaticResource NumCell}" />
+                                    <DataGridTextColumn Header="{l:Tr ColTotal}" Binding="{Binding TotalMetric}" ElementStyle="{StaticResource NumCell}" />
+                                    <DataGridTextColumn Header="{l:Tr ColFamily}" Binding="{Binding Family}" ElementStyle="{StaticResource TextCell}" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <!-- The filter hides all routes -->
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        Visibility="{Binding RoutesFilteredOut, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Text="{l:Tr NoRoutesMatch}" FontSize="16" Foreground="{DynamicResource Text.Secondary}" HorizontalAlignment="Center" />
+                                <Button Content="{l:Tr ClearFilter}" Command="{Binding ClearRouteFilterCommand}" HorizontalAlignment="Center" Margin="0,12,0,0" Padding="12,4" />
+                            </StackPanel>
+
+                            <!-- Inspector of the selected route -->
+                            <c:Region x:Name="RouteInspector" Grid.Column="1" Style="{StaticResource Inspector}" AutomationProperties.Name="{l:Tr RegionInspector}"
+                                    Visibility="{Binding RouteInspectorVisible, Converter={StaticResource BoolToVisibility}}">
+                                <DockPanel>
+                                    <DockPanel DockPanel.Dock="Top" Margin="16,12,8,0">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Command="{Binding CloseInspectorCommand}" VerticalAlignment="Top"
+                                                ToolTip="{l:Tr InspClose}" AutomationProperties.Name="{l:Tr InspClose}">
+                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="12" />
+                                        </Button>
+                                        <TextBlock Text="{Binding SelectedRoute.Destination}" FontFamily="{StaticResource DataFont}" FontSize="20" FontWeight="SemiBold"
+                                                   TextWrapping="Wrap" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                                        <StackPanel Margin="16,4,16,16">
+                                            <ContentControl Style="{StaticResource MainRouteMark}" DataContext="{Binding SelectedRoute}" HorizontalAlignment="Left" Margin="-6,4,0,0" />
+
+                                            <TextBlock Style="{StaticResource InspLabel}" Text="{l:Tr InspNextHop}" />
+                                            <TextBlock Style="{StaticResource InspValue}" Text="{Binding SelectedRouteNextHop}" />
+                                            <TextBlock Style="{StaticResource InspLabel}" Text="{l:Tr InspAdapter}" />
+                                            <TextBlock TextWrapping="Wrap">
+                                                <Hyperlink Command="{Binding OpenRouteAdapterCommand}" ToolTip="{l:Tr OpenAdapterTip}">
+                                                    <Run Text="{Binding SelectedRoute.Adapter, Mode=OneWay}" />
+                                                </Hyperlink>
+                                            </TextBlock>
+                                            <TextBlock Style="{StaticResource InspLabel}" Text="{l:Tr InspRouteMetric}" />
+                                            <TextBlock Style="{StaticResource InspValue}" Text="{Binding SelectedRoute.RouteMetric}" />
+                                            <TextBlock Style="{StaticResource InspLabel}" Text="{l:Tr InspIfMetric}" />
+                                            <TextBlock Style="{StaticResource InspValue}" Text="{Binding SelectedRoute.InterfaceMetric, TargetNullValue=—}" />
+                                            <TextBlock Style="{StaticResource InspLabel}" Text="{l:Tr InspTotal}" />
+                                            <TextBlock Style="{StaticResource InspValue}" Text="{Binding SelectedRoute.TotalMetric, TargetNullValue=—}" />
+                                            <TextBlock Style="{StaticResource InspLabel}" Text="{l:Tr InspProtocol}" />
+                                            <TextBlock Style="{StaticResource InspValue}" Text="{Binding SelectedRouteProtocol}" />
+                                            <TextBlock Style="{StaticResource InspLabel}" Text="{l:Tr InspStore}" />
+                                            <TextBlock Text="{Binding SelectedRouteStore}" TextWrapping="Wrap" />
+
+                                            <TextBlock Style="{StaticResource InspSection}" Text="{l:Tr InspWhy}" />
+                                            <TextBlock Text="{Binding SelectedRouteWhy}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{l:Tr WhyNote}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
+
+                                            <!-- Both actions open the preview. Delete is a standard button and never the default button. -->
+                                            <TextBlock Style="{StaticResource InspSection}" Text="{l:Tr InspActions}" Margin="0,16,0,8" />
+                                            <WrapPanel>
+                                                <Button Style="{StaticResource InspButton}" Content="{l:Tr ChangeRouteMetric}" Command="{Binding ChangeRouteMetricCommand}" />
+                                                <Button Style="{StaticResource InspButton}" Content="{l:Tr DeleteRoute}" Command="{Binding DeleteRouteCommand}" />
+                                                <Button Style="{StaticResource InspButton}" Content="{l:Tr CheckPacket}" Command="{Binding CheckRouteCommand}" ToolTip="{l:Tr CheckPacketTip}" />
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </ScrollViewer>
+                                </DockPanel>
+                            </c:Region>
+                        </Grid>
                     </DockPanel>
                 </TabItem>
 
@@ -825,7 +1198,7 @@
                                     <DataGridTextColumn Header="{l:Tr ColLocalPorts}" Binding="{Binding LocalPort}" />
                                     <DataGridTextColumn Header="{l:Tr ColRemotePorts}" Binding="{Binding RemotePort}" />
                                     <DataGridTextColumn Header="{l:Tr ColProgram}" Binding="{Binding Program}" Width="*" />
-                                    <DataGridTextColumn Header="{l:Tr ColAdapter}" Binding="{Binding Adapter}" />
+                                    <DataGridTextColumn Header="{l:Tr ColAdapter}" Binding="{Binding Adapter}" ElementStyle="{StaticResource TextCell}" />
                                 </DataGrid.Columns>
                             </DataGrid>
                             <TextBlock Text="{l:Tr WfpEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}" FontSize="16" IsHitTestVisible="False" TextWrapping="Wrap">
@@ -978,7 +1351,7 @@
                                     <DataGridTextColumn Header="{l:Tr ColImportant}" Binding="{Binding Mark}" />
                                     <DataGridTextColumn Header="{l:Tr ColEvent}" Binding="{Binding Kind}" />
                                     <DataGridTextColumn Header="{l:Tr ColChange}" Binding="{Binding Change}" />
-                                    <DataGridTextColumn Header="{l:Tr ColName}" Binding="{Binding Adapter}" />
+                                    <DataGridTextColumn Header="{l:Tr ColName}" Binding="{Binding Adapter}" ElementStyle="{StaticResource TextCell}" />
                                     <DataGridTextColumn Header="{l:Tr ColDetails}" Binding="{Binding Details}" Width="*" />
                                 </DataGrid.Columns>
                             </DataGrid>
@@ -1024,7 +1397,7 @@
                         <Grid>
                             <DataGrid ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="{l:Tr ColName}" Binding="{Binding Name}" />
+                                    <DataGridTextColumn Header="{l:Tr ColName}" Binding="{Binding Name}" ElementStyle="{StaticResource TextCell}" />
                                     <DataGridTextColumn Header="{l:Tr NrNamespaces}" Binding="{Binding Namespaces}" Width="*" />
                                     <DataGridTextColumn Header="{l:Tr NrServers}" Binding="{Binding Servers}" Width="*" />
                                     <DataGridCheckBoxColumn Header="{l:Tr NrDa}" Binding="{Binding DirectAccess, Mode=OneWay}" />
@@ -1047,7 +1420,7 @@
                                   EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizing="True" GridLinesVisibility="Horizontal">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="{l:Tr ColTime}" Binding="{Binding Time}" />
-                                <DataGridTextColumn Header="{l:Tr ColStatus}" Binding="{Binding Status}" />
+                                <DataGridTextColumn Header="{l:Tr ColStatus}" Binding="{Binding Status}" ElementStyle="{StaticResource TextCell}" />
                                 <DataGridTextColumn Header="{l:Tr ColOperation}" Binding="{Binding Operation}" Width="*" />
                                 <DataGridTextColumn Header="{l:Tr ColSnapshot}" Binding="{Binding Snapshot}" />
                                 <DataGridTextColumn Header="{l:Tr ColError}" Binding="{Binding Error}" />

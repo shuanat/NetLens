@@ -31,31 +31,7 @@ public static class TextSnapshotFormatter
         sb.AppendLine().AppendLine(inv, $"== Adapters ({shown.Count} of {s.Adapters.Count}) ==");
         foreach (var a in shown)
         {
-            sb.AppendLine(inv, $"{a.Name} [{AdapterClassifier.Classify(a)}] {a.Status}, index {a.InterfaceIndex}, MAC {a.MacAddress}");
-            if (a.Ipv4 is not null)
-            {
-                sb.AppendLine(inv, $"    IPv4: metric {a.Ipv4.Metric}, MTU {a.Ipv4.Mtu}");
-            }
-
-            if (a.Ipv6 is not null)
-            {
-                sb.AppendLine(inv, $"    IPv6: metric {a.Ipv6.Metric}, MTU {a.Ipv6.Mtu}");
-            }
-
-            foreach (var ip in a.Addresses)
-            {
-                sb.AppendLine(inv, $"    address {ip.Address}/{ip.PrefixLength} ({ip.Origin})");
-            }
-
-            if (a.Gateways.Count > 0)
-            {
-                sb.AppendLine(inv, $"    gateways: {string.Join(", ", a.Gateways)}");
-            }
-
-            if (a.DnsServers.Count > 0)
-            {
-                sb.AppendLine(inv, $"    DNS: {string.Join(", ", a.DnsServers)}");
-            }
+            AppendAdapter(sb, a);
         }
 
         sb.AppendLine().AppendLine(inv, $"== Routes ({s.Routes.Count}) ==");
@@ -67,5 +43,44 @@ public static class TextSnapshotFormatter
         }
 
         return sb.ToString();
+    }
+
+    /// <summary>The block of one adapter, in the same form as in <see cref="Format"/>. The "Copy" button of the adapter inspector uses it.</summary>
+    public static string FormatAdapter(AdapterInfo adapter)
+    {
+        ArgumentNullException.ThrowIfNull(adapter);
+        var sb = new StringBuilder();
+        AppendAdapter(sb, adapter);
+        return sb.ToString();
+    }
+
+    private static void AppendAdapter(StringBuilder sb, AdapterInfo a)
+    {
+        var inv = CultureInfo.InvariantCulture;
+        sb.AppendLine(inv, $"{a.Name} [{AdapterClassifier.Classify(a)}] {a.Status}, index {a.InterfaceIndex}, MAC {a.MacAddress}");
+        if (a.Ipv4 is not null)
+        {
+            sb.AppendLine(inv, $"    IPv4: metric {a.Ipv4.Metric}, MTU {a.Ipv4.Mtu}");
+        }
+
+        if (a.Ipv6 is not null)
+        {
+            sb.AppendLine(inv, $"    IPv6: metric {a.Ipv6.Metric}, MTU {a.Ipv6.Mtu}");
+        }
+
+        foreach (var ip in a.Addresses)
+        {
+            sb.AppendLine(inv, $"    address {ip.Address}/{ip.PrefixLength} ({ip.Origin})");
+        }
+
+        if (a.Gateways.Count > 0)
+        {
+            sb.AppendLine(inv, $"    gateways: {string.Join(", ", a.Gateways)}");
+        }
+
+        if (a.DnsServers.Count > 0)
+        {
+            sb.AppendLine(inv, $"    DNS: {string.Join(", ", a.DnsServers)}");
+        }
     }
 }

@@ -83,7 +83,7 @@ public partial class MainWindow : Window, IChangeDialogs, IWfpDialogs
 
     private MainViewModel ViewModel => (MainViewModel)DataContext;
 
-    // The keys of section 6 of the design. The window handles them first, so they work in every region.
+    // The global keys. The window handles them first, so they work in every region.
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
         var modifiers = Keyboard.Modifiers;
@@ -122,6 +122,13 @@ public partial class MainWindow : Window, IChangeDialogs, IWfpDialogs
             case Key.Escape when Omnibox.IsKeyboardFocusWithin && !Omnibox.IsDropDownOpen:
                 ViewModel.Omnibox.ClearCommand.Execute(null);
                 break;
+            case Key.I when ctrl && HasInspector(nav.SelectedPage.Id):
+                ViewModel.ToggleInspector();
+                break;
+            case Key.Enter when modifiers == ModifierKeys.None && (AdapterCards.IsKeyboardFocusWithin || AdaptersGrid.IsKeyboardFocusWithin || RoutesGrid.IsKeyboardFocusWithin):
+                // Enter in a table opens the inspector for the row. It does not move to the next row.
+                ViewModel.IsInspectorOpen = true;
+                break;
             default:
                 return;
         }
@@ -129,25 +136,61 @@ public partial class MainWindow : Window, IChangeDialogs, IWfpDialogs
         e.Handled = true;
     }
 
+    private static bool HasInspector(PageId page) => page is PageId.Adapters or PageId.Routes;
+
+    // Esc closes the inspector. This handler runs after the controls, so Esc first closes an open drop-down list.
+    private void OnKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape || Keyboard.Modifiers != ModifierKeys.None || !ViewModel.IsInspectorOpen || !HasInspector(ViewModel.Navigation.SelectedPage.Id))
+        {
+            return;
+        }
+
+        var hadFocus = InspectorOf(ViewModel.Navigation.SelectedPage.Id)?.IsKeyboardFocusWithin == true;
+        ViewModel.IsInspectorOpen = false;
+        if (hadFocus)
+        {
+            // The focus was in the inspector, which is now hidden. Give it back to the list of the page.
+            Control list = ViewModel.Navigation.SelectedPage.Id == PageId.Routes ? RoutesGrid : ViewModel.ShowCards ? AdapterCards : AdaptersGrid;
+            list.Focus();
+        }
+
+        e.Handled = true;
+    }
+
+    private Controls.Region? InspectorOf(PageId page) => page switch
+    {
+        PageId.Adapters => AdapterInspector,
+        PageId.Routes => RouteInspector,
+        _ => null,
+    };
+
     private TextBox? FilterOf(PageId page) => page switch
     {
+        PageId.Adapters => AdapterFilter,
         PageId.Routes => RoutesFilter,
         PageId.WindowsFirewall => FirewallFilter,
         PageId.Connections => ConnectionsFilter,
         _ => null,
     };
 
-    // F6 and Shift+F6: the sidebar, the page, and the banner zone (if it shows a banner).
+    // F6 and Shift+F6: the sidebar, the page, the inspector (if it is open), and the banner zone (if it shows a banner).
     private void MoveToRegion(int step)
     {
         var regions = new List<FrameworkElement> { Sidebar, PageHost };
+        if (InspectorOf(ViewModel.Navigation.SelectedPage.Id) is { IsVisible: true } inspector)
+        {
+            regions.Add(inspector);
+        }
+
         if (ViewModel.Banners.Visible.Count > 0)
         {
             regions.Add(BannerZone);
         }
 
+        // The inspector is inside the page, so the last region that holds the focus is the most exact one.
         var focused = Keyboard.FocusedElement as DependencyObject;
-        var current = regions.FindIndex(r => focused is not null && (r == focused || r.IsAncestorOf(focused)));
+        var current = regions.FindLastIndex(r => focused is not null && (r == focused || r.IsAncestorOf(focused)));
         var next = regions[current < 0 ? 0 : (((current + step) % regions.Count) + regions.Count) % regions.Count];
         if (next == Sidebar)
         {

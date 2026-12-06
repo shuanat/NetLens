@@ -29,4 +29,11 @@ public sealed record RouteEntry(
     public uint? TotalMetric => InterfaceMetric is null ? null : RouteMetric + InterfaceMetric.Value;
 
     public string DestinationPrefix => $"{Destination}/{PrefixLength}";
+
+    /// <summary>
+    /// True if the other entry is the same route: the same interface, prefix, and next hop. The metrics can be different.
+    /// Windows uses these values as the key of a route.
+    /// </summary>
+    public bool IsSameRoute(RouteEntry other) =>
+        InterfaceLuid == other.InterfaceLuid && PrefixLength == other.PrefixLength && Destination.Equals(other.Destination) && NextHop.Equals(other.NextHop);
 }

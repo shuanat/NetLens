@@ -15,6 +15,7 @@ public class DestinationQueryTests
     [InlineData("[2001:db8::1]", "2001:db8::1", null)]
     [InlineData("[2001:db8::1]:8080", "2001:db8::1", 8080)]
     [InlineData("192.168.1.1:65535", "192.168.1.1", 65535)]
+    [InlineData("fe80::1%12", "fe80::1%12", null)]
     public void Address_IsParsed(string text, string address, int? port)
     {
         var q = DestinationQuery.Parse(text);

@@ -47,4 +47,7 @@
     <x:Static x:Key="Accent.Marker" Member="SystemColors.AccentColorLight2Brush" />
     <SolidColorBrush x:Key="State.Neutral.Foreground" Color="#FFC5C5C5" />
     <SolidColorBrush x:Key="State.Neutral.Background" Color="#FF3A3A3A" />
+
+    <!-- The border of a selected card and of an accent badge on a normal surface -->
+    <x:Static x:Key="Accent.Stroke" Member="SystemColors.AccentColorLight2Brush" />
 </ResourceDictionary>

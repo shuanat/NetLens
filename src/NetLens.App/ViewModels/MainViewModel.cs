@@ -36,6 +36,10 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     private Dictionary<ulong, string> adapterNames = [];
     private AdapterRow? selectedAdapter;
     private RouteRow? selectedRoute;
+    private MainInternetResult? mainInternet;
+    private string adapterFilterText = string.Empty;
+    private bool showCards = true;
+    private bool isInspectorOpen;
 
     public MainViewModel(
         IAdapterReader adapterReader, IRouteReader routeReader, IOsRouteLookup osLookup,
@@ -51,7 +55,12 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         AdapterChoices.Add(new AdapterChoice(null, Loc.Instance["AllAdapters"]));
         selectedAdapterChoice = AdapterChoices[0];
         AdaptersView = CollectionViewSource.GetDefaultView(Adapters);
-        AdaptersView.Filter = o => ShowServiceAdapters || o is AdapterRow { IsService: false };
+        AdaptersView.Filter = IsAdapterShown;
+
+        // The cards have their own order: the main internet adapter, then adapters that are up, then the others, each by name.
+        AdapterCardsView = new ListCollectionView(Adapters) { Filter = IsAdapterShown };
+        AdapterCardsView.SortDescriptions.Add(new SortDescription(nameof(AdapterRow.CardGroup), ListSortDirection.Ascending));
+        AdapterCardsView.SortDescriptions.Add(new SortDescription(nameof(AdapterRow.Name), ListSortDirection.Ascending));
         RoutesView = CollectionViewSource.GetDefaultView(Routes);
         RoutesView.Filter = o => o is RouteRow r
             && RouteFilter.Matches(r.Route, RouteFilterText, FamilyFilter, SelectedAdapterChoice.Luid, r.Adapter);
@@ -132,8 +141,39 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
             events.Changed += refreshThrottle.Request;
         }
 
+        CloseInspectorCommand = Sync(() => IsInspectorOpen = false);
+        CopyAdapterCommand = Sync(CopyAdapter);
+        OpenRouteAdapterCommand = Sync(() =>
+        {
+            if (SelectedRoute is { } r)
+            {
+                ShowAdapter(r.Route.InterfaceLuid);
+            }
+        });
+        CheckRouteCommand = Sync(() =>
+        {
+            if (SelectedRoute is { } r)
+            {
+                Omnibox.Text = RouteOrder.SampleAddress(r.Route).ToString();
+                Omnibox.SubmitCommand.Execute(null);
+            }
+        });
+        ClearAdapterFilterCommand = Sync(() => AdapterFilterText = string.Empty);
+        ClearRouteFilterCommand = Sync(() =>
+        {
+            RouteFilterText = string.Empty;
+            FamilyFilter = default;
+            SelectedAdapterChoice = AdapterChoices[0];
+        });
+
         Loc.Instance.PropertyChanged += (_, _) => OnLanguageChanged();
     }
+
+    private static RelayCommand Sync(Action action) => new(() =>
+    {
+        action();
+        return Task.CompletedTask;
+    });
 
     public MonitorViewModel Monitor { get; }
     public FirewallViewModel Firewall { get; }
@@ -209,7 +249,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         {
             await RefreshAsync();
             SelectedAdapter = Adapters.FirstOrDefault(a => a.Info.InterfaceLuid == adapterLuid);
-            SelectedRoute = route is null ? null : Routes.FirstOrDefault(r => r.Route == route);
+            SelectedRoute = route is null ? null : Routes.FirstOrDefault(r => r.Route.IsSameRoute(route));
         }
         finally
         {
@@ -234,11 +274,204 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     public RelayCommand SetStaticIpCommand { get; }
     public RelayCommand EnableDhcpCommand { get; }
 
-    /// <summary>The adapter that the user selected in the adapter table.</summary>
-    public AdapterRow? SelectedAdapter { get => selectedAdapter; set => Set(ref selectedAdapter, value); }
+    /// <summary>The adapter that the user selected in the cards or the table. A different adapter opens the inspector.</summary>
+    public AdapterRow? SelectedAdapter
+    {
+        get => selectedAdapter;
+        set
+        {
+            var old = selectedAdapter?.Info.InterfaceLuid;
+            if (Set(ref selectedAdapter, value))
+            {
+                if (value is not null && value.Info.InterfaceLuid != old)
+                {
+                    IsInspectorOpen = true;
+                }
 
-    /// <summary>The route that the user selected in the route table.</summary>
-    public RouteRow? SelectedRoute { get => selectedRoute; set => Set(ref selectedRoute, value); }
+                OnPropertyChanged(nameof(AdapterInspectorVisible));
+            }
+        }
+    }
+
+    /// <summary>The route that the user selected in the route table. A different route opens the inspector.</summary>
+    public RouteRow? SelectedRoute
+    {
+        get => selectedRoute;
+        set
+        {
+            var old = selectedRoute?.Route;
+            if (Set(ref selectedRoute, value))
+            {
+                if (value is not null && (old is null || !value.Route.IsSameRoute(old)))
+                {
+                    IsInspectorOpen = true;
+                }
+
+                RaiseRouteInspector();
+            }
+        }
+    }
+
+    public RelayCommand CloseInspectorCommand { get; }
+    public RelayCommand CopyAdapterCommand { get; }
+    public RelayCommand OpenRouteAdapterCommand { get; }
+    public RelayCommand CheckRouteCommand { get; }
+    public RelayCommand ClearAdapterFilterCommand { get; }
+    public RelayCommand ClearRouteFilterCommand { get; }
+
+    /// <summary>The adapters in the order of the cards.</summary>
+    public ListCollectionView AdapterCardsView { get; }
+
+    /// <summary>True for the cards, false for the table. The selected adapter stays.</summary>
+    public bool ShowCards
+    {
+        get => showCards;
+        set
+        {
+            if (Set(ref showCards, value))
+            {
+                OnPropertyChanged(nameof(ShowTable));
+            }
+        }
+    }
+
+    public bool ShowTable { get => !ShowCards; set => ShowCards = !value; }
+
+    /// <summary>The search text of the Adapters page: name, description, address, or MAC address.</summary>
+    public string AdapterFilterText
+    {
+        get => adapterFilterText;
+        set
+        {
+            if (Set(ref adapterFilterText, value ?? string.Empty))
+            {
+                RefreshAdapterViews();
+            }
+        }
+    }
+
+    /// <summary>True while the inspector is open. Ctrl+I opens and closes it. Esc and the Close button close it.</summary>
+    public bool IsInspectorOpen
+    {
+        get => isInspectorOpen;
+        set
+        {
+            if (Set(ref isInspectorOpen, value))
+            {
+                OnPropertyChanged(nameof(AdapterInspectorVisible));
+                RaiseRouteInspector();
+            }
+        }
+    }
+
+    public bool AdapterInspectorVisible => IsInspectorOpen && SelectedAdapter is not null;
+    public bool RouteInspectorVisible => IsInspectorOpen && SelectedRoute is not null;
+
+    /// <summary>The next hop of the selected route. An on-link route shows the words "on-link".</summary>
+    public string SelectedRouteNextHop => SelectedRoute?.Route.NextHop is not { } hop ? string.Empty
+        : hop.Equals(System.Net.IPAddress.Any) || hop.Equals(System.Net.IPAddress.IPv6Any) ? Loc.Instance["PacketOnLink"]
+        : hop.ToString();
+
+    public string SelectedRouteProtocol => SelectedRoute is { } r ? RouteOrder.ProtocolName(r.Route.Protocol) : string.Empty;
+
+    public string SelectedRouteStore => SelectedRoute?.Route.IsPersistent switch
+    {
+        true => Loc.Instance["StorePersistent"],
+        false => Loc.Instance["StoreActive"],
+        null => Loc.Instance["StoreUnknown"],
+    };
+
+    /// <summary>"Why this order": the place of the selected route among the routes to the same prefix, by total metric.</summary>
+    public string SelectedRouteWhy
+    {
+        get
+        {
+            if (SelectedRoute?.Route is not { } r || snapshot is null)
+            {
+                return string.Empty;
+            }
+
+            var rank = RouteOrder.Rank(r, snapshot.Routes);
+            string Name(RouteEntry e) => adapterNames.GetValueOrDefault(e.InterfaceLuid, e.InterfaceIndex.ToString(CultureInfo.InvariantCulture));
+            if (rank.Count == 1)
+            {
+                return Loc.Format("WhyOnly", r.DestinationPrefix);
+            }
+
+            if (rank.Position == 0)
+            {
+                return Loc.Instance["WhyUnknown"];
+            }
+
+            if (rank.Better is { } better)
+            {
+                return Loc.Format("WhyLater", Name(better), better.TotalMetric!, r.TotalMetric!, rank.Position, rank.Count);
+            }
+
+            var text = rank.Ties > 0 ? Loc.Format("WhyTie", rank.Ties, r.TotalMetric!) : Loc.Format("WhyFirst", r.TotalMetric!, rank.Count);
+            return rank.Next is { } next ? text + " " + Loc.Format("WhyFirstNext", Name(next), next.TotalMetric!) : text;
+        }
+    }
+
+    /// <summary>Ctrl+I: opens or closes the inspector of the Adapters and Routes pages.</summary>
+    public void ToggleInspector() => IsInspectorOpen = !IsInspectorOpen;
+
+    private void RaiseRouteInspector()
+    {
+        foreach (var name in new[] { nameof(RouteInspectorVisible), nameof(SelectedRouteNextHop), nameof(SelectedRouteProtocol), nameof(SelectedRouteStore), nameof(SelectedRouteWhy) })
+        {
+            OnPropertyChanged(name);
+        }
+    }
+
+    private bool IsAdapterShown(object o) => o is AdapterRow r && (ShowServiceAdapters || !r.IsService) && r.Matches(AdapterFilterText);
+
+    private void RefreshAdapterViews()
+    {
+        AdaptersView.Refresh();
+        AdapterCardsView.Refresh();
+        OnPropertyChanged(nameof(HasAdapters));
+        OnPropertyChanged(nameof(HasAdapterFilter));
+    }
+
+    private void RefreshRoutesView()
+    {
+        RoutesView.Refresh();
+        OnPropertyChanged(nameof(RoutesFilteredOut));
+    }
+
+    /// <summary>Makes the adapter rows again (after a read or a language change) and keeps the selected adapter.</summary>
+    private void RebuildAdapters()
+    {
+        var keep = SelectedAdapter?.Info.InterfaceLuid;
+        var findings = snapshot?.Findings ?? [];
+        Replace(Adapters, (snapshot?.Adapters ?? []).OrderBy(a => a.InterfaceIndex).Select(a => new AdapterRow(a, mainInternet, findings)));
+
+        // The field, not the property: a refresh must not open an inspector that the user closed.
+        selectedAdapter = keep is null ? null : Adapters.FirstOrDefault(r => r.Info.InterfaceLuid == keep);
+        OnPropertyChanged(nameof(SelectedAdapter));
+        OnPropertyChanged(nameof(AdapterInspectorVisible));
+        RefreshAdapterViews();
+    }
+
+    private void CopyAdapter()
+    {
+        if (SelectedAdapter is not { } a)
+        {
+            return;
+        }
+
+        try
+        {
+            System.Windows.Clipboard.SetText(TextSnapshotFormatter.FormatAdapter(a.Info));
+            SetStatus("StatusCopied");
+        }
+        catch (System.Runtime.InteropServices.ExternalException ex)
+        {
+            // Another program can hold the clipboard.
+            SetStatus("StatusCopyFailed", ex.Message);
+        }
+    }
 
     /// <summary>Opens a page from the health strip. An adapter LUID selects the adapter on Adapters or Traffic.</summary>
     private void OpenPage(PageId page, ulong? luid)
@@ -301,7 +534,10 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         {
             Replace(Findings, snap.Findings.Select(f => new FindingRow(f, ShowAdapter)));
             RebuildErrors();
+            RebuildAdapters();
         }
+
+        RaiseRouteInspector();
     }
 
     private void SetStatus(string key, params object[] args)
@@ -490,7 +726,11 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     public bool HasFindings => Findings.Count > 0;
     public bool HasErrors => Errors.Count > 0;
     public bool HasAdapters => AdaptersView.Cast<object>().Any();
+    public bool HasAdapterFilter => AdapterFilterText.Trim().Length > 0;
     public bool HasRoutes => Routes.Count > 0;
+
+    /// <summary>True if there are routes, but the filter hides all of them.</summary>
+    public bool RoutesFilteredOut => HasRoutes && !RoutesView.Cast<object>().Any();
     public string FindingsHeader => Loc.Format("FindingsHeader", Findings.Count);
 
     public bool ShowServiceAdapters
@@ -500,8 +740,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         {
             if (Set(ref showServiceAdapters, value))
             {
-                AdaptersView.Refresh();
-                OnPropertyChanged(nameof(HasAdapters));
+                RefreshAdapterViews();
             }
         }
     }
@@ -513,7 +752,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         {
             if (Set(ref routeFilterText, value))
             {
-                RoutesView.Refresh();
+                RefreshRoutesView();
             }
         }
     }
@@ -525,7 +764,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         {
             if (Set(ref familyFilter, value))
             {
-                RoutesView.Refresh();
+                RefreshRoutesView();
             }
         }
     }
@@ -538,7 +777,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
             // The ComboBox writes null when the user clears the list. Ignore it, so the choice stays.
             if (value is not null && Set(ref selectedAdapterChoice, value))
             {
-                RoutesView.Refresh();
+                RefreshRoutesView();
             }
         }
     }
@@ -564,6 +803,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
             var m = MainInternet.Find(osLookup, s.Adapters);
             return (s, e, m);
         });
+        mainInternet = main;
         Apply(snap, main.Error is { } mainError ? [.. errors, mainError] : errors);
         Health.SetMain(main);
         Health.FindingCount = Findings.Count;
@@ -592,8 +832,15 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         adapterNames = snap.Adapters.GroupBy(a => a.InterfaceLuid).ToDictionary(g => g.Key, g => g.First().Name);
 
         var keepLuid = SelectedAdapterChoice.Luid;
-        Replace(Adapters, snap.Adapters.OrderBy(a => a.InterfaceIndex).Select(a => new AdapterRow(a)));
-        Replace(Routes, snap.Routes.Select(r => new RouteRow(r, adapterNames.GetValueOrDefault(r.InterfaceLuid, r.InterfaceIndex.ToString(CultureInfo.InvariantCulture)))));
+        var keepRoute = SelectedRoute?.Route;
+        RebuildAdapters();
+        Replace(Routes, snap.Routes.Select(r => new RouteRow(
+            r, adapterNames.GetValueOrDefault(r.InterfaceLuid, r.InterfaceIndex.ToString(CultureInfo.InvariantCulture)), AdapterBadges.IsMainInternetRoute(r, mainInternet))));
+
+        // The field, not the property: a refresh must not open an inspector that the user closed.
+        // A new metric gives a new entry. The key keeps the selection of the same route.
+        selectedRoute = keepRoute is null ? null : Routes.FirstOrDefault(r => r.Route.IsSameRoute(keepRoute));
+        OnPropertyChanged(nameof(SelectedRoute));
         Replace(Findings, snap.Findings.Select(f => new FindingRow(f, ShowAdapter)));
         RebuildErrors();
         Map = NetworkMapBuilder.Build(snap);
@@ -606,12 +853,11 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         selectedAdapterChoice = AdapterChoices.FirstOrDefault(c => c.Luid == keepLuid) ?? AdapterChoices[0];
         OnPropertyChanged(nameof(SelectedAdapterChoice));
 
-        AdaptersView.Refresh();
-        RoutesView.Refresh();
+        OnPropertyChanged(nameof(HasRoutes));
+        RefreshRoutesView();
+        RaiseRouteInspector();
         OnPropertyChanged(nameof(HasFindings));
         OnPropertyChanged(nameof(HasErrors));
-        OnPropertyChanged(nameof(HasAdapters));
-        OnPropertyChanged(nameof(HasRoutes));
         OnPropertyChanged(nameof(FindingsHeader));
     }
 

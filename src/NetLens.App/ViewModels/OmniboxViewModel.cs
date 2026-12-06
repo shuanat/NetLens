@@ -121,10 +121,8 @@ public sealed class OmniboxViewModel : ViewModelBase
 
         Remember(Text.Trim());
         open(PageId.PacketPath);
-        if (query.Port is { } port)
-        {
-            packet.PortText = port.ToString(Loc.Instance.Culture);
-        }
+        // An entry without a port clears the port of the last entry.
+        packet.PortText = query.Port?.ToString(Loc.Instance.Culture) ?? string.Empty;
 
         if (query.Kind == DestinationKind.Address)
         {

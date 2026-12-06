@@ -24,14 +24,14 @@ public static class SnapshotRestorePlanner
         var currentAdapters = current.Adapters.ToDictionary(a => a.InterfaceLuid);
 
         // Delete first, then change, then add. This order avoids a clash between routes.
-        foreach (var route in current.Routes.Where(r => !target.Routes.Any(t => SameKey(r, t))))
+        foreach (var route in current.Routes.Where(r => !target.Routes.Any(t => r.IsSameRoute(t))))
         {
             ops.Add(new DeleteRouteOperation(route.InterfaceLuid, route.Destination, route.PrefixLength, route.NextHop, route.IsPersistent == true));
         }
 
         foreach (var route in target.Routes)
         {
-            var now = current.Routes.FirstOrDefault(r => SameKey(r, route));
+            var now = current.Routes.FirstOrDefault(r => r.IsSameRoute(route));
             if (now is not null && now.RouteMetric != route.RouteMetric)
             {
                 ops.Add(new UpdateRouteOperation(route.InterfaceLuid, route.Destination, route.PrefixLength, route.NextHop, route.RouteMetric, now.IsPersistent == true));
@@ -56,7 +56,7 @@ public static class SnapshotRestorePlanner
             AddIpv4ConfigurationOperation(ops, now, wanted);
         }
 
-        foreach (var route in target.Routes.Where(r => !current.Routes.Any(c => SameKey(r, c))))
+        foreach (var route in target.Routes.Where(r => !current.Routes.Any(c => r.IsSameRoute(c))))
         {
             ops.Add(new AddRouteOperation(route.InterfaceLuid, route.Destination, route.PrefixLength, route.NextHop, route.RouteMetric, route.IsPersistent == true));
         }
@@ -67,9 +67,6 @@ public static class SnapshotRestorePlanner
     private const int ProtocolLocal = 2;
 
     private static bool IsManaged(RouteEntry route) => route.Protocol != ProtocolLocal;
-
-    private static bool SameKey(RouteEntry a, RouteEntry b) =>
-        a.InterfaceLuid == b.InterfaceLuid && a.PrefixLength == b.PrefixLength && a.Destination.Equals(b.Destination) && a.NextHop.Equals(b.NextHop);
 
     private static void AddStackOperations(List<NetworkOperation> ops, AdapterInfo wanted, IpStackInfo? now, IpStackInfo? target, AddressFamily family)
     {

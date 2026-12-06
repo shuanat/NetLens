@@ -492,4 +492,77 @@
   <data name="RegionPages" xml:space="preserve"><value>Páginas</value></data>
   <data name="RegionHealth" xml:space="preserve"><value>Estado de la red</value></data>
   <data name="RegionBanners" xml:space="preserve"><value>Mensajes</value></data>
+  <data name="AdapterFilterTip" xml:space="preserve"><value>Nombre, descripción, dirección o dirección MAC</value></data>
+  <data name="ViewCards" xml:space="preserve"><value>Tarjetas</value></data>
+  <data name="ViewTable" xml:space="preserve"><value>Tabla</value></data>
+  <data name="ViewSwitch" xml:space="preserve"><value>Vista de adaptadores</value></data>
+  <data name="ColBadges" xml:space="preserve"><value>Distintivos</value></data>
+  <data name="BadgeUp" xml:space="preserve"><value>Activo</value></data>
+  <data name="BadgeDown" xml:space="preserve"><value>Inactivo</value></data>
+  <data name="BadgeMainV4" xml:space="preserve"><value>Internet principal (IPv4)</value></data>
+  <data name="BadgeMainV6" xml:space="preserve"><value>Internet principal (IPv6)</value></data>
+  <data name="BadgeMainRoute" xml:space="preserve"><value>Internet principal</value></data>
+  <data name="BadgeVpn" xml:space="preserve"><value>VPN</value></data>
+  <data name="BadgeConflict" xml:space="preserve"><value>Conflicto</value></data>
+  <data name="BadgeHyperV" xml:space="preserve"><value>Hyper-V</value></data>
+  <data name="BadgeWsl" xml:space="preserve"><value>WSL</value></data>
+  <data name="BadgeDocker" xml:space="preserve"><value>Docker</value></data>
+  <data name="BadgeLoopback" xml:space="preserve"><value>Bucle invertido</value></data>
+  <data name="BadgeVirtual" xml:space="preserve"><value>Virtual</value></data>
+  <data name="TipBadgeUp" xml:space="preserve"><value>Windows indica que este adaptador está activo.</value></data>
+  <data name="TipBadgeDown" xml:space="preserve"><value>Windows indica que este adaptador está inactivo. El distintivo es rojo si una advertencia menciona el adaptador.</value></data>
+  <data name="TipBadgeMainV4" xml:space="preserve"><value>Windows envía el tráfico de Internet IPv4 por este adaptador. NetLens pidió a Windows la mejor ruta a una dirección pública.</value></data>
+  <data name="TipBadgeMainV6" xml:space="preserve"><value>Windows envía el tráfico de Internet IPv6 por este adaptador. NetLens pidió a Windows la mejor ruta a una dirección pública.</value></data>
+  <data name="TipBadgeMainRoute" xml:space="preserve"><value>Windows usa esta ruta para el tráfico de Internet de esta familia de direcciones.</value></data>
+  <data name="TipBadgeVpn" xml:space="preserve"><value>El nombre o la descripción del adaptador indica una VPN.</value></data>
+  <data name="TipBadgeVirtual" xml:space="preserve"><value>El nombre, la descripción o el tipo del adaptador indica un adaptador virtual.</value></data>
+  <data name="TipBadgeConflict" xml:space="preserve"><value>Una advertencia del análisis menciona este adaptador. Abra las advertencias en la línea de estado de la red.</value></data>
+  <data name="RegionInspector" xml:space="preserve"><value>Inspector</value></data>
+  <data name="InspClose" xml:space="preserve"><value>Cerrar el inspector (Esc)</value></data>
+  <data name="InspAddresses" xml:space="preserve"><value>Direcciones</value></data>
+  <data name="InspDns" xml:space="preserve"><value>Servidores DNS</value></data>
+  <data name="InspLink" xml:space="preserve"><value>Enlace</value></data>
+  <data name="InspActions" xml:space="preserve"><value>Acciones</value></data>
+  <data name="InspGateways" xml:space="preserve"><value>Puertas de enlace</value></data>
+  <data name="InspIpv4Mode" xml:space="preserve"><value>Configuración IPv4</value></data>
+  <data name="ModeDhcp" xml:space="preserve"><value>DHCP</value></data>
+  <data name="ModeStatic" xml:space="preserve"><value>Estática</value></data>
+  <data name="InspNone" xml:space="preserve"><value>Ninguno</value></data>
+  <data name="InspStatus" xml:space="preserve"><value>Estado</value></data>
+  <data name="InspType" xml:space="preserve"><value>Tipo</value></data>
+  <data name="InspMac" xml:space="preserve"><value>Dirección MAC</value></data>
+  <data name="InspMtu" xml:space="preserve"><value>MTU</value></data>
+  <data name="InspSpeed" xml:space="preserve"><value>Velocidad</value></data>
+  <data name="InspIfMetric" xml:space="preserve"><value>Métrica de interfaz</value></data>
+  <data name="InspIndex" xml:space="preserve"><value>Índice de interfaz</value></data>
+  <data name="InspFamilies" xml:space="preserve"><value>IPv4: {0}, IPv6: {1}</value></data>
+  <data name="SpeedMbit" xml:space="preserve"><value>{0:0.#} Mbit/s</value></data>
+  <data name="Copy" xml:space="preserve"><value>Copiar</value></data>
+  <data name="CopyTip" xml:space="preserve"><value>Copiar los datos del adaptador como texto</value></data>
+  <data name="NoAdaptersHint" xml:space="preserve"><value>Los adaptadores sin pila IP están ocultos. Marque la casilla de arriba para mostrarlos.</value></data>
+  <data name="NoAdaptersMatch" xml:space="preserve"><value>Ningún adaptador coincide con el filtro.</value></data>
+  <data name="NoRoutesMatch" xml:space="preserve"><value>Ninguna ruta coincide con el filtro.</value></data>
+  <data name="ClearFilter" xml:space="preserve"><value>Borrar filtro</value></data>
+  <data name="InspNextHop" xml:space="preserve"><value>Siguiente salto</value></data>
+  <data name="InspAdapter" xml:space="preserve"><value>Adaptador</value></data>
+  <data name="InspRouteMetric" xml:space="preserve"><value>Métrica de ruta</value></data>
+  <data name="InspTotal" xml:space="preserve"><value>Métrica total</value></data>
+  <data name="InspProtocol" xml:space="preserve"><value>Protocolo</value></data>
+  <data name="InspStore" xml:space="preserve"><value>Almacén</value></data>
+  <data name="StorePersistent" xml:space="preserve"><value>Persistente: la ruta permanece después de reiniciar</value></data>
+  <data name="StoreActive" xml:space="preserve"><value>Solo activa: la ruta desaparece después de reiniciar</value></data>
+  <data name="StoreUnknown" xml:space="preserve"><value>Desconocido</value></data>
+  <data name="InspWhy" xml:space="preserve"><value>Por qué este orden</value></data>
+  <data name="WhyOnly" xml:space="preserve"><value>Esta es la única ruta a {0}.</value></data>
+  <data name="WhyUnknown" xml:space="preserve"><value>La métrica de interfaz es desconocida, por eso NetLens no puede comparar esta ruta.</value></data>
+  <data name="WhyFirst" xml:space="preserve"><value>Windows prefiere esta ruta. Su métrica total {0} es la más baja de las {1} rutas a este prefijo.</value></data>
+  <data name="WhyFirstNext" xml:space="preserve"><value>Siguiente: la ruta por {0}, métrica total {1}.</value></data>
+  <data name="WhyTie" xml:space="preserve"><value>Otras rutas con la misma métrica total {1}: {0}. La métrica no decide entre ellas.</value></data>
+  <data name="WhyLater" xml:space="preserve"><value>La ruta por {0} tiene una métrica total más baja ({1}), por eso Windows la prefiere. Esta ruta tiene {2}: posición {3} de {4}.</value></data>
+  <data name="WhyNote" xml:space="preserve"><value>Windows elige primero el prefijo coincidente más largo. La métrica solo decide entre rutas al mismo prefijo.</value></data>
+  <data name="CheckPacket" xml:space="preserve"><value>Comprobar un paquete a esta red</value></data>
+  <data name="CheckPacketTip" xml:space="preserve"><value>Coloca una dirección de esta red en «¿Adónde va el paquete?» y ejecuta la comprobación.</value></data>
+  <data name="OpenAdapterTip" xml:space="preserve"><value>Abrir el adaptador</value></data>
+  <data name="StatusCopied" xml:space="preserve"><value>NetLens copió los datos del adaptador al portapapeles.</value></data>
+  <data name="StatusCopyFailed" xml:space="preserve"><value>NetLens no pudo copiar los datos: {0}</value></data>
 </root>
