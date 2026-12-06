@@ -314,6 +314,38 @@ public sealed class WfpStandScenarioTests
     }
 
     [Fact]
+    public async Task F36_KillDuringMonitoring_RestoresTheAuditPolicyAtTheNextStart()
+    {
+        if (!Enabled())
+        {
+            return;
+        }
+
+        const string audit = "Filtering Platform Packet Drop";
+        var auditpol = System32("auditpol.exe");
+        var before = Run(auditpol, $"/get /subcategory:\"{audit}\"").Output;
+        try
+        {
+            Assert.IsType<OkResponse>(await Admin().SendAsync(new SetDropMonitoringRequest(true), CancellationToken.None));
+            foreach (var process in Process.GetProcessesByName("NetLens.Service"))
+            {
+                process.Kill();
+                process.WaitForExit();
+            }
+
+            Assert.NotEqual(before, Run(auditpol, $"/get /subcategory:\"{audit}\"").Output); // The kill left the audit on.
+            Run(System32("sc.exe"), "start NetLensService");
+            await Task.Delay(4000);
+            Assert.Equal(before, Run(auditpol, $"/get /subcategory:\"{audit}\"").Output);
+        }
+        finally
+        {
+            Run(System32("sc.exe"), "start NetLensService");
+            await Task.Delay(2000);
+        }
+    }
+
+    [Fact]
     public async Task Persist_KeptRule_SurvivesAServiceRestart()
     {
         if (!Enabled())

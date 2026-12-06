@@ -53,19 +53,28 @@ public interface IAuditPolicy
 /// <summary>
 /// Turns the audit of dropped packets on and restores the earlier setting on Dispose.
 /// The program does not change the setting when it cannot read the earlier setting.
+/// When a recovery file is given, the scope writes the earlier setting there. If the process ends without Dispose
+/// (a kill, a crash, or a power loss), <see cref="RecoverAfterCrash"/> restores the setting at the next start.
 /// </summary>
 public sealed class PacketDropAuditScope : IDisposable
 {
     private readonly IAuditPolicy _policy;
     private readonly AuditSetting? _original;
+    private readonly string? _recoveryFile;
     private bool _disposed;
 
-    public PacketDropAuditScope(IAuditPolicy policy)
+    public PacketDropAuditScope(IAuditPolicy policy, string? recoveryFile = null)
     {
         _policy = policy;
+        _recoveryFile = recoveryFile;
         _original = policy.Query();
         if (_original is { } original && (original & AuditSetting.Success) == 0)
         {
+            if (_recoveryFile is not null)
+            {
+                File.WriteAllText(_recoveryFile, ((int)original).ToString(System.Globalization.CultureInfo.InvariantCulture));
+            }
+
             _policy.Apply(original | AuditSetting.Success);
         }
         else
@@ -85,6 +94,33 @@ public sealed class PacketDropAuditScope : IDisposable
         if (_original is { } original)
         {
             _policy.Apply(original);
+            if (_recoveryFile is not null)
+            {
+                File.Delete(_recoveryFile);
+            }
         }
+    }
+
+    /// <summary>
+    /// Restores the setting that a scope wrote to the recovery file before the process ended without Dispose.
+    /// The file is deleted. A file with bad content is deleted and ignored. Returns true when the setting was restored.
+    /// </summary>
+    public static bool RecoverAfterCrash(IAuditPolicy policy, string recoveryFile)
+    {
+        ArgumentNullException.ThrowIfNull(policy);
+        if (!File.Exists(recoveryFile))
+        {
+            return false;
+        }
+
+        var text = File.ReadAllText(recoveryFile).Trim();
+        File.Delete(recoveryFile);
+        if (!int.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var value) || value is < 0 or > (int)(AuditSetting.Success | AuditSetting.Failure))
+        {
+            return false;
+        }
+
+        policy.Apply((AuditSetting)value);
+        return true;
     }
 }

@@ -16,14 +16,16 @@ public sealed unsafe class WfpDropEventSource : IFirewallEventSource
 
     private readonly DropEventBuffer _buffer = new();
     private readonly IAuditPolicy _audit;
+    private readonly string? _auditRecoveryFile;
     private readonly FWPM_NET_EVENT_CALLBACK4 _callback; // The field keeps the delegate alive for the native code.
     private FwpmEngineClose0SafeHandle? _engine;
     private HANDLE _subscription;
     private PacketDropAuditScope? _auditScope;
 
-    public WfpDropEventSource(IAuditPolicy? audit = null)
+    public WfpDropEventSource(IAuditPolicy? audit = null, string? auditRecoveryFile = null)
     {
         _audit = audit ?? new NativeAuditPolicy();
+        _auditRecoveryFile = auditRecoveryFile;
         _callback = OnEvent;
     }
 
@@ -36,7 +38,7 @@ public sealed unsafe class WfpDropEventSource : IFirewallEventSource
             throw new InvalidOperationException("The source is already started.");
         }
 
-        _auditScope = new PacketDropAuditScope(_audit);
+        _auditScope = new PacketDropAuditScope(_audit, _auditRecoveryFile);
         try
         {
             FWPM_ENGINE_HANDLE raw;

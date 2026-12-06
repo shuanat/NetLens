@@ -96,8 +96,8 @@ public sealed class WfpRulesViewModel : ViewModelBase, IDisposable
         ToggleCommand = new RelayCommand(ToggleAsync, () => CanChange() && selected is not null);
         DeleteCommand = new RelayCommand(DeleteAsync, () => CanChange() && selected is not null);
         RemoveAllCommand = new RelayCommand(RemoveAllAsync, () => !isBusy && state == WfpServiceState.Running && !trial.IsActive);
-        ConfirmCommand = new RelayCommand(() => EndAsync(keep: true));
-        RollbackCommand = new RelayCommand(() => EndAsync(keep: false));
+        ConfirmCommand = new RelayCommand(() => EndAsync(keep: true), CanEnd);
+        RollbackCommand = new RelayCommand(() => EndAsync(keep: false), CanEnd);
         Loc.Instance.PropertyChanged += (_, _) => Rebuild();
     }
 
@@ -201,7 +201,7 @@ public sealed class WfpRulesViewModel : ViewModelBase, IDisposable
 
     private void RaiseAll()
     {
-        foreach (var command in new[] { InstallCommand, UninstallCommand, AddRuleCommand, ToggleCommand, DeleteCommand, RemoveAllCommand })
+        foreach (var command in new[] { InstallCommand, UninstallCommand, AddRuleCommand, ToggleCommand, DeleteCommand, RemoveAllCommand, ConfirmCommand, RollbackCommand })
         {
             command.RaiseCanExecuteChanged();
         }
@@ -290,10 +290,20 @@ public sealed class WfpRulesViewModel : ViewModelBase, IDisposable
         await RefreshAsync();
     }
 
+    private bool CanEnd() => !isBusy && trial.IsActive;
+
     private async Task EndAsync(bool keep)
     {
-        var end = keep ? await trial.KeepAsync() : await trial.RollbackAsync();
-        await ShowEndAsync(end);
+        SetBusy(true);
+        try
+        {
+            var end = keep ? await trial.KeepAsync() : await trial.RollbackAsync();
+            await ShowEndAsync(end);
+        }
+        finally
+        {
+            SetBusy(false);
+        }
     }
 
     private async Task TickAsync()

@@ -11,6 +11,7 @@ public sealed class ServicePipeServer
     private readonly string _name;
     private readonly Func<PipeSecurity> _security;
     private readonly ServiceRequestHandler _handler;
+    private NamedPipeServerStream? _first;
 
     public ServicePipeServer(string name, Func<PipeSecurity> security, ServiceRequestHandler handler)
     {
@@ -18,6 +19,16 @@ public sealed class ServicePipeServer
         _security = security;
         _handler = handler;
     }
+
+    /// <summary>
+    /// Makes the first instance of the pipe and fails if another process already uses the name.
+    /// A process that holds the name before the service starts could answer the clients in place of the service.
+    /// The service must call this before <see cref="RunAsync"/>.
+    /// </summary>
+    public void Claim() => _first = Create(PipeOptions.Asynchronous | PipeOptions.FirstPipeInstance);
+
+    private NamedPipeServerStream Create(PipeOptions options) =>
+        NamedPipeServerStreamAcl.Create(_name, PipeDirection.InOut, MaxInstances, PipeTransmissionMode.Byte, options, inBufferSize: 0, outBufferSize: 0, _security());
 
     public async Task RunAsync(CancellationToken cancellationToken)
     {
@@ -27,9 +38,7 @@ public sealed class ServicePipeServer
             NamedPipeServerStream pipe;
             try
             {
-                pipe = NamedPipeServerStreamAcl.Create(
-                    _name, PipeDirection.InOut, MaxInstances, PipeTransmissionMode.Byte, PipeOptions.Asynchronous,
-                    inBufferSize: 0, outBufferSize: 0, _security());
+                pipe = Interlocked.Exchange(ref _first, null) ?? Create(PipeOptions.Asynchronous);
             }
             catch (IOException)
             {

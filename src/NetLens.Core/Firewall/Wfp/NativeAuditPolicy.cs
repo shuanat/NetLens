@@ -65,7 +65,8 @@ public sealed unsafe class NativeAuditPolicy : IAuditPolicy
     /// </summary>
     private static void EnableSecurityPrivilege()
     {
-        if (!PInvoke.OpenProcessToken(System.Diagnostics.Process.GetCurrentProcess().SafeHandle, TOKEN_ACCESS_MASK.TOKEN_ADJUST_PRIVILEGES | TOKEN_ACCESS_MASK.TOKEN_QUERY, out var token))
+        using var process = System.Diagnostics.Process.GetCurrentProcess();
+        if (!PInvoke.OpenProcessToken(process.SafeHandle, TOKEN_ACCESS_MASK.TOKEN_ADJUST_PRIVILEGES | TOKEN_ACCESS_MASK.TOKEN_QUERY, out var token))
         {
             return;
         }

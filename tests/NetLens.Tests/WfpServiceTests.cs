@@ -459,6 +459,35 @@ public sealed class WfpServiceTests
         Assert.Equal(ServiceErrors.Failed, answer.Code);
     }
 
+    [Fact]
+    public async Task HandlerWithAFailingEngine_GivesTheCauseToTheLogCallback()
+    {
+        using var f = new Fixture();
+        using var monitor = new DropMonitor(() => new FakeSource());
+        var outcome = await f.ApplyAsync();
+        f.Engine.FailCommit = true;
+        Exception? cause = null;
+        var user = new ServiceRequestHandler(f.Coordinator, monitor, ServiceAccess.User, ex => cause = ex);
+
+        await OneAsync(user, new KeepRequest(outcome.ConfirmToken!));
+
+        Assert.NotNull(cause);
+    }
+
+    [Fact]
+    public void Claim_FailsWhenAnotherProcessHoldsTheNameOfThePipe()
+    {
+        using var f = new Fixture();
+        using var monitor = new DropMonitor(() => new FakeSource());
+        var name = "NetLensTest" + Guid.NewGuid().ToString("N");
+        var handler = new ServiceRequestHandler(f.Coordinator, monitor, ServiceAccess.User);
+        var first = new ServicePipeServer(name, CurrentUserSecurity, handler);
+        var second = new ServicePipeServer(name, CurrentUserSecurity, handler);
+        first.Claim();
+
+        Assert.ThrowsAny<Exception>(second.Claim);
+    }
+
     // ---------- Drop monitor ----------
 
     [Fact]

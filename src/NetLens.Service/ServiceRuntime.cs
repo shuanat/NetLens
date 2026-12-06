@@ -29,10 +29,12 @@ internal sealed class ServiceRuntime : IDisposable
         var engine = new WfpEngine(new NativeWfpApi());
         var adapters = new IpHelperAdapterReader();
         var coordinator = new WfpTransactionCoordinator(engine, new WfpStateStore(ServiceSecurity.StatePath), TimeProvider.System, adapters.ReadAdapters);
-        var monitor = new DropMonitor(() => new WfpDropEventSource());
+        var monitor = new DropMonitor(() => new WfpDropEventSource(auditRecoveryFile: ServiceSecurity.AuditRecoveryPath));
         var runtime = new ServiceRuntime(engine, coordinator, monitor);
         try
         {
+            // A kill, a crash, or a power loss can end the service while the audit is on. The audit setting then comes back here.
+            PacketDropAuditScope.RecoverAfterCrash(new NativeAuditPolicy(), ServiceSecurity.AuditRecoveryPath);
             await coordinator.InitializeAsync().ConfigureAwait(false);
             runtime.Listen(ServiceSecurity.AdminPipeName, ServiceSecurity.CreateAdminPipeSecurity, ServiceAccess.Admin);
             runtime.Listen(ServiceSecurity.UserPipeName, ServiceSecurity.CreateUserPipeSecurity, ServiceAccess.User);
@@ -70,6 +72,11 @@ internal sealed class ServiceRuntime : IDisposable
 
     public void Dispose() => _stop.Dispose();
 
-    private void Listen(string name, Func<System.IO.Pipes.PipeSecurity> security, ServiceAccess access) =>
-        _servers.Add(new ServicePipeServer(name, security, new ServiceRequestHandler(_coordinator, _monitor, access)).RunAsync(_stop.Token));
+    private void Listen(string name, Func<System.IO.Pipes.PipeSecurity> security, ServiceAccess access)
+    {
+        var handler = new ServiceRequestHandler(_coordinator, _monitor, access, ex => ServiceLog.Write(ServiceSecurity.LogPath, "request on pipe " + name, ex));
+        var server = new ServicePipeServer(name, security, handler);
+        server.Claim(); // The start fails if another process already holds the name of the pipe.
+        _servers.Add(server.RunAsync(_stop.Token));
+    }
 }

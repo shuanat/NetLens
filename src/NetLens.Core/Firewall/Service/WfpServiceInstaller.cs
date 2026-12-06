@@ -38,6 +38,12 @@ public sealed class ElevatedServiceInstaller : IWfpServiceInstaller
             throw new FileNotFoundException("The service file is missing.", path);
         }
 
+        // The service runs as SYSTEM and loads files from this folder. A folder that normal users can change gives them SYSTEM rights.
+        if (argument == Install && ServiceSecurity.IsWritableByUsers(new DirectoryInfo(AppContext.BaseDirectory).GetAccessControl()))
+        {
+            throw new InvalidOperationException("Normal users can change the folder of the program. Move the program to a folder that only administrators can change, for example Program Files, and try again.");
+        }
+
         var info = new ProcessStartInfo(path, argument)
         {
             UseShellExecute = true,

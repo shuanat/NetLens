@@ -18,12 +18,15 @@ public sealed class ServiceRequestHandler
     private readonly WfpTransactionCoordinator _coordinator;
     private readonly DropMonitor _monitor;
     private readonly ServiceAccess _access;
+    private readonly Action<Exception>? _onError;
 
-    public ServiceRequestHandler(WfpTransactionCoordinator coordinator, DropMonitor monitor, ServiceAccess access)
+    /// <param name="onError">Gets the cause of a failure. The client gets only a short code.</param>
+    public ServiceRequestHandler(WfpTransactionCoordinator coordinator, DropMonitor monitor, ServiceAccess access, Action<Exception>? onError = null)
     {
         _coordinator = coordinator;
         _monitor = monitor;
         _access = access;
+        _onError = onError;
     }
 
     public async IAsyncEnumerable<ServiceMessage> HandleAsync(ServiceMessage request, [EnumeratorCancellation] CancellationToken cancellationToken)
@@ -74,9 +77,10 @@ public sealed class ServiceRequestHandler
         {
             throw;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
             // A native failure must not close the service. The client gets a short code and no details.
+            _onError?.Invoke(ex);
             return new ErrorResponse(ServiceErrors.Failed);
         }
     }

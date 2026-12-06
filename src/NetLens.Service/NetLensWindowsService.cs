@@ -16,7 +16,18 @@ internal sealed class NetLensWindowsService : ServiceBase
         AutoLog = false;
     }
 
-    protected override void OnStart(string[] args) => _runtime = ServiceRuntime.StartAsync().GetAwaiter().GetResult();
+    protected override void OnStart(string[] args)
+    {
+        try
+        {
+            _runtime = ServiceRuntime.StartAsync().GetAwaiter().GetResult();
+        }
+        catch (Exception ex)
+        {
+            ServiceLog.Write(ServiceSecurity.LogPath, "start of the service", ex);
+            throw;
+        }
+    }
 
     protected override void OnStop() => StopRuntime();
 
