@@ -21,6 +21,7 @@ internal static class ThemeManager
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NetLens", "theme.txt");
 
     private static ResourceDictionary? tokens;
+    private static TokenSet current;
 
     public static ThemeChoice Choice { get; private set; }
 
@@ -59,12 +60,21 @@ internal static class ThemeManager
         }
     }
 
-    // The app mode of Windows (light or dark) changes with the category General. The event comes on another thread.
+    // The event comes on another thread. Windows sends the category General for many settings, so apply only on a real change:
+    // General when the app mode of Windows (light or dark) gives a different token set,
+    // Color when the high contrast tokens must read the new system colors.
     private static void OnPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
     {
-        if (e.Category is UserPreferenceCategory.General or UserPreferenceCategory.Color or UserPreferenceCategory.VisualStyle)
+        if (e.Category is UserPreferenceCategory.General or UserPreferenceCategory.Color)
         {
-            Application.Current?.Dispatcher.BeginInvoke(Apply);
+            Application.Current?.Dispatcher.BeginInvoke(() =>
+            {
+                var set = ThemeRules.Resolve(Choice, SystemParameters.HighContrast, SystemUsesLightTheme());
+                if (set != current || (e.Category == UserPreferenceCategory.Color && set == TokenSet.HighContrast))
+                {
+                    Apply();
+                }
+            });
         }
     }
 
@@ -92,6 +102,7 @@ internal static class ThemeManager
 
         app.Resources.MergedDictionaries.Add(next);
         tokens = next;
+        current = set;
         foreach (var key in OverrideKeys)
         {
             app.Resources[key] = next[key];
