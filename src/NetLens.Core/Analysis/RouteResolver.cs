@@ -15,9 +15,13 @@ public sealed class RouteResolver(IRouteReader routes, IOsRouteLookup os)
     {
         ArgumentNullException.ThrowIfNull(destination);
 
+        // An IPv6 address with a scope (for example fe80::1%12) can go out only through the interface of its scope.
+        // IPAddress.ScopeId is not available for IPv4.
+        var scope = destination.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6 ? destination.ScopeId : 0;
         var candidates = routes.ReadRoutes()
             .Where(r => r.Destination.AddressFamily == destination.AddressFamily
-                     && PrefixMath.Covers(r.Destination, r.PrefixLength, destination))
+                     && PrefixMath.Covers(r.Destination, r.PrefixLength, destination)
+                     && (scope == 0 || r.InterfaceIndex == scope))
             .OrderByDescending(r => r.PrefixLength)
             .ThenBy(r => r.TotalMetric ?? uint.MaxValue)
             .ToList();

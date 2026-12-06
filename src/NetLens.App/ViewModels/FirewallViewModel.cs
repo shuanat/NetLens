@@ -18,6 +18,7 @@ public sealed class FirewallRuleRow(FirewallRule rule)
     public string Direction => Loc.Instance[Rule.Direction == FirewallDirection.Inbound ? "FwIn" : "FwOut"];
     public string Action => Loc.Instance[Rule.Action == FirewallAction.Block ? "FwBlock" : "FwAllow"];
     public bool Enabled => Rule.Enabled;
+    public Badge ActionBadge => Badge.Action(Rule.Action);
     public string Profiles => ProfileText(Rule.Profiles);
     public string Protocol => Rule.Protocol;
     public string LocalPorts => Join(Rule.LocalPorts);
@@ -54,6 +55,7 @@ public sealed class FirewallViewModel : ViewModelBase
     private int actionIndex;
     private int profileIndex;
     private bool enabledOnly;
+    private FirewallRuleRow? selected;
     private string? error;
     private readonly ISecurityCenterReader? securityCenter;
     private IReadOnlyList<string> thirdParty = [];
@@ -67,6 +69,11 @@ public sealed class FirewallViewModel : ViewModelBase
         RulesView = CollectionViewSource.GetDefaultView(Rows);
         RulesView.Filter = Matches;
         RefreshCommand = new RelayCommand(async () => { _ = await ReadAsync(); });
+        ClearFiltersCommand = new RelayCommand(() =>
+        {
+            ClearFilters();
+            return Task.CompletedTask;
+        });
         Loc.Instance.PropertyChanged += (_, _) =>
         {
             Rebuild();
@@ -113,6 +120,7 @@ public sealed class FirewallViewModel : ViewModelBase
     public ObservableCollection<string> ProfileLines { get; } = [];
     public ICollectionView RulesView { get; }
     public RelayCommand RefreshCommand { get; }
+    public RelayCommand ClearFiltersCommand { get; }
 
     public bool IsTabActive
     {
@@ -130,6 +138,41 @@ public sealed class FirewallViewModel : ViewModelBase
         }
     }
 
+    /// <summary>The rule that the user selected, or that a link from the packet path selected.</summary>
+    public FirewallRuleRow? Selected { get => selected; set => Set(ref selected, value); }
+
+    /// <summary>Selects a rule by its Id and clears the filters that hide it. Returns false if the rule is not in the list.</summary>
+    public bool Select(string ruleId)
+    {
+        var row = Rows.FirstOrDefault(r => r.Rule.Id == ruleId);
+        if (row is null)
+        {
+            return false;
+        }
+
+        if (!RulesView.Cast<object>().Contains(row))
+        {
+            ClearFilters();
+        }
+
+        Selected = row;
+        return true;
+    }
+
+    /// <summary>Clears the search text and the filters. The list shows all rules again.</summary>
+    public void ClearFilters()
+    {
+        search = string.Empty;
+        directionIndex = actionIndex = profileIndex = 0;
+        enabledOnly = false;
+        foreach (var name in new[] { nameof(Search), nameof(DirectionIndex), nameof(ActionIndex), nameof(ProfileIndex), nameof(EnabledOnly) })
+        {
+            OnPropertyChanged(name);
+        }
+
+        Apply();
+    }
+
     public string Search { get => search; set { if (Set(ref search, value)) { Apply(); } } }
     public int DirectionIndex { get => directionIndex; set { if (Set(ref directionIndex, value)) { Apply(); } } }
     public int ActionIndex { get => actionIndex; set { if (Set(ref actionIndex, value)) { Apply(); } } }
@@ -141,6 +184,9 @@ public sealed class FirewallViewModel : ViewModelBase
     public bool HasError => error is not null;
     public string CountText => Loc.Format("FwCount", RulesView.Cast<object>().Count(), Rows.Count);
     public bool IsLoaded => data is not null;
+
+    /// <summary>True if the read worked, there are rules, and the filters hide all of them.</summary>
+    public bool IsFilteredEmpty => data is not null && Rows.Count > 0 && !RulesView.Cast<object>().Any();
 
     /// <summary>The rules for the packet panel. Gives the last read when it is fresh, else reads again. Null when the read fails.</summary>
     public Task<FirewallSnapshot?> GetSnapshotAsync() =>
@@ -192,11 +238,14 @@ public sealed class FirewallViewModel : ViewModelBase
             return;
         }
 
+        var keep = selected?.Rule.Id;
         Rows.Clear();
         foreach (var rule in data.Rules.OrderBy(r => r.DisplayName, StringComparer.CurrentCultureIgnoreCase))
         {
             Rows.Add(new FirewallRuleRow(rule));
         }
+
+        Selected = keep is null ? null : Rows.FirstOrDefault(r => r.Rule.Id == keep);
 
         ProfileLines.Clear();
         foreach (var p in data.Profiles)
@@ -222,6 +271,7 @@ public sealed class FirewallViewModel : ViewModelBase
     {
         RulesView.Refresh();
         OnPropertyChanged(nameof(CountText));
+        OnPropertyChanged(nameof(IsFilteredEmpty));
         OnPropertyChanged(nameof(IsLoaded));
         OnPropertyChanged(nameof(IsLoading));
     }

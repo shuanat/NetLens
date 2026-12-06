@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -29,6 +30,11 @@ public partial class MainWindow : Window, IChangeDialogs, IWfpDialogs
             PickSavePath = PickSavePath,
         };
         vm.PacketPath.PickProgramPath = PickProgramPath;
+        vm.PacketPath.ProgramFieldRequested += (_, _) =>
+        {
+            PacketProgram.Focus();
+            PacketProgram.SelectAll();
+        };
         try
         {
             events.Start();
@@ -123,7 +129,15 @@ public partial class MainWindow : Window, IChangeDialogs, IWfpDialogs
                 ViewModel.Omnibox.ClearCommand.Execute(null);
                 break;
             case Key.I when ctrl && HasInspector(nav.SelectedPage.Id):
-                ViewModel.ToggleInspector();
+                if (ViewModel.IsInspectorOpen)
+                {
+                    CloseInspector();
+                }
+                else
+                {
+                    ViewModel.IsInspectorOpen = true;
+                }
+
                 break;
             case Key.Enter when modifiers == ModifierKeys.None && (AdapterCards.IsKeyboardFocusWithin || AdaptersGrid.IsKeyboardFocusWithin || RoutesGrid.IsKeyboardFocusWithin):
                 // Enter in a table opens the inspector for the row. It does not move to the next row.
@@ -146,6 +160,26 @@ public partial class MainWindow : Window, IChangeDialogs, IWfpDialogs
             return;
         }
 
+        CloseInspector();
+        e.Handled = true;
+    }
+
+    private void OnCloseInspector(object sender, RoutedEventArgs e) => CloseInspector();
+
+    // A button with a menu: the click opens the menu under the button.
+    private void OnOpenMoreMenu(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { ContextMenu: { } menu } button)
+        {
+            menu.PlacementTarget = button;
+            menu.Placement = PlacementMode.Bottom;
+            menu.IsOpen = true;
+        }
+    }
+
+    // Esc, Ctrl+I, and the close button close the inspector in the same way.
+    private void CloseInspector()
+    {
         var hadFocus = InspectorOf(ViewModel.Navigation.SelectedPage.Id)?.IsKeyboardFocusWithin == true;
         ViewModel.IsInspectorOpen = false;
         if (hadFocus)
@@ -154,8 +188,6 @@ public partial class MainWindow : Window, IChangeDialogs, IWfpDialogs
             Control list = ViewModel.Navigation.SelectedPage.Id == PageId.Routes ? RoutesGrid : ViewModel.ShowCards ? AdapterCards : AdaptersGrid;
             list.Focus();
         }
-
-        e.Handled = true;
     }
 
     private Controls.Region? InspectorOf(PageId page) => page switch
@@ -235,7 +267,11 @@ public partial class MainWindow : Window, IChangeDialogs, IWfpDialogs
         return null;
     }
 
-    private void OnSizeChanged(object sender, SizeChangedEventArgs e) => ViewModel.Navigation.OnWidthChanged(e.NewSize.Width);
+    private void OnSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        ViewModel.Navigation.OnWidthChanged(e.NewSize.Width);
+        ViewModel.PacketPath.IsVertical = e.NewSize.Width < 1100;
+    }
 
     private void OnDeactivated(object? sender, EventArgs e) => ViewModel.Health.IsFindingsOpen = false;
 

@@ -29,6 +29,8 @@ public sealed class NeighborsViewModel : ViewModelBase
     private string filter = string.Empty;
     private string? error;
     private bool loaded;
+    private NeighborRow? selected;
+    private (ulong Luid, System.Net.IPAddress Address)? wanted;
 
     public NeighborsViewModel(INeighborReader reader, Func<IReadOnlyDictionary<ulong, string>> adapterNames)
     {
@@ -42,6 +44,45 @@ public sealed class NeighborsViewModel : ViewModelBase
     }
 
     public ObservableCollection<NeighborRow> Rows { get; } = [];
+
+    /// <summary>The entry that the user selected, or that a link from the packet path selected.</summary>
+    public NeighborRow? Selected { get => selected; set => Set(ref selected, value); }
+
+    /// <summary>
+    /// Selects the entry of a next hop. The sub-tab can still read its rows, so the key waits for the read.
+    /// Does nothing if the entry does not exist.
+    /// </summary>
+    public void Select(ulong luid, System.Net.IPAddress address)
+    {
+        wanted = (luid, address);
+        ApplyWanted();
+    }
+
+    private void ApplyWanted()
+    {
+        if (wanted is not { } w)
+        {
+            return;
+        }
+
+        // Compare the address bytes. A link-local address can have a scope on one side and none on the other.
+        var wantedBytes = w.Address.GetAddressBytes();
+        var row = Rows.FirstOrDefault(r => r.Entry.InterfaceLuid == w.Luid && r.Entry.Address.GetAddressBytes().AsSpan().SequenceEqual(wantedBytes));
+        if (row is null && Rows.Count == 0)
+        {
+            return; // The read did not finish. The key stays.
+        }
+
+        wanted = null;
+        if (row is not null)
+        {
+            filter = string.Empty;
+            OnPropertyChanged(nameof(Filter));
+            View.Refresh();
+            OnPropertyChanged(nameof(CountText));
+            Selected = row;
+        }
+    }
     public ICollectionView View { get; }
     public RelayCommand RefreshCommand { get; }
 
@@ -69,6 +110,8 @@ public sealed class NeighborsViewModel : ViewModelBase
         }
 
         loaded = false;
+        wanted = null;
+        Selected = null;
         Rows.Clear();
         View.Refresh();
         OnPropertyChanged(nameof(CountText));
@@ -96,9 +139,11 @@ public sealed class NeighborsViewModel : ViewModelBase
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             Error = Loc.Instance.Translate(Core.Msg.Of("B.Neighbors", ex.Message));
+            wanted = null;
         }
 
         View.Refresh();
         OnPropertyChanged(nameof(CountText));
+        ApplyWanted();
     }
 }

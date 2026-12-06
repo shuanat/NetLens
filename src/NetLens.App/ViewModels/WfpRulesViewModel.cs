@@ -25,7 +25,7 @@ public interface IWfpDialogs
     bool Confirm(string titleKey, string text);
 }
 
-public sealed class WfpRuleRow(WfpRule rule, IReadOnlyDictionary<ulong, string> adapterNames)
+public sealed class WfpRuleRow(WfpRule rule, IReadOnlyDictionary<ulong, string> adapterNames, bool inTrial = false)
 {
     public WfpRule Rule { get; } = rule;
 
@@ -33,6 +33,9 @@ public sealed class WfpRuleRow(WfpRule rule, IReadOnlyDictionary<ulong, string> 
     public string Direction => Loc.Instance[Rule.Direction == FirewallDirection.Inbound ? "FwIn" : "FwOut"];
     public string Action => Loc.Instance[Rule.Action == FirewallAction.Block ? "FwBlock" : "FwAllow"];
     public bool Enabled => Rule.Enabled;
+
+    /// <summary>The action. The Trial badge also shows while the rule is in a trial.</summary>
+    public IReadOnlyList<Badge> Badges => inTrial ? [Badge.Action(Rule.Action), Badge.Trial()] : [Badge.Action(Rule.Action)];
 
     public string Protocol => Rule.Protocol switch
     {
@@ -82,6 +85,7 @@ public sealed class WfpRulesViewModel : ViewModelBase, IDisposable
     private string resultText = string.Empty;
     private bool resultIsWarning;
     private bool ticking;
+    private HashSet<Guid> trialRuleIds = [];
 
     public WfpRulesViewModel(WfpServiceClient client, WfpTrialController trial, IWfpServiceInstaller installer, Func<IReadOnlyList<AdapterInfo>> adapters)
     {
@@ -151,8 +155,13 @@ public sealed class WfpRulesViewModel : ViewModelBase, IDisposable
     /// <summary>The state of the service after the last read. The health strip shows it.</summary>
     public WfpServiceState State => state;
 
+    public Badge ServiceBadge => Badge.Service(state);
+
+    /// <summary>The Trial badge of the page. It shows while a trial runs, also a trial of another window.</summary>
+    public IReadOnlyList<Badge> TrialPageBadge => bannerVisible ? [Badge.Trial()] : [];
+
     public bool IsRunning => state == WfpServiceState.Running;
-    public bool BannerVisible { get => bannerVisible; private set => Set(ref bannerVisible, value); }
+    public bool BannerVisible { get => bannerVisible; private set { if (Set(ref bannerVisible, value)) { OnPropertyChanged(nameof(TrialPageBadge)); } } }
     public string BannerText { get => bannerText; private set => Set(ref bannerText, value); }
 
     /// <summary>The seconds to the end of the trial. The banner zone uses it for the screen reader.</summary>
@@ -193,16 +202,23 @@ public sealed class WfpRulesViewModel : ViewModelBase, IDisposable
     {
         var names = adapters().GroupBy(a => a.InterfaceLuid).ToDictionary(g => g.Key, g => g.First().Name);
         var keep = selected?.Rule.Id;
+        if (!trial.IsActive)
+        {
+            trialRuleIds = [];
+        }
+
         Rows.Clear();
         foreach (var rule in rules.OrderBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase))
         {
-            Rows.Add(new WfpRuleRow(rule, names));
+            Rows.Add(new WfpRuleRow(rule, names, trialRuleIds.Contains(rule.Id)));
         }
 
         Selected = keep is { } id ? Rows.FirstOrDefault(r => r.Rule.Id == id) : null;
         OnPropertyChanged(nameof(StatusText));
         OnPropertyChanged(nameof(IsRunning));
         OnPropertyChanged(nameof(State));
+        OnPropertyChanged(nameof(ServiceBadge));
+        OnPropertyChanged(nameof(TrialPageBadge));
         RaiseAll();
     }
 
@@ -275,6 +291,7 @@ public sealed class WfpRulesViewModel : ViewModelBase, IDisposable
             switch (start.Outcome)
             {
                 case TrialStartOutcome.Started:
+                    trialRuleIds = [.. operations.OfType<AddWfpRule>().Select(o => o.Rule.Id), .. operations.OfType<ToggleWfpRule>().Select(o => o.RuleId)];
                     Report(string.Empty, warning: false);
                     UpdateBanner();
                     BannerVisible = true;

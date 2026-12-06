@@ -14,6 +14,7 @@ public sealed class JournalRow(JournalEntry entry)
     public string Operation => entry.Operation;
     public string Snapshot => entry.SnapshotBeforeId ?? string.Empty;
     public string Error => Loc.Instance.TranslateStored(entry.Error);
+    public Badge ResultBadge => Badge.Journal(entry.Status, Status);
 
     public string Status => Loc.Instance[entry.Status switch
     {

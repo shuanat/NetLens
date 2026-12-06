@@ -88,7 +88,7 @@ public sealed class NetworkMapCanvas : Canvas
                 Width = BoxWidth,
                 Height = BoxHeight,
                 CornerRadius = new CornerRadius(4),
-                BorderThickness = new Thickness(node.HasWarning ? 3 : 1),
+                BorderThickness = new Thickness(node.HasWarning ? 2 : 1),
                 ToolTip = node.Label,
             };
             box.SetResourceReference(Border.BackgroundProperty, FillKey(node));
@@ -102,7 +102,28 @@ public sealed class NetworkMapCanvas : Canvas
                 Margin = new Thickness(4, 0, 4, 0),
             };
             text.SetResourceReference(TextBlock.ForegroundProperty, "Map.Text");
-            box.Child = text;
+            if (node.HasWarning)
+            {
+                // The border color is not the only sign of a warning. The Warning icon stands before the label.
+                var icon = new TextBlock
+                {
+                    Text = "",
+                    FontSize = 12,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(6, 0, 0, 0),
+                    FontFamily = TryFindResource("IconFont") as FontFamily ?? new FontFamily("Segoe MDL2 Assets"),
+                };
+                icon.SetResourceReference(TextBlock.ForegroundProperty, "Map.Text");
+                var row = new DockPanel();
+                DockPanel.SetDock(icon, Dock.Left);
+                row.Children.Add(icon);
+                row.Children.Add(text);
+                box.Child = row;
+            }
+            else
+            {
+                box.Child = text;
+            }
             SetLeft(box, center.X - (BoxWidth / 2));
             SetTop(box, center.Y - (BoxHeight / 2));
             Children.Add(box);

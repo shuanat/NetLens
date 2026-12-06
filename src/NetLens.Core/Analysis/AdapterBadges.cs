@@ -25,6 +25,9 @@ public enum BadgeTone
     Critical,
     Info,
     Accent,
+
+    /// <summary>A neutral outline, for a value that is an estimate.</summary>
+    Outline,
 }
 
 /// <summary>One badge of an adapter.</summary>

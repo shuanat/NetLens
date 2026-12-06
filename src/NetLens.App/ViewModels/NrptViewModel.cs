@@ -30,6 +30,8 @@ public sealed class NrptViewModel : ViewModelBase
     private string? error;
     private bool loaded;
     private bool requested;
+    private NrptRow? selected;
+    private string? wanted;
 
     public NrptViewModel(INrptReader reader)
     {
@@ -38,6 +40,27 @@ public sealed class NrptViewModel : ViewModelBase
     }
 
     public ObservableCollection<NrptRow> Rows { get; } = [];
+
+    /// <summary>The rule that the user selected, or that a link from the packet path selected.</summary>
+    public NrptRow? Selected { get => selected; set => Set(ref selected, value); }
+
+    /// <summary>Selects a rule by its name. The sub-tab can still read its rows, so the name waits for the read.</summary>
+    public void Select(string ruleName)
+    {
+        wanted = ruleName;
+        ApplyWanted();
+    }
+
+    private void ApplyWanted()
+    {
+        if (wanted is not { } name || Rows.Count == 0)
+        {
+            return; // The read did not finish. The name stays.
+        }
+
+        wanted = null;
+        Selected = Rows.FirstOrDefault(r => r.Rule.Name == name);
+    }
     public RelayCommand RefreshCommand { get; }
     public string? Error { get => error; private set { if (Set(ref error, value)) { OnPropertyChanged(nameof(HasError)); } } }
     public bool HasError => error is not null;
@@ -62,6 +85,8 @@ public sealed class NrptViewModel : ViewModelBase
 
         requested = false;
         loaded = false;
+        wanted = null;
+        Selected = null;
         Rows.Clear();
         OnPropertyChanged(nameof(IsEmpty));
     }
@@ -96,6 +121,7 @@ public sealed class NrptViewModel : ViewModelBase
 
         loaded = requested; // A read for the packet panel does not show the empty state on a closed sub-tab.
         OnPropertyChanged(nameof(IsEmpty));
+        ApplyWanted();
         return rules;
     }
 }

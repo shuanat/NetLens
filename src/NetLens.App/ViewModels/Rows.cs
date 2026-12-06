@@ -28,7 +28,8 @@ public sealed class AdapterRow
     public string Name => Info.Name;
     public string Description => Info.Description;
     public uint Index => Info.InterfaceIndex;
-    public string Status => Info.Status;
+    // The OS gives the state as an English word. A word that has no resource stays as it is.
+    public string Status => Loc.Instance["AdapterStatus" + Info.Status] is var text && text != "AdapterStatus" + Info.Status ? text : Info.Status;
     public string Category { get; }
     public string Mac => Info.MacAddress;
     public double SpeedMbps => Info.TransmitSpeedBps / 1_000_000d;

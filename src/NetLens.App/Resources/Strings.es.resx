@@ -46,10 +46,6 @@
   <data name="DestinationAddress" xml:space="preserve"><value>Dirección de destino:</value></data>
   <data name="Check" xml:space="preserve"><value>Comprobar</value></data>
   <data name="PacketNote" xml:space="preserve"><value>El programa muestra la ruta IP. También da una estimación para las reglas del cortafuegos y las reglas NRPT. Otros filtros pueden cambiar el resultado real.</value></data>
-  <data name="RouteLabel" xml:space="preserve"><value>Ruta:</value></data>
-  <data name="AdapterLabel" xml:space="preserve"><value>Adaptador:</value></data>
-  <data name="SourceIp" xml:space="preserve"><value>IP de origen:</value></data>
-  <data name="CandidatesHeader" xml:space="preserve"><value>Rutas candidatas (la ruta que eligió Windows está resaltada):</value></data>
   <data name="StatusNoData" xml:space="preserve"><value>Aún no hay datos. Haga clic en «Actualizar».</value></data>
   <data name="StatusReading" xml:space="preserve"><value>Leyendo datos de red…</value></data>
   <data name="StatusSnapshot" xml:space="preserve"><value>Instantánea: {0:T}, adaptadores {1}, rutas {2}</value></data>
@@ -61,9 +57,6 @@
   <data name="PacketIface" xml:space="preserve"><value>{0} (índice {1})</value></data>
   <data name="PacketIfaceOnly" xml:space="preserve"><value>adaptador {0}</value></data>
   <data name="PacketOnLink" xml:space="preserve"><value>directo (en el vínculo)</value></data>
-  <data name="PacketVia" xml:space="preserve"><value>{0} a través de {1}</value></data>
-  <data name="PacketNoRoute" xml:space="preserve"><value>Ruta no encontrada</value></data>
-  <data name="PacketNotInTable" xml:space="preserve"><value>El sistema eligió una ruta que no está en la tabla</value></data>
   <data name="AddRoute" xml:space="preserve"><value>Añadir ruta…</value></data>
   <data name="DeleteRoute" xml:space="preserve"><value>Eliminar ruta</value></data>
   <data name="ChangeRouteMetric" xml:space="preserve"><value>Cambiar métrica de ruta…</value></data>
@@ -281,19 +274,9 @@
   <data name="PktDomain" xml:space="preserve"><value>Nombre de dominio (para NRPT)</value></data>
   <data name="PktProgram" xml:space="preserve"><value>Programa (.exe)</value></data>
   <data name="PktBrowse" xml:space="preserve"><value>Examinar…</value></data>
-  <data name="PktFwHeader" xml:space="preserve"><value>Estimación del cortafuegos</value></data>
-  <data name="PktFwAllowed" xml:space="preserve"><value>Permitido</value></data>
-  <data name="PktFwBlocked" xml:space="preserve"><value>Bloqueado</value></data>
   <data name="PktFwUnknown" xml:space="preserve"><value>No se puede decidir</value></data>
   <data name="PktFwDefault" xml:space="preserve"><value>Ninguna regla decide. Se aplica la acción predeterminada del perfil.</value></data>
-  <data name="PktEstimateTag" xml:space="preserve"><value>(estimación)</value></data>
   <data name="PktEstimateNote" xml:space="preserve"><value>Esto es una estimación. La directiva de grupo, otros filtros y el software de seguridad pueden cambiar el resultado real.</value></data>
-  <data name="PktFwUnavailable" xml:space="preserve"><value>El programa no puede leer el cortafuegos. Vea la pestaña Cortafuegos.</value></data>
-  <data name="PktNrptHeader" xml:space="preserve"><value>Estimación NRPT</value></data>
-  <data name="PktNrptNone" xml:space="preserve"><value>Ninguna regla NRPT coincide con este nombre. La consulta usa los servidores DNS del adaptador.</value></data>
-  <data name="PktNrptMatch" xml:space="preserve"><value>La regla para {0} envía la consulta a: {1}</value></data>
-  <data name="PktNrptExempt" xml:space="preserve"><value>La regla para {0} es una excepción. La consulta usa los servidores DNS del adaptador.</value></data>
-  <data name="PktNrptUnavailable" xml:space="preserve"><value>El programa no puede leer las reglas NRPT. Vea la pestaña NRPT.</value></data>
   <data name="PktPortBad" xml:space="preserve"><value>«{0}» no es un puerto. Use un número de 1 a 65535.</value></data>
   <data name="FilterPrograms" xml:space="preserve"><value>Programas (*.exe)|*.exe|Todos los archivos (*.*)|*.*</value></data>
   <data name="FwSearch" xml:space="preserve"><value>Buscar</value></data>
@@ -344,7 +327,7 @@
   <data name="NrServers" xml:space="preserve"><value>Servidores DNS</value></data>
   <data name="NrDa" xml:space="preserve"><value>Direct Access</value></data>
   <data name="NrNone" xml:space="preserve"><value>Este equipo no tiene reglas NRPT.</value></data>
-  <data name="MapNote" xml:space="preserve"><value>Adaptadores activos, sus subredes y sus puertas de enlace. Un borde rojo marca un adaptador con advertencia.</value></data>
+  <data name="MapNote" xml:space="preserve"><value>Adaptadores activos, sus subredes y sus puertas de enlace. Un borde rojo y un icono de advertencia marcan un adaptador con una advertencia.</value></data>
   <data name="ProfilesHeader" xml:space="preserve"><value>Perfiles de red</value></data>
   <data name="ProfileCreate" xml:space="preserve"><value>Guardar el estado actual…</value></data>
   <data name="ProfileApply" xml:space="preserve"><value>Aplicar…</value></data>
@@ -400,7 +383,7 @@
   <data name="WfpToggle" xml:space="preserve"><value>Activar o desactivar</value></data>
   <data name="WfpDelete" xml:space="preserve"><value>Eliminar regla</value></data>
   <data name="WfpRemoveAll" xml:space="preserve"><value>Eliminar todas las reglas de NetLens</value></data>
-  <data name="WfpEmpty" xml:space="preserve"><value>NetLens no tiene reglas de firewall. Haga clic en «Añadir regla».</value></data>
+  <data name="WfpEmpty" xml:space="preserve"><value>NetLens no tiene reglas. Añada una regla para bloquear o permitir el tráfico de un programa, una dirección o un puerto.</value></data>
   <data name="WfpInputError" xml:space="preserve"><value>La regla no es válida: {0}</value></data>
   <data name="WfpNoteCritical" xml:space="preserve"><value>Las reglas críticas de permiso siempre siguen vigentes: loopback, DHCP, los servidores DNS de los adaptadores, RDP entrante e ICMPv6. No se pueden desactivar.</value></data>
   <data name="WfpNoteKeep" xml:space="preserve"><value>Durante la prueba solo se aplican las reglas nuevas y activadas. Una eliminación o desactivación solo surte efecto después de hacer clic en «Conservar el cambio».</value></data>
@@ -565,4 +548,79 @@
   <data name="OpenAdapterTip" xml:space="preserve"><value>Abrir el adaptador</value></data>
   <data name="StatusCopied" xml:space="preserve"><value>NetLens copió los datos del adaptador al portapapeles.</value></data>
   <data name="StatusCopyFailed" xml:space="preserve"><value>NetLens no pudo copiar los datos: {0}</value></data>
+  <data name="PathSource" xml:space="preserve"><value>Origen</value></data>
+  <data name="PathAdapter" xml:space="preserve"><value>Adaptador</value></data>
+  <data name="PathRoute" xml:space="preserve"><value>Ruta</value></data>
+  <data name="PathNextHop" xml:space="preserve"><value>Siguiente salto</value></data>
+  <data name="PathFirewall" xml:space="preserve"><value>Cortafuegos</value></data>
+  <data name="PathDestination" xml:space="preserve"><value>Destino</value></data>
+  <data name="PathName" xml:space="preserve"><value>Nombre</value></data>
+  <data name="PathDnsRule" xml:space="preserve"><value>Regla DNS</value></data>
+  <data name="PathEstimateRoute" xml:space="preserve"><value>Ruta (estimación de NetLens)</value></data>
+  <data name="PathNotAvailable" xml:space="preserve"><value>No disponible</value></data>
+  <data name="PathGapNoRoute" xml:space="preserve"><value>Windows no tiene una ruta a esta dirección.</value></data>
+  <data name="PathGapNotInTable" xml:space="preserve"><value>La ruta no está en la tabla que leyó NetLens.</value></data>
+  <data name="PathGapRouteLookup" xml:space="preserve"><value>La búsqueda de ruta falló.</value></data>
+  <data name="PathGapFirewall" xml:space="preserve"><value>NetLens no puede leer las reglas del cortafuegos.</value></data>
+  <data name="PathGapDns" xml:space="preserve"><value>NetLens no puede leer las reglas DNS (NRPT).</value></data>
+  <data name="PathAnyProgram" xml:space="preserve"><value>Cualquier programa</value></data>
+  <data name="PathIndex" xml:space="preserve"><value>Interfaz {0}</value></data>
+  <data name="PathMetrics" xml:space="preserve"><value>Ruta {0} + interfaz {1} = total {2}</value></data>
+  <data name="PathOnLink" xml:space="preserve"><value>En el enlace (directo)</value></data>
+  <data name="PathCandidates" xml:space="preserve"><value>Todas las rutas candidatas ({0})</value></data>
+  <data name="PathFwReasons" xml:space="preserve"><value>Motivos de la estimación del cortafuegos</value></data>
+  <data name="PathSpoken" xml:space="preserve"><value>Ruta del paquete: {0}.</value></data>
+  <data name="PathSpokenMissing" xml:space="preserve"><value>{0} no disponible: {1}</value></data>
+  <data name="PathSpokenProgram" xml:space="preserve"><value>programa {0}</value></data>
+  <data name="PathSpokenRoute" xml:space="preserve"><value>ruta {0}</value></data>
+  <data name="PathSpokenEstimate" xml:space="preserve"><value>estimación de NetLens: ruta {0}</value></data>
+  <data name="PathSpokenOnLink" xml:space="preserve"><value>siguiente salto en el enlace</value></data>
+  <data name="PathSpokenGateway" xml:space="preserve"><value>puerta de enlace {0}</value></data>
+  <data name="PathSpokenFirewall" xml:space="preserve"><value>cortafuegos {0} (estimación)</value></data>
+  <data name="PathSpokenPort" xml:space="preserve"><value>destino {0} puerto {1}</value></data>
+  <data name="PathSpokenDestination" xml:space="preserve"><value>destino {0}</value></data>
+  <data name="PathSpokenName" xml:space="preserve"><value>nombre {0}</value></data>
+  <data name="PathSpokenDns" xml:space="preserve"><value>regla DNS {0}</value></data>
+  <data name="PathDisagree" xml:space="preserve"><value>La estimación de NetLens y la decisión de Windows no coinciden.</value></data>
+  <data name="PathDnsNote" xml:space="preserve"><value>Una regla DNS cambia adónde va el nombre.</value></data>
+  <data name="PathDnsExempt" xml:space="preserve"><value>Excepción: se usan los servidores DNS del adaptador.</value></data>
+  <data name="PathCopy" xml:space="preserve"><value>Copiar ruta</value></data>
+  <data name="PathCopyTip" xml:space="preserve"><value>Copia la ruta como texto.</value></data>
+  <data name="PathNotRun" xml:space="preserve"><value>Escriba una dirección en el cuadro de arriba y haga clic en Comprobar. Ejemplo: 1.1.1.1 o 192.168.1.1:443</value></data>
+  <data name="PathChainName" xml:space="preserve"><value>Ruta del paquete</value></data>
+  <data name="BadgeEstimate" xml:space="preserve"><value>Estimación</value></data>
+  <data name="BadgeTrial" xml:space="preserve"><value>Prueba</value></data>
+  <data name="TipBadgeAllow" xml:space="preserve"><value>Esta regla permite el tráfico.</value></data>
+  <data name="TipBadgeBlock" xml:space="preserve"><value>Esta regla bloquea el tráfico.</value></data>
+  <data name="TipBadgeVerdictAllow" xml:space="preserve"><value>NetLens estima que el cortafuegos permite este paquete.</value></data>
+  <data name="TipBadgeVerdictBlock" xml:space="preserve"><value>NetLens estima que el cortafuegos bloquea este paquete.</value></data>
+  <data name="TipBadgeVerdictUnknown" xml:space="preserve"><value>NetLens no puede decidir. Una regla tiene una condición que NetLens no puede comprobar.</value></data>
+  <data name="TipBadgeEstimate" xml:space="preserve"><value>Esta es una estimación de NetLens. La directiva de grupo, otros filtros y el software de seguridad pueden cambiar el resultado real.</value></data>
+  <data name="TipBadgeTrial" xml:space="preserve"><value>La regla está en prueba. Desaparece si no la conserva antes de que termine el tiempo.</value></data>
+  <data name="TipBadgeService" xml:space="preserve"><value>El estado del servicio de NetLens. El servicio aplica las reglas de cortafuegos de NetLens.</value></data>
+  <data name="TipJournalDone" xml:space="preserve"><value>El cambio se aplicó.</value></data>
+  <data name="TipJournalRolledBack" xml:space="preserve"><value>El cambio se revirtió.</value></data>
+  <data name="TipJournalFailed" xml:space="preserve"><value>El cambio falló.</value></data>
+  <data name="ProbeSends" xml:space="preserve"><value>Las sondas envían paquetes ping a los hosts de la lista.</value></data>
+  <data name="FwNoMatch" xml:space="preserve"><value>Ninguna regla coincide con el filtro.</value></data>
+  <data name="FwClearFilter" xml:space="preserve"><value>Borrar el filtro</value></data>
+  <data name="JournalEmpty" xml:space="preserve"><value>El diario no tiene entradas. Aquí aparece cada cambio que hace NetLens.</value></data>
+  <data name="MapLegendPhysical" xml:space="preserve"><value>Adaptador de red</value></data>
+  <data name="MapLegendOther" xml:space="preserve"><value>Otro adaptador</value></data>
+  <data name="MapLegendHost" xml:space="preserve"><value>Este equipo</value></data>
+  <data name="MapLegendSubnet" xml:space="preserve"><value>Subred o puerta de enlace</value></data>
+  <data name="MapLegendWarning" xml:space="preserve"><value>Adaptador con una advertencia</value></data>
+  <data name="FamilyAll" xml:space="preserve"><value>Todas</value></data>
+  <data name="AdapterStatusUp" xml:space="preserve"><value>Activo</value></data>
+  <data name="AdapterStatusDown" xml:space="preserve"><value>Inactivo</value></data>
+  <data name="AdapterStatusDormant" xml:space="preserve"><value>En reposo</value></data>
+  <data name="AdapterStatusNotPresent" xml:space="preserve"><value>No presente</value></data>
+  <data name="AdapterStatusLowerLayerDown" xml:space="preserve"><value>Capa inferior inactiva</value></data>
+  <data name="AdapterStatusTesting" xml:space="preserve"><value>Prueba</value></data>
+  <data name="AdapterStatusUnknown" xml:space="preserve"><value>Desconocido</value></data>
+  <data name="SnapshotsEmpty" xml:space="preserve"><value>Aún no hay instantáneas. NetLens guarda una antes de cada cambio.</value></data>
+  <data name="ProfilesEmpty" xml:space="preserve"><value>No hay perfiles guardados. Use el botón de arriba para guardar el estado actual.</value></data>
+  <data name="ListEmpty" xml:space="preserve"><value>No hay entradas que mostrar.</value></data>
+  <data name="WfpWhyAdd" xml:space="preserve"><value>El servicio de NetLens debe estar en ejecución, y no puede haber una prueba activa.</value></data>
+  <data name="WfpWhyRule" xml:space="preserve"><value>Seleccione primero una regla. El servicio de NetLens debe estar en ejecución, y no puede haber una prueba activa.</value></data>
 </root>

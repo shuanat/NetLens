@@ -51,7 +51,12 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         Firewall = new FirewallViewModel(firewallReader, securityCenter: new CimSecurityCenterReader());
         Neighbors = new NeighborsViewModel(neighborReader, () => adapterNames);
         Nrpt = new NrptViewModel(nrptReader);
-        PacketPath = new PacketPathViewModel(routeReader, osLookup, () => adapterNames, () => snapshot, Firewall.GetSnapshotAsync, Nrpt.GetRulesAsync);
+        PacketPath = new PacketPathViewModel(
+            routeReader, osLookup, () => adapterNames, luid => Adapters.FirstOrDefault(a => a.Info.InterfaceLuid == luid), () => snapshot,
+            Firewall.GetSnapshotAsync, Nrpt.GetRulesAsync)
+        {
+            OpenNode = OpenPathNode,
+        };
         AdapterChoices.Add(new AdapterChoice(null, Loc.Instance["AllAdapters"]));
         selectedAdapterChoice = AdapterChoices[0];
         AdaptersView = CollectionViewSource.GetDefaultView(Adapters);
@@ -141,7 +146,6 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
             events.Changed += refreshThrottle.Request;
         }
 
-        CloseInspectorCommand = Sync(() => IsInspectorOpen = false);
         CopyAdapterCommand = Sync(CopyAdapter);
         OpenRouteAdapterCommand = Sync(() =>
         {
@@ -312,7 +316,6 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         }
     }
 
-    public RelayCommand CloseInspectorCommand { get; }
     public RelayCommand CopyAdapterCommand { get; }
     public RelayCommand OpenRouteAdapterCommand { get; }
     public RelayCommand CheckRouteCommand { get; }
@@ -413,9 +416,6 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         }
     }
 
-    /// <summary>Ctrl+I: opens or closes the inspector of the Adapters and Routes pages.</summary>
-    public void ToggleInspector() => IsInspectorOpen = !IsInspectorOpen;
-
     private void RaiseRouteInspector()
     {
         foreach (var name in new[] { nameof(RouteInspectorVisible), nameof(SelectedRouteNextHop), nameof(SelectedRouteProtocol), nameof(SelectedRouteStore), nameof(SelectedRouteWhy) })
@@ -506,6 +506,56 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         }
 
         SelectedAdapter = row;
+    }
+
+    /// <summary>Opens the page of a node of the packet path and selects the item of the node.</summary>
+    private void OpenPathNode(PathNode node)
+    {
+        switch (node.Step)
+        {
+            case PathStep.Adapter when node.InterfaceLuid is { } luid:
+                ShowAdapter(luid);
+                break;
+            case PathStep.Route when node.Route is { } route:
+                ShowRoute(route);
+                break;
+            case PathStep.NextHop when node.Address is { } hop && node.InterfaceLuid is { } hopLuid:
+                Navigation.Open(PageId.Neighbors);
+                Neighbors.Select(hopLuid, hop);
+                break;
+            case PathStep.Firewall:
+                Navigation.Open(PageId.WindowsFirewall);
+                if (node.Firewall?.Rule is { } rule)
+                {
+                    Firewall.Select(rule.Id);
+                }
+
+                break;
+            case PathStep.DnsRule when node.DnsRule is { } match:
+                Navigation.Open(PageId.Nrpt);
+                Nrpt.Select(match.Rule.Name);
+                break;
+        }
+    }
+
+    /// <summary>Opens Routes and selects the route. It clears a filter that hides the route.</summary>
+    private void ShowRoute(RouteEntry route)
+    {
+        Navigation.Open(PageId.Routes);
+        var row = Routes.FirstOrDefault(r => r.Route.IsSameRoute(route));
+        if (row is null)
+        {
+            return;
+        }
+
+        if (!RoutesView.Cast<object>().Contains(row))
+        {
+            RouteFilterText = string.Empty;
+            FamilyFilter = default;
+            SelectedAdapterChoice = AdapterChoices[0];
+        }
+
+        SelectedRoute = row;
     }
 
     private IEnumerable<RelayCommand> ChangeCommands =>
@@ -764,6 +814,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         {
             if (Set(ref familyFilter, value))
             {
+                OnPropertyChanged(nameof(FamilyIndex));
                 RefreshRoutesView();
             }
         }
@@ -782,7 +833,12 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         }
     }
 
-    public IReadOnlyList<FamilyFilter> FamilyOptions { get; } = Enum.GetValues<FamilyFilter>();
+    /// <summary>The index of the family filter in the list: All, IPv4, IPv6.</summary>
+    public int FamilyIndex
+    {
+        get => (int)FamilyFilter;
+        set => FamilyFilter = Enum.IsDefined((FamilyFilter)value) ? (FamilyFilter)value : default;
+    }
 
     // The Refresh button and F5 also read the state of the NetLens service. A refresh after a system event does not.
     private async Task RefreshAllAsync()

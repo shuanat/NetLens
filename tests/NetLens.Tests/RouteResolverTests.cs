@@ -55,6 +55,21 @@ public class RouteResolverTests
         Assert.Equal("R.LongestPrefix", d.Reason.Code);
     }
 
+    // A link-local address with a scope goes out only through that interface. The other adapters have the same prefix and a lower metric.
+    [Fact]
+    public void ScopedLinkLocal_UsesOnlyTheRoutesOfItsInterface()
+    {
+        var better = R("fe80::", 64, "::", 18, 256, 25);
+        var scoped = R("fe80::", 64, "::", 12, 256, 35);
+        var d = new RouteResolver(new FakeRoutes(better, scoped), new FakeOs(Os(scoped, "fe80::5%12")))
+            .Resolve(IPAddress.Parse("fe80::1%12"));
+
+        Assert.Same(scoped, d.Selected);
+        Assert.Equal([scoped], d.Candidates);
+        Assert.True(d.MatchesOsDecision);
+        Assert.Equal("R.Single", d.Reason.Code);
+    }
+
     // T-11: IPv6 works the same way. Addresses of the other family are not candidates.
     [Fact]
     public void Ipv6_FamiliesAreNotMixed()

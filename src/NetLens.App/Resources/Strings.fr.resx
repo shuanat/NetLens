@@ -46,10 +46,6 @@
   <data name="DestinationAddress" xml:space="preserve"><value>Adresse de destination :</value></data>
   <data name="Check" xml:space="preserve"><value>Vérifier</value></data>
   <data name="PacketNote" xml:space="preserve"><value>Le programme montre la route IP. Il donne aussi une estimation pour les règles du pare-feu et les règles NRPT. D’autres filtres peuvent changer le résultat réel.</value></data>
-  <data name="RouteLabel" xml:space="preserve"><value>Route :</value></data>
-  <data name="AdapterLabel" xml:space="preserve"><value>Adaptateur :</value></data>
-  <data name="SourceIp" xml:space="preserve"><value>IP source :</value></data>
-  <data name="CandidatesHeader" xml:space="preserve"><value>Routes candidates (la route choisie par Windows est en surbrillance) :</value></data>
   <data name="StatusNoData" xml:space="preserve"><value>Aucune donnée. Cliquez sur « Actualiser ».</value></data>
   <data name="StatusReading" xml:space="preserve"><value>Lecture des données réseau…</value></data>
   <data name="StatusSnapshot" xml:space="preserve"><value>Instantané : {0:T}, adaptateurs {1}, routes {2}</value></data>
@@ -61,9 +57,6 @@
   <data name="PacketIface" xml:space="preserve"><value>{0} (index {1})</value></data>
   <data name="PacketIfaceOnly" xml:space="preserve"><value>adaptateur {0}</value></data>
   <data name="PacketOnLink" xml:space="preserve"><value>on-link (direct)</value></data>
-  <data name="PacketVia" xml:space="preserve"><value>{0} via {1}</value></data>
-  <data name="PacketNoRoute" xml:space="preserve"><value>Route introuvable</value></data>
-  <data name="PacketNotInTable" xml:space="preserve"><value>Le système a choisi une route absente de la table</value></data>
   <data name="AddRoute" xml:space="preserve"><value>Ajouter une route…</value></data>
   <data name="DeleteRoute" xml:space="preserve"><value>Supprimer la route</value></data>
   <data name="ChangeRouteMetric" xml:space="preserve"><value>Modifier la métrique de la route…</value></data>
@@ -281,19 +274,9 @@
   <data name="PktDomain" xml:space="preserve"><value>Nom de domaine (pour NRPT)</value></data>
   <data name="PktProgram" xml:space="preserve"><value>Programme (.exe)</value></data>
   <data name="PktBrowse" xml:space="preserve"><value>Parcourir…</value></data>
-  <data name="PktFwHeader" xml:space="preserve"><value>Estimation du pare-feu</value></data>
-  <data name="PktFwAllowed" xml:space="preserve"><value>Autorisé</value></data>
-  <data name="PktFwBlocked" xml:space="preserve"><value>Bloqué</value></data>
   <data name="PktFwUnknown" xml:space="preserve"><value>Indécidable</value></data>
   <data name="PktFwDefault" xml:space="preserve"><value>Aucune règle ne décide. L’action par défaut du profil s’applique.</value></data>
-  <data name="PktEstimateTag" xml:space="preserve"><value>(estimation)</value></data>
   <data name="PktEstimateNote" xml:space="preserve"><value>Ceci est une estimation. La stratégie de groupe, d’autres filtres et les logiciels de sécurité peuvent changer le résultat réel.</value></data>
-  <data name="PktFwUnavailable" xml:space="preserve"><value>Le programme ne peut pas lire le pare-feu. Voir l’onglet Pare-feu.</value></data>
-  <data name="PktNrptHeader" xml:space="preserve"><value>Estimation NRPT</value></data>
-  <data name="PktNrptNone" xml:space="preserve"><value>Aucune règle NRPT ne correspond à ce nom. La requête utilise les serveurs DNS de la carte.</value></data>
-  <data name="PktNrptMatch" xml:space="preserve"><value>La règle pour {0} envoie la requête à : {1}</value></data>
-  <data name="PktNrptExempt" xml:space="preserve"><value>La règle pour {0} est une exemption. La requête utilise les serveurs DNS de la carte.</value></data>
-  <data name="PktNrptUnavailable" xml:space="preserve"><value>Le programme ne peut pas lire les règles NRPT. Voir l’onglet NRPT.</value></data>
   <data name="PktPortBad" xml:space="preserve"><value>« {0} » n’est pas un port. Entrez un nombre de 1 à 65535.</value></data>
   <data name="FilterPrograms" xml:space="preserve"><value>Programmes (*.exe)|*.exe|Tous les fichiers (*.*)|*.*</value></data>
   <data name="FwSearch" xml:space="preserve"><value>Recherche</value></data>
@@ -344,7 +327,7 @@
   <data name="NrServers" xml:space="preserve"><value>Serveurs DNS</value></data>
   <data name="NrDa" xml:space="preserve"><value>Direct Access</value></data>
   <data name="NrNone" xml:space="preserve"><value>Cet ordinateur n’a aucune règle NRPT.</value></data>
-  <data name="MapNote" xml:space="preserve"><value>Cartes actives, leurs sous-réseaux et leurs passerelles. Un cadre rouge marque une carte avec un avertissement.</value></data>
+  <data name="MapNote" xml:space="preserve"><value>Adaptateurs actifs, leurs sous-réseaux et leurs passerelles. Un cadre rouge et une icône d'avertissement marquent un adaptateur avec un avertissement.</value></data>
   <data name="ProfilesHeader" xml:space="preserve"><value>Profils réseau</value></data>
   <data name="ProfileCreate" xml:space="preserve"><value>Enregistrer l’état actuel…</value></data>
   <data name="ProfileApply" xml:space="preserve"><value>Appliquer…</value></data>
@@ -400,7 +383,7 @@
   <data name="WfpToggle" xml:space="preserve"><value>Activer ou désactiver</value></data>
   <data name="WfpDelete" xml:space="preserve"><value>Supprimer la règle</value></data>
   <data name="WfpRemoveAll" xml:space="preserve"><value>Supprimer toutes les règles NetLens</value></data>
-  <data name="WfpEmpty" xml:space="preserve"><value>NetLens n'a aucune règle de pare-feu. Cliquez sur « Ajouter une règle ».</value></data>
+  <data name="WfpEmpty" xml:space="preserve"><value>NetLens n'a aucune règle. Ajoutez une règle pour bloquer ou autoriser le trafic d'un programme, d'une adresse ou d'un port.</value></data>
   <data name="WfpInputError" xml:space="preserve"><value>La règle n'est pas valide : {0}</value></data>
   <data name="WfpNoteCritical" xml:space="preserve"><value>Les règles d'autorisation critiques restent toujours en vigueur : loopback, DHCP, serveurs DNS des cartes, RDP entrant et ICMPv6. Vous ne pouvez pas les désactiver.</value></data>
   <data name="WfpNoteKeep" xml:space="preserve"><value>Pendant l'essai, seules les règles nouvelles et activées s'appliquent. Une suppression ou une désactivation ne prend effet qu'après un clic sur « Conserver la modification ».</value></data>
@@ -565,4 +548,79 @@
   <data name="OpenAdapterTip" xml:space="preserve"><value>Ouvrir la carte</value></data>
   <data name="StatusCopied" xml:space="preserve"><value>NetLens a copié les données de la carte dans le presse-papiers.</value></data>
   <data name="StatusCopyFailed" xml:space="preserve"><value>NetLens n'a pas pu copier les données : {0}</value></data>
+  <data name="PathSource" xml:space="preserve"><value>Source</value></data>
+  <data name="PathAdapter" xml:space="preserve"><value>Adaptateur</value></data>
+  <data name="PathRoute" xml:space="preserve"><value>Route</value></data>
+  <data name="PathNextHop" xml:space="preserve"><value>Tronçon suivant</value></data>
+  <data name="PathFirewall" xml:space="preserve"><value>Pare-feu</value></data>
+  <data name="PathDestination" xml:space="preserve"><value>Destination</value></data>
+  <data name="PathName" xml:space="preserve"><value>Nom</value></data>
+  <data name="PathDnsRule" xml:space="preserve"><value>Règle DNS</value></data>
+  <data name="PathEstimateRoute" xml:space="preserve"><value>Route (estimation de NetLens)</value></data>
+  <data name="PathNotAvailable" xml:space="preserve"><value>Non disponible</value></data>
+  <data name="PathGapNoRoute" xml:space="preserve"><value>Windows n'a aucune route vers cette adresse.</value></data>
+  <data name="PathGapNotInTable" xml:space="preserve"><value>La route n'est pas dans la table lue par NetLens.</value></data>
+  <data name="PathGapRouteLookup" xml:space="preserve"><value>La recherche de route a échoué.</value></data>
+  <data name="PathGapFirewall" xml:space="preserve"><value>NetLens ne peut pas lire les règles du pare-feu.</value></data>
+  <data name="PathGapDns" xml:space="preserve"><value>NetLens ne peut pas lire les règles DNS (NRPT).</value></data>
+  <data name="PathAnyProgram" xml:space="preserve"><value>Tout programme</value></data>
+  <data name="PathIndex" xml:space="preserve"><value>Interface {0}</value></data>
+  <data name="PathMetrics" xml:space="preserve"><value>Route {0} + interface {1} = total {2}</value></data>
+  <data name="PathOnLink" xml:space="preserve"><value>Sur le lien (direct)</value></data>
+  <data name="PathCandidates" xml:space="preserve"><value>Toutes les routes candidates ({0})</value></data>
+  <data name="PathFwReasons" xml:space="preserve"><value>Raisons de l'estimation du pare-feu</value></data>
+  <data name="PathSpoken" xml:space="preserve"><value>Chemin : {0}.</value></data>
+  <data name="PathSpokenMissing" xml:space="preserve"><value>{0} non disponible : {1}</value></data>
+  <data name="PathSpokenProgram" xml:space="preserve"><value>programme {0}</value></data>
+  <data name="PathSpokenRoute" xml:space="preserve"><value>route {0}</value></data>
+  <data name="PathSpokenEstimate" xml:space="preserve"><value>estimation de NetLens : route {0}</value></data>
+  <data name="PathSpokenOnLink" xml:space="preserve"><value>saut suivant sur le lien</value></data>
+  <data name="PathSpokenGateway" xml:space="preserve"><value>passerelle {0}</value></data>
+  <data name="PathSpokenFirewall" xml:space="preserve"><value>pare-feu {0} (estimation)</value></data>
+  <data name="PathSpokenPort" xml:space="preserve"><value>destination {0} port {1}</value></data>
+  <data name="PathSpokenDestination" xml:space="preserve"><value>destination {0}</value></data>
+  <data name="PathSpokenName" xml:space="preserve"><value>nom {0}</value></data>
+  <data name="PathSpokenDns" xml:space="preserve"><value>règle DNS {0}</value></data>
+  <data name="PathDisagree" xml:space="preserve"><value>L'estimation de NetLens et la décision de Windows ne concordent pas.</value></data>
+  <data name="PathDnsNote" xml:space="preserve"><value>Une règle DNS change la destination du nom.</value></data>
+  <data name="PathDnsExempt" xml:space="preserve"><value>Exemption : les serveurs DNS de l'adaptateur sont utilisés.</value></data>
+  <data name="PathCopy" xml:space="preserve"><value>Copier le chemin</value></data>
+  <data name="PathCopyTip" xml:space="preserve"><value>Copie le chemin sous forme de texte.</value></data>
+  <data name="PathNotRun" xml:space="preserve"><value>Saisissez une adresse dans le champ ci-dessus et cliquez sur Vérifier. Exemple : 1.1.1.1 ou 192.168.1.1:443</value></data>
+  <data name="PathChainName" xml:space="preserve"><value>Chemin du paquet</value></data>
+  <data name="BadgeEstimate" xml:space="preserve"><value>Estimation</value></data>
+  <data name="BadgeTrial" xml:space="preserve"><value>Essai</value></data>
+  <data name="TipBadgeAllow" xml:space="preserve"><value>Cette règle autorise le trafic.</value></data>
+  <data name="TipBadgeBlock" xml:space="preserve"><value>Cette règle bloque le trafic.</value></data>
+  <data name="TipBadgeVerdictAllow" xml:space="preserve"><value>NetLens estime que le pare-feu autorise ce paquet.</value></data>
+  <data name="TipBadgeVerdictBlock" xml:space="preserve"><value>NetLens estime que le pare-feu bloque ce paquet.</value></data>
+  <data name="TipBadgeVerdictUnknown" xml:space="preserve"><value>NetLens ne peut pas décider. Une règle a une condition que NetLens ne peut pas vérifier.</value></data>
+  <data name="TipBadgeEstimate" xml:space="preserve"><value>C'est une estimation de NetLens. La stratégie de groupe, d'autres filtres et les logiciels de sécurité peuvent changer le résultat réel.</value></data>
+  <data name="TipBadgeTrial" xml:space="preserve"><value>La règle est en essai. Elle disparaît si vous ne la conservez pas avant la fin du délai.</value></data>
+  <data name="TipBadgeService" xml:space="preserve"><value>L'état du service NetLens. Le service applique les règles de pare-feu de NetLens.</value></data>
+  <data name="TipJournalDone" xml:space="preserve"><value>La modification a été appliquée.</value></data>
+  <data name="TipJournalRolledBack" xml:space="preserve"><value>La modification a été annulée.</value></data>
+  <data name="TipJournalFailed" xml:space="preserve"><value>La modification a échoué.</value></data>
+  <data name="ProbeSends" xml:space="preserve"><value>Les sondes envoient des paquets ping aux hôtes de la liste.</value></data>
+  <data name="FwNoMatch" xml:space="preserve"><value>Aucune règle ne correspond au filtre.</value></data>
+  <data name="FwClearFilter" xml:space="preserve"><value>Effacer le filtre</value></data>
+  <data name="JournalEmpty" xml:space="preserve"><value>Le journal est vide. Chaque modification faite par NetLens apparaît ici.</value></data>
+  <data name="MapLegendPhysical" xml:space="preserve"><value>Carte réseau</value></data>
+  <data name="MapLegendOther" xml:space="preserve"><value>Autre adaptateur</value></data>
+  <data name="MapLegendHost" xml:space="preserve"><value>Cet ordinateur</value></data>
+  <data name="MapLegendSubnet" xml:space="preserve"><value>Sous-réseau ou passerelle</value></data>
+  <data name="MapLegendWarning" xml:space="preserve"><value>Adaptateur avec un avertissement</value></data>
+  <data name="FamilyAll" xml:space="preserve"><value>Toutes</value></data>
+  <data name="AdapterStatusUp" xml:space="preserve"><value>Actif</value></data>
+  <data name="AdapterStatusDown" xml:space="preserve"><value>Inactif</value></data>
+  <data name="AdapterStatusDormant" xml:space="preserve"><value>En veille</value></data>
+  <data name="AdapterStatusNotPresent" xml:space="preserve"><value>Absent</value></data>
+  <data name="AdapterStatusLowerLayerDown" xml:space="preserve"><value>Couche inférieure inactive</value></data>
+  <data name="AdapterStatusTesting" xml:space="preserve"><value>Test</value></data>
+  <data name="AdapterStatusUnknown" xml:space="preserve"><value>Inconnu</value></data>
+  <data name="SnapshotsEmpty" xml:space="preserve"><value>Aucun instantané pour le moment. NetLens en enregistre un avant chaque modification.</value></data>
+  <data name="ProfilesEmpty" xml:space="preserve"><value>Aucun profil n'est enregistré. Utilisez le bouton ci-dessus pour enregistrer l'état actuel.</value></data>
+  <data name="ListEmpty" xml:space="preserve"><value>Aucune entrée à afficher.</value></data>
+  <data name="WfpWhyAdd" xml:space="preserve"><value>Le service NetLens doit fonctionner, et aucun essai ne peut être actif.</value></data>
+  <data name="WfpWhyRule" xml:space="preserve"><value>Sélectionnez d'abord une règle. Le service NetLens doit fonctionner, et aucun essai ne peut être actif.</value></data>
 </root>

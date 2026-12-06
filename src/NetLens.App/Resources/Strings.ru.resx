@@ -46,10 +46,6 @@
   <data name="DestinationAddress" xml:space="preserve"><value>Адрес назначения:</value></data>
   <data name="Check" xml:space="preserve"><value>Проверить</value></data>
   <data name="PacketNote" xml:space="preserve"><value>Программа показывает IP-маршрут. Для правил файрвола и NRPT она даёт оценку. Другие фильтры могут изменить реальный результат.</value></data>
-  <data name="RouteLabel" xml:space="preserve"><value>Маршрут:</value></data>
-  <data name="AdapterLabel" xml:space="preserve"><value>Адаптер:</value></data>
-  <data name="SourceIp" xml:space="preserve"><value>IP источника:</value></data>
-  <data name="CandidatesHeader" xml:space="preserve"><value>Подходящие маршруты (маршрут, выбранный Windows, выделен):</value></data>
   <data name="StatusNoData" xml:space="preserve"><value>Данных пока нет. Нажмите «Обновить».</value></data>
   <data name="StatusReading" xml:space="preserve"><value>Чтение сетевых данных…</value></data>
   <data name="StatusSnapshot" xml:space="preserve"><value>Снимок: {0:T}, адаптеров {1}, маршрутов {2}</value></data>
@@ -61,9 +57,6 @@
   <data name="PacketIface" xml:space="preserve"><value>{0} (индекс {1})</value></data>
   <data name="PacketIfaceOnly" xml:space="preserve"><value>адаптер {0}</value></data>
   <data name="PacketOnLink" xml:space="preserve"><value>напрямую (в подсети)</value></data>
-  <data name="PacketVia" xml:space="preserve"><value>{0} через {1}</value></data>
-  <data name="PacketNoRoute" xml:space="preserve"><value>Маршрут не найден</value></data>
-  <data name="PacketNotInTable" xml:space="preserve"><value>ОС выбрала маршрут, которого нет в таблице.</value></data>
   <data name="AddRoute" xml:space="preserve"><value>Добавить маршрут…</value></data>
   <data name="DeleteRoute" xml:space="preserve"><value>Удалить маршрут</value></data>
   <data name="ChangeRouteMetric" xml:space="preserve"><value>Изменить метрику маршрута…</value></data>
@@ -281,19 +274,9 @@
   <data name="PktDomain" xml:space="preserve"><value>Имя домена (для NRPT)</value></data>
   <data name="PktProgram" xml:space="preserve"><value>Программа (.exe)</value></data>
   <data name="PktBrowse" xml:space="preserve"><value>Обзор…</value></data>
-  <data name="PktFwHeader" xml:space="preserve"><value>Оценка файрвола</value></data>
-  <data name="PktFwAllowed" xml:space="preserve"><value>Разрешено</value></data>
-  <data name="PktFwBlocked" xml:space="preserve"><value>Заблокировано</value></data>
   <data name="PktFwUnknown" xml:space="preserve"><value>Определить нельзя</value></data>
   <data name="PktFwDefault" xml:space="preserve"><value>Правило не определяет результат. Действует действие профиля по умолчанию.</value></data>
-  <data name="PktEstimateTag" xml:space="preserve"><value>(оценка)</value></data>
   <data name="PktEstimateNote" xml:space="preserve"><value>Это оценка. Групповая политика, другие фильтры и защитное ПО могут изменить реальный результат.</value></data>
-  <data name="PktFwUnavailable" xml:space="preserve"><value>Программа не может прочитать файрвол. Подробности на вкладке «Файрвол».</value></data>
-  <data name="PktNrptHeader" xml:space="preserve"><value>Оценка NRPT</value></data>
-  <data name="PktNrptNone" xml:space="preserve"><value>Правило NRPT для этого имени не найдено. Запрос идёт на DNS-серверы адаптера.</value></data>
-  <data name="PktNrptMatch" xml:space="preserve"><value>Правило для {0} отправляет запрос на: {1}</value></data>
-  <data name="PktNrptExempt" xml:space="preserve"><value>Правило для {0} — исключение. Запрос идёт на DNS-серверы адаптера.</value></data>
-  <data name="PktNrptUnavailable" xml:space="preserve"><value>Программа не может прочитать правила NRPT. Подробности на вкладке NRPT.</value></data>
   <data name="PktPortBad" xml:space="preserve"><value>«{0}» — не порт. Введите число от 1 до 65535.</value></data>
   <data name="FilterPrograms" xml:space="preserve"><value>Программы (*.exe)|*.exe|Все файлы (*.*)|*.*</value></data>
   <data name="FwSearch" xml:space="preserve"><value>Поиск</value></data>
@@ -344,7 +327,7 @@
   <data name="NrServers" xml:space="preserve"><value>DNS-серверы</value></data>
   <data name="NrDa" xml:space="preserve"><value>Direct Access</value></data>
   <data name="NrNone" xml:space="preserve"><value>На этом компьютере нет правил NRPT.</value></data>
-  <data name="MapNote" xml:space="preserve"><value>Активные адаптеры, их подсети и шлюзы. Красная рамка отмечает адаптер с предупреждением.</value></data>
+  <data name="MapNote" xml:space="preserve"><value>Активные адаптеры, их подсети и шлюзы. Красная рамка и значок предупреждения отмечают адаптер с предупреждением.</value></data>
   <data name="ProfilesHeader" xml:space="preserve"><value>Сетевые профили</value></data>
   <data name="ProfileCreate" xml:space="preserve"><value>Сохранить текущее состояние…</value></data>
   <data name="ProfileApply" xml:space="preserve"><value>Применить…</value></data>
@@ -400,7 +383,7 @@
   <data name="WfpToggle" xml:space="preserve"><value>Включить или выключить</value></data>
   <data name="WfpDelete" xml:space="preserve"><value>Удалить правило</value></data>
   <data name="WfpRemoveAll" xml:space="preserve"><value>Удалить все правила NetLens</value></data>
-  <data name="WfpEmpty" xml:space="preserve"><value>У NetLens нет правил файрвола. Нажмите «Добавить правило».</value></data>
+  <data name="WfpEmpty" xml:space="preserve"><value>У NetLens нет правил. Добавьте правило, чтобы заблокировать или разрешить трафик программы, адреса или порта.</value></data>
   <data name="WfpInputError" xml:space="preserve"><value>Правило недопустимо: {0}</value></data>
   <data name="WfpNoteCritical" xml:space="preserve"><value>Критические разрешающие правила всегда действуют: loopback, DHCP, DNS-серверы адаптеров, входящий RDP и ICMPv6. Их нельзя отключить.</value></data>
   <data name="WfpNoteKeep" xml:space="preserve"><value>Во время пробы действуют только новые и включённые правила. Удаление или отключение вступит в силу только после нажатия «Сохранить изменение».</value></data>
@@ -565,4 +548,79 @@
   <data name="OpenAdapterTip" xml:space="preserve"><value>Открыть адаптер</value></data>
   <data name="StatusCopied" xml:space="preserve"><value>NetLens скопировал данные адаптера в буфер обмена.</value></data>
   <data name="StatusCopyFailed" xml:space="preserve"><value>NetLens не смог скопировать данные: {0}</value></data>
+  <data name="PathSource" xml:space="preserve"><value>Источник</value></data>
+  <data name="PathAdapter" xml:space="preserve"><value>Адаптер</value></data>
+  <data name="PathRoute" xml:space="preserve"><value>Маршрут</value></data>
+  <data name="PathNextHop" xml:space="preserve"><value>Следующий узел</value></data>
+  <data name="PathFirewall" xml:space="preserve"><value>Файрвол</value></data>
+  <data name="PathDestination" xml:space="preserve"><value>Назначение</value></data>
+  <data name="PathName" xml:space="preserve"><value>Имя</value></data>
+  <data name="PathDnsRule" xml:space="preserve"><value>Правило DNS</value></data>
+  <data name="PathEstimateRoute" xml:space="preserve"><value>Маршрут (оценка NetLens)</value></data>
+  <data name="PathNotAvailable" xml:space="preserve"><value>Недоступно</value></data>
+  <data name="PathGapNoRoute" xml:space="preserve"><value>В Windows нет маршрута к этому адресу.</value></data>
+  <data name="PathGapNotInTable" xml:space="preserve"><value>Маршрута нет в таблице, которую прочитал NetLens.</value></data>
+  <data name="PathGapRouteLookup" xml:space="preserve"><value>Поиск маршрута не удался.</value></data>
+  <data name="PathGapFirewall" xml:space="preserve"><value>NetLens не может прочитать правила файрвола.</value></data>
+  <data name="PathGapDns" xml:space="preserve"><value>NetLens не может прочитать правила DNS (NRPT).</value></data>
+  <data name="PathAnyProgram" xml:space="preserve"><value>Любая программа</value></data>
+  <data name="PathIndex" xml:space="preserve"><value>Интерфейс {0}</value></data>
+  <data name="PathMetrics" xml:space="preserve"><value>Маршрут {0} + интерфейс {1} = итого {2}</value></data>
+  <data name="PathOnLink" xml:space="preserve"><value>Напрямую в сети (on-link)</value></data>
+  <data name="PathCandidates" xml:space="preserve"><value>Все маршруты-кандидаты ({0})</value></data>
+  <data name="PathFwReasons" xml:space="preserve"><value>Причины оценки файрвола</value></data>
+  <data name="PathSpoken" xml:space="preserve"><value>Путь: {0}.</value></data>
+  <data name="PathSpokenMissing" xml:space="preserve"><value>{0} недоступно: {1}</value></data>
+  <data name="PathSpokenProgram" xml:space="preserve"><value>программа {0}</value></data>
+  <data name="PathSpokenRoute" xml:space="preserve"><value>маршрут {0}</value></data>
+  <data name="PathSpokenEstimate" xml:space="preserve"><value>оценка NetLens: маршрут {0}</value></data>
+  <data name="PathSpokenOnLink" xml:space="preserve"><value>следующий узел напрямую в сети</value></data>
+  <data name="PathSpokenGateway" xml:space="preserve"><value>шлюз {0}</value></data>
+  <data name="PathSpokenFirewall" xml:space="preserve"><value>файрвол {0} (оценка)</value></data>
+  <data name="PathSpokenPort" xml:space="preserve"><value>назначение {0}, порт {1}</value></data>
+  <data name="PathSpokenDestination" xml:space="preserve"><value>назначение {0}</value></data>
+  <data name="PathSpokenName" xml:space="preserve"><value>имя {0}</value></data>
+  <data name="PathSpokenDns" xml:space="preserve"><value>правило DNS {0}</value></data>
+  <data name="PathDisagree" xml:space="preserve"><value>Оценка NetLens и решение Windows не совпадают.</value></data>
+  <data name="PathDnsNote" xml:space="preserve"><value>Правило DNS меняет, куда идёт имя.</value></data>
+  <data name="PathDnsExempt" xml:space="preserve"><value>Исключение: используются DNS-серверы адаптера.</value></data>
+  <data name="PathCopy" xml:space="preserve"><value>Копировать путь</value></data>
+  <data name="PathCopyTip" xml:space="preserve"><value>Копирует путь как текст.</value></data>
+  <data name="PathNotRun" xml:space="preserve"><value>Введите адрес в поле выше и нажмите «Проверить». Пример: 1.1.1.1 или 192.168.1.1:443</value></data>
+  <data name="PathChainName" xml:space="preserve"><value>Путь пакета</value></data>
+  <data name="BadgeEstimate" xml:space="preserve"><value>Оценка</value></data>
+  <data name="BadgeTrial" xml:space="preserve"><value>Проба</value></data>
+  <data name="TipBadgeAllow" xml:space="preserve"><value>Правило разрешает трафик.</value></data>
+  <data name="TipBadgeBlock" xml:space="preserve"><value>Правило блокирует трафик.</value></data>
+  <data name="TipBadgeVerdictAllow" xml:space="preserve"><value>NetLens оценивает, что файрвол разрешает этот пакет.</value></data>
+  <data name="TipBadgeVerdictBlock" xml:space="preserve"><value>NetLens оценивает, что файрвол блокирует этот пакет.</value></data>
+  <data name="TipBadgeVerdictUnknown" xml:space="preserve"><value>NetLens не может решить. У правила есть условие, которое NetLens не может проверить.</value></data>
+  <data name="TipBadgeEstimate" xml:space="preserve"><value>Это оценка NetLens. Групповая политика, другие фильтры и защитное ПО могут изменить реальный результат.</value></data>
+  <data name="TipBadgeTrial" xml:space="preserve"><value>Правило в пробном режиме. Оно исчезнет, если вы не сохраните его до конца времени.</value></data>
+  <data name="TipBadgeService" xml:space="preserve"><value>Состояние службы NetLens. Служба применяет правила файрвола NetLens.</value></data>
+  <data name="TipJournalDone" xml:space="preserve"><value>Изменение применено.</value></data>
+  <data name="TipJournalRolledBack" xml:space="preserve"><value>Изменение отменено.</value></data>
+  <data name="TipJournalFailed" xml:space="preserve"><value>Изменение не удалось.</value></data>
+  <data name="ProbeSends" xml:space="preserve"><value>Пробы отправляют ping-пакеты на узлы из списка.</value></data>
+  <data name="FwNoMatch" xml:space="preserve"><value>Нет правил, подходящих под фильтр.</value></data>
+  <data name="FwClearFilter" xml:space="preserve"><value>Сбросить фильтр</value></data>
+  <data name="JournalEmpty" xml:space="preserve"><value>В журнале нет записей. Здесь появляется каждое изменение, которое делает NetLens.</value></data>
+  <data name="MapLegendPhysical" xml:space="preserve"><value>Сетевой адаптер</value></data>
+  <data name="MapLegendOther" xml:space="preserve"><value>Другой адаптер</value></data>
+  <data name="MapLegendHost" xml:space="preserve"><value>Этот компьютер</value></data>
+  <data name="MapLegendSubnet" xml:space="preserve"><value>Подсеть или шлюз</value></data>
+  <data name="MapLegendWarning" xml:space="preserve"><value>Адаптер с предупреждением</value></data>
+  <data name="FamilyAll" xml:space="preserve"><value>Все</value></data>
+  <data name="AdapterStatusUp" xml:space="preserve"><value>Работает</value></data>
+  <data name="AdapterStatusDown" xml:space="preserve"><value>Отключён</value></data>
+  <data name="AdapterStatusDormant" xml:space="preserve"><value>Спящий</value></data>
+  <data name="AdapterStatusNotPresent" xml:space="preserve"><value>Отсутствует</value></data>
+  <data name="AdapterStatusLowerLayerDown" xml:space="preserve"><value>Нижний уровень не работает</value></data>
+  <data name="AdapterStatusTesting" xml:space="preserve"><value>Проверка</value></data>
+  <data name="AdapterStatusUnknown" xml:space="preserve"><value>Неизвестно</value></data>
+  <data name="SnapshotsEmpty" xml:space="preserve"><value>Снимков пока нет. NetLens сохраняет снимок перед каждым изменением.</value></data>
+  <data name="ProfilesEmpty" xml:space="preserve"><value>Профилей нет. Нажмите кнопку выше, чтобы сохранить текущее состояние.</value></data>
+  <data name="ListEmpty" xml:space="preserve"><value>Нет записей для показа.</value></data>
+  <data name="WfpWhyAdd" xml:space="preserve"><value>Служба NetLens должна работать, и не должно быть активной пробы.</value></data>
+  <data name="WfpWhyRule" xml:space="preserve"><value>Сначала выберите правило. Служба NetLens должна работать, и не должно быть активной пробы.</value></data>
 </root>
