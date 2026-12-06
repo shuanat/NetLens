@@ -1,7 +1,9 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using NetLens.App.Localization;
 using NetLens.Core.Analysis;
 
 namespace NetLens.App.Controls;
@@ -23,6 +25,7 @@ public sealed class NetworkMapCanvas : Canvas
 
     public NetworkMapCanvas()
     {
+        AutomationProperties.SetName(this, Loc.Instance["TabMap"]);
         SizeChanged += (_, _) => Rebuild();
         Loaded += (_, _) => Rebuild();
         Unloaded += (_, _) => Children.Clear();
@@ -48,6 +51,23 @@ public sealed class NetworkMapCanvas : Canvas
         },
         _ => "Map.Subnet",
     };
+
+    // The category is also in words, because the colors of the boxes are not the only sign (and High Contrast has one color).
+    private static string Describe(MapNode node)
+    {
+        var category = node.Kind == MapNodeKind.Adapter
+            ? node.Category switch
+            {
+                AdapterCategory.Wsl => Loc.Instance["BadgeWsl"],
+                AdapterCategory.Docker => Loc.Instance["BadgeDocker"],
+                AdapterCategory.HyperV => Loc.Instance["BadgeHyperV"],
+                AdapterCategory.Vpn => Loc.Instance["BadgeVpn"],
+                AdapterCategory.Loopback => Loc.Instance["BadgeLoopback"],
+                _ => null,
+            }
+            : null;
+        return category is null ? node.Label : $"{node.Label} ({category})";
+    }
 
     private void Rebuild()
     {
@@ -89,8 +109,9 @@ public sealed class NetworkMapCanvas : Canvas
                 Height = BoxHeight,
                 CornerRadius = new CornerRadius(4),
                 BorderThickness = new Thickness(node.HasWarning ? 2 : 1),
-                ToolTip = node.Label,
+                ToolTip = Describe(node),
             };
+            AutomationProperties.SetName(box, Describe(node));
             box.SetResourceReference(Border.BackgroundProperty, FillKey(node));
             box.SetResourceReference(Border.BorderBrushProperty, node.HasWarning ? "State.Critical.Foreground" : "Map.Border");
             var text = new TextBlock

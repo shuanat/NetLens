@@ -844,6 +844,9 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     private async Task RefreshAllAsync()
     {
         await RefreshAsync();
+
+        // Only the Refresh button shows closed read errors again. An automatic refresh must not bring them back.
+        Banners.OnRefreshed();
         if (Firewall.Wfp is { } wfp)
         {
             await wfp.RefreshAsync();
@@ -863,7 +866,6 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         Apply(snap, main.Error is { } mainError ? [.. errors, mainError] : errors);
         Health.SetMain(main);
         Health.FindingCount = Findings.Count;
-        Banners.OnRefreshed();
         SetStatus("StatusSnapshot", snap.CapturedAtUtc.ToLocalTime(), snap.Adapters.Count, snap.Routes.Count);
         ExportJsonCommand.RaiseCanExecuteChanged();
         ExportTextCommand.RaiseCanExecuteChanged();
@@ -876,8 +878,30 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     /// <summary>The list of errors: the read errors and the export errors, in the current language.</summary>
     private void RebuildErrors()
     {
-        Replace(Errors, readErrors.Select(Loc.Instance.Translate).Concat(exportErrors.Select(m => Loc.Format("ExportError", m))));
+        Sync(Errors, [.. readErrors.Select(Loc.Instance.Translate), .. exportErrors.Select(m => Loc.Format("ExportError", m))]);
         OnPropertyChanged(nameof(HasErrors));
+    }
+
+    // The same list again changes nothing. A Clear would remove the banner and add it again, and the screen reader would say it again.
+    private static void Sync(ObservableCollection<string> target, IReadOnlyList<string> items)
+    {
+        for (var i = 0; i < Math.Min(target.Count, items.Count); i++)
+        {
+            if (target[i] != items[i])
+            {
+                target[i] = items[i];
+            }
+        }
+
+        while (target.Count > items.Count)
+        {
+            target.RemoveAt(target.Count - 1);
+        }
+
+        for (var i = target.Count; i < items.Count; i++)
+        {
+            target.Add(items[i]);
+        }
     }
 
     private void Apply(NetworkSnapshot snap, IReadOnlyList<Msg> errors)

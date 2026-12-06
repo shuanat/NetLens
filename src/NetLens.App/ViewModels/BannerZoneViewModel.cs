@@ -134,7 +134,7 @@ public sealed class BannerZoneViewModel : ViewModelBase
 
     public string ToggleText => More > 0 ? Loc.Format("BannerMore", More) : Loc.Instance["BannerLess"];
 
-    /// <summary>A new refresh shows the read errors again, also if the user closed them.</summary>
+    /// <summary>The Refresh button shows the read errors again, also if the user closed them.</summary>
     public void OnRefreshed()
     {
         errorsClosed = false;
@@ -197,7 +197,13 @@ public sealed class BannerZoneViewModel : ViewModelBase
 
         var error = items[BannerKind.ReadErrors];
         error.Title = Loc.Instance["ReadErrors"];
-        error.Text = string.Join(Environment.NewLine, errors);
+        var errorText = string.Join(Environment.NewLine, errors);
+        if (errorText != error.Text)
+        {
+            errorsClosed = false; // New or changed errors show again, also if the user closed the old ones.
+        }
+
+        error.Text = errorText;
         if (errors.Count > 0 && !errorsClosed)
         {
             present.Add(BannerKind.ReadErrors);

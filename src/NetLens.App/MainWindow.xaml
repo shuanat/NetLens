@@ -9,8 +9,20 @@
         <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
         <FontFamily x:Key="DataFont">Cascadia Mono, Consolas</FontFamily>
 
+        <!-- The keyboard focus ring of the custom items. The default dotted line is not visible on a dark ground. -->
+        <Style x:Key="FocusRing">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Rectangle Margin="1" RadiusX="4" RadiusY="4" StrokeThickness="2" Stroke="{DynamicResource Text.Primary}" SnapsToDevicePixels="True" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- A flat button for the header, the health strip, and the sidebar. The ground shows only on hover. -->
         <Style x:Key="FlatButton" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
             <Setter Property="Foreground" Value="{DynamicResource Text.Primary}" />
             <Setter Property="Padding" Value="8,4" />
             <Setter Property="Cursor" Value="Hand" />
@@ -152,6 +164,7 @@
 
         <!-- An adapter card: 280 px. A selected card has a 2 px accent border. -->
         <Style x:Key="CardItem" TargetType="ListBoxItem">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
             <Setter Property="Width" Value="280" />
             <Setter Property="Margin" Value="0,0,12,12" />
             <Setter Property="VerticalAlignment" Value="Stretch" />
@@ -206,6 +219,7 @@
 
         <!-- The pages of the sidebar -->
         <Style x:Key="NavItem" TargetType="ListBoxItem">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
             <Setter Property="ToolTip" Value="{Binding Tip}" />
             <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
             <Setter Property="AutomationProperties.HelpText" Value="{Binding Tip}" />
@@ -246,6 +260,7 @@
         <!-- Each page has a margin of 16 px -->
         <!-- The packet path: nodes are cards. A node with an action is a button. The arrows have the same color. -->
         <Style x:Key="PathNodeButtonStyle" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
             <Setter Property="Foreground" Value="{DynamicResource Text.Primary}" />
             <Setter Property="Padding" Value="12,8" />
             <Setter Property="Cursor" Value="Hand" />
@@ -795,7 +810,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <ListBox x:Name="AdapterCards" ItemsSource="{Binding AdapterCardsView}" SelectedItem="{Binding SelectedAdapter, Mode=TwoWay}"
+                            <ListBox x:Name="AdapterCards" ItemsSource="{Binding AdapterCardsView}" SelectedItem="{Binding SelectedAdapter, Mode=TwoWay}" SelectionChanged="ScrollSelectionIntoView"
                                      IsSynchronizedWithCurrentItem="False" ItemContainerStyle="{StaticResource CardItem}"
                                      Background="Transparent" BorderThickness="0" Padding="0"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{l:Tr TabAdapters}"
@@ -1016,6 +1031,7 @@
                                       VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
                                       HeadersVisibility="Column" GridLinesVisibility="Horizontal"
                                       CanUserSortColumns="True" SelectionMode="Single"
+                                      SelectionChanged="ScrollSelectionIntoView"
                                       SelectedItem="{Binding SelectedRoute, Mode=TwoWay}">
                                 <!-- Delete opens the preview of the change. It does not delete at once (N-02). -->
                                 <DataGrid.InputBindings>
@@ -1337,7 +1353,8 @@
                         </StackPanel>
                         <Grid>
                             <DataGrid ItemsSource="{Binding RulesView}" AutomationProperties.Name="{l:Tr PageWindowsFirewall}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
-                                      EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizing="True" GridLinesVisibility="Horizontal">
+                                      EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizing="True" GridLinesVisibility="Horizontal"
+                                      SelectionMode="Single" SelectedItem="{Binding Selected, Mode=TwoWay}" SelectionChanged="ScrollSelectionIntoView">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="{l:Tr ColName}" Binding="{Binding Name}" Width="2*" />
                                     <DataGridTextColumn Header="{l:Tr ColDirection}" Binding="{Binding Direction}" />
@@ -1617,7 +1634,8 @@
                             </TextBlock.Style>
                         </TextBlock>
                         <DataGrid x:Name="NeighborsGrid" AutomationProperties.Name="{l:Tr MonNeighbors}" ItemsSource="{Binding View}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
-                                  EnableRowVirtualization="True" GridLinesVisibility="Horizontal">
+                                  EnableRowVirtualization="True" GridLinesVisibility="Horizontal"
+                                  SelectionMode="Single" SelectedItem="{Binding Selected, Mode=TwoWay}" SelectionChanged="ScrollSelectionIntoView">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="{l:Tr NbAddress}" Binding="{Binding Address}" Width="200" />
                                 <DataGridTextColumn Header="{l:Tr NbMac}" Binding="{Binding Mac}" Width="160" />
@@ -1638,7 +1656,8 @@
                         <ContentControl DockPanel.Dock="Top" Content="{Binding Error}" ContentTemplate="{StaticResource ErrorLine}" Focusable="False" Margin="0,0,0,6"
                                    Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" />
                         <Grid>
-                            <DataGrid AutomationProperties.Name="{l:Tr PageNrpt}" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                            <DataGrid AutomationProperties.Name="{l:Tr PageNrpt}" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                                      SelectionMode="Single" SelectedItem="{Binding Selected, Mode=TwoWay}" SelectionChanged="ScrollSelectionIntoView">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="{l:Tr ColName}" Binding="{Binding Name}" ElementStyle="{StaticResource TextCell}" />
                                     <DataGridTextColumn Header="{l:Tr NrNamespaces}" Binding="{Binding Namespaces}" Width="*" />

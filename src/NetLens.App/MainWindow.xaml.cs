@@ -282,6 +282,10 @@ public partial class MainWindow : Window, IChangeDialogs, IWfpDialogs
         {
             grid.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => grid.ScrollIntoView(item));
         }
+        else if (sender is ListBox { SelectedItem: { } card } list)
+        {
+            list.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => list.ScrollIntoView(card));
+        }
     }
 
     private string? PickProgramPath()

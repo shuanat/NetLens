@@ -53,9 +53,9 @@ public sealed class NrptViewModel : ViewModelBase
 
     private void ApplyWanted()
     {
-        if (wanted is not { } name || Rows.Count == 0)
+        if (wanted is not { } name || !loaded)
         {
-            return; // The read did not finish. The name stays.
+            return; // The sub-tab did not finish its read. The name stays.
         }
 
         wanted = null;
