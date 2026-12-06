@@ -623,4 +623,5 @@
   <data name="ListEmpty" xml:space="preserve"><value>Keine Einträge vorhanden.</value></data>
   <data name="WfpWhyAdd" xml:space="preserve"><value>Der NetLens-Dienst muss laufen, und kein Test darf aktiv sein.</value></data>
   <data name="WfpWhyRule" xml:space="preserve"><value>Wählen Sie zuerst eine Regel aus. Der NetLens-Dienst muss laufen, und kein Test darf aktiv sein.</value></data>
+  <data name="PreviewApplyBlocked" xml:space="preserve"><value>Anwenden ist aus. Beheben Sie zuerst die Fehler in der Liste.</value></data>
 </root>

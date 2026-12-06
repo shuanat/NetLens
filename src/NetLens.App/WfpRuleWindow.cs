@@ -1,5 +1,7 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Media;
 using Microsoft.Win32;
 using NetLens.App.Localization;
 using NetLens.Core.Firewall;
@@ -22,6 +24,8 @@ internal sealed class WfpRuleWindow : Window
     private readonly TextBox program = new() { Padding = new Thickness(3) };
     private readonly ComboBox adapter = new() { DisplayMemberPath = nameof(AdapterChoiceItem.Text), SelectedIndex = 0 };
 
+    private static readonly FontFamily DataFont = new("Cascadia Mono, Consolas");
+
     private sealed record AdapterChoiceItem(ulong? Luid, string Text);
 
     public WfpRuleWindow(Window owner, IReadOnlyList<AdapterInfo> adapters)
@@ -32,6 +36,7 @@ internal sealed class WfpRuleWindow : Window
         MinWidth = 480;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ResizeMode = ResizeMode.NoResize;
+        this.SetResourceReference(ForegroundProperty, "Text.Primary");
 
         direction.Items.Add(Loc.Instance["FwOut"]);
         direction.Items.Add(Loc.Instance["FwIn"]);
@@ -49,6 +54,12 @@ internal sealed class WfpRuleWindow : Window
         }
 
         adapter.SelectedIndex = 0;
+
+        // Addresses, ports, and paths use the data font. Each field gets its label as the automation name.
+        foreach (var box in new[] { localAddress, remoteAddress, localPort, remotePort, program })
+        {
+            box.FontFamily = DataFont;
+        }
 
         var panel = new StackPanel { Margin = new Thickness(14) };
         Add(panel, "FieldRuleName", name);
@@ -73,12 +84,16 @@ internal sealed class WfpRuleWindow : Window
             }
         };
         DockPanel.SetDock(browse, Dock.Right);
+        AutomationProperties.SetName(program, Loc.Instance["FieldProgramExe"]);
+        AutomationProperties.SetName(browse, Loc.Instance["Browse"]);
         panel.Children.Add(new DockPanel { Children = { browse, program } });
 
         panel.Children.Add(new TextBlock { Text = Loc.Instance["ColAdapter"], Margin = new Thickness(0, 6, 0, 2) });
+        AutomationProperties.SetName(adapter, Loc.Instance["ColAdapter"]);
         panel.Children.Add(adapter);
 
         var ok = new Button { Content = Loc.Instance["Ok"], IsDefault = true, MinWidth = 80, Margin = new Thickness(0, 0, 8, 0), Padding = new Thickness(8, 3, 8, 3) };
+        ok.SetResourceReference(StyleProperty, "AccentButtonStyle");
         ok.Click += (_, _) => DialogResult = true;
         var cancel = new Button { Content = Loc.Instance["Cancel"], IsCancel = true, MinWidth = 80, Padding = new Thickness(8, 3, 8, 3) };
         panel.Children.Add(new StackPanel
@@ -107,13 +122,16 @@ internal sealed class WfpRuleWindow : Window
 
     private static void Add(StackPanel panel, string labelKey, Control box)
     {
-        panel.Children.Add(new TextBlock { Text = Loc.Instance[labelKey], Margin = new Thickness(0, 6, 0, 2), TextWrapping = TextWrapping.Wrap, MaxWidth = 520 });
+        var label = Loc.Instance[labelKey];
+        AutomationProperties.SetName(box, label);
+        panel.Children.Add(new TextBlock { Text = label, Margin = new Thickness(0, 6, 0, 2), TextWrapping = TextWrapping.Wrap, MaxWidth = 520 });
         panel.Children.Add(box);
     }
 
     private static StackPanel Labeled(string labelKey, Control box, double width)
     {
         box.Width = width;
+        AutomationProperties.SetName(box, Loc.Instance[labelKey]);
         return new StackPanel
         {
             Margin = new Thickness(0, 6, 12, 0),

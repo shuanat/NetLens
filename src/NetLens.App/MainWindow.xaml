@@ -625,7 +625,7 @@
             </WrapPanel>
         </Border>
 
-        <StatusBar DockPanel.Dock="Bottom">
+        <StatusBar DockPanel.Dock="Bottom" Focusable="False">
             <StatusBarItem>
                 <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="{DynamicResource Text.Primary}" />
             </StatusBarItem>
@@ -845,7 +845,7 @@
                                 </ListBox.ItemTemplate>
                             </ListBox>
 
-                            <DataGrid x:Name="AdaptersGrid" ItemsSource="{Binding AdaptersView}" AutoGenerateColumns="False" IsReadOnly="True"
+                            <DataGrid x:Name="AdaptersGrid" AutomationProperties.Name="{l:Tr TabAdapters}" ItemsSource="{Binding AdaptersView}" AutoGenerateColumns="False" IsReadOnly="True"
                                       IsSynchronizedWithCurrentItem="False" EnableRowVirtualization="True" EnableColumnVirtualization="True"
                                       HeadersVisibility="Column" GridLinesVisibility="Horizontal"
                                       CanUserSortColumns="True" SelectionMode="Single" SelectionChanged="ScrollSelectionIntoView"
@@ -996,12 +996,12 @@
                                 <TextBlock Text="{l:Tr Filter}" VerticalAlignment="Center" Margin="0,0,6,6" />
                                 <TextBox x:Name="RoutesFilter" Width="220" Margin="0,0,12,6" Text="{Binding RouteFilterText, UpdateSourceTrigger=PropertyChanged}"
                                          ToolTip="{l:Tr FilterTip}" AutomationProperties.Name="{l:Tr Filter}" />
-                                <ComboBox MinWidth="90" Margin="0,0,12,6" SelectedIndex="{Binding FamilyIndex}">
+                                <ComboBox AutomationProperties.Name="{l:Tr ColFamily}" MinWidth="90" Margin="0,0,12,6" SelectedIndex="{Binding FamilyIndex}">
                                     <ComboBoxItem Content="{l:Tr FamilyAll}" />
                                     <ComboBoxItem Content="IPv4" />
                                     <ComboBoxItem Content="IPv6" />
                                 </ComboBox>
-                                <ComboBox MinWidth="220" Margin="0,0,12,6" ItemsSource="{Binding AdapterChoices}"
+                                <ComboBox AutomationProperties.Name="{l:Tr MonAdapter}" MinWidth="220" Margin="0,0,12,6" ItemsSource="{Binding AdapterChoices}"
                                           DisplayMemberPath="Name" SelectedItem="{Binding SelectedAdapterChoice}" />
                             </WrapPanel>
                         </DockPanel>
@@ -1011,7 +1011,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <DataGrid x:Name="RoutesGrid" ItemsSource="{Binding RoutesView}" AutoGenerateColumns="False" IsReadOnly="True"
+                            <DataGrid x:Name="RoutesGrid" AutomationProperties.Name="{l:Tr TabRoutes}" ItemsSource="{Binding RoutesView}" AutoGenerateColumns="False" IsReadOnly="True"
                                       IsSynchronizedWithCurrentItem="False" EnableRowVirtualization="True"
                                       VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
                                       HeadersVisibility="Column" GridLinesVisibility="Horizontal"
@@ -1116,12 +1116,12 @@
                                 </DockPanel>
                                 <StackPanel Orientation="Horizontal" Margin="24,6,0,0" Visibility="{Binding HasAddressChoice, Converter={StaticResource BoolToVisibility}}">
                                     <TextBlock Text="{l:Tr OmniAddressLabel}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                    <ComboBox ItemsSource="{Binding Addresses}" SelectedItem="{Binding SelectedAddress}" MinWidth="240" />
+                                    <ComboBox AutomationProperties.Name="{l:Tr OmniAddressLabel}" ItemsSource="{Binding Addresses}" SelectedItem="{Binding SelectedAddress}" MinWidth="240" />
                                 </StackPanel>
                             </StackPanel>
                             <WrapPanel>
                                 <TextBlock Text="{l:Tr DestinationAddress}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                <TextBox Width="280" Text="{Binding DestinationText, UpdateSourceTrigger=PropertyChanged}">
+                                <TextBox AutomationProperties.Name="{l:Tr DestinationAddress}" Width="280" Text="{Binding DestinationText, UpdateSourceTrigger=PropertyChanged}">
                                     <TextBox.InputBindings>
                                         <KeyBinding Key="Enter" Command="{Binding CheckCommand}" />
                                     </TextBox.InputBindings>
@@ -1130,19 +1130,19 @@
                             </WrapPanel>
                             <WrapPanel Margin="0,8,0,0">
                                 <TextBlock Text="{l:Tr PktPort}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                <TextBox Width="70" Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBox AutomationProperties.Name="{l:Tr PktPort}" Width="70" Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" />
                                 <TextBlock Text="{l:Tr PktProtocol}" VerticalAlignment="Center" Margin="16,0,8,0" />
-                                <ComboBox MinWidth="80" SelectedIndex="{Binding ProtocolIndex}">
+                                <ComboBox AutomationProperties.Name="{l:Tr PktProtocol}" MinWidth="80" SelectedIndex="{Binding ProtocolIndex}">
                                     <ComboBoxItem Content="TCP" />
                                     <ComboBoxItem Content="UDP" />
                                     <ComboBoxItem Content="ICMP" />
                                 </ComboBox>
                                 <TextBlock Text="{l:Tr PktDomain}" VerticalAlignment="Center" Margin="16,0,8,0" />
-                                <TextBox Width="220" Text="{Binding DomainText, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBox AutomationProperties.Name="{l:Tr PktDomain}" Width="220" Text="{Binding DomainText, UpdateSourceTrigger=PropertyChanged}" />
                             </WrapPanel>
                             <WrapPanel Margin="0,8,0,0">
                                 <TextBlock Text="{l:Tr PktProgram}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                <TextBox x:Name="PacketProgram" Width="420" Text="{Binding ProgramPath, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBox AutomationProperties.Name="{l:Tr PktProgram}" x:Name="PacketProgram" Width="420" Text="{Binding ProgramPath, UpdateSourceTrigger=PropertyChanged}" />
                                 <Button Content="{l:Tr PktBrowse}" Command="{Binding BrowseCommand}" Margin="8,0,0,0" Padding="10,3" />
                             </WrapPanel>
                             <TextBlock Text="{Binding Hint}" Foreground="{DynamicResource State.Caution.Foreground}" Margin="0,6,0,0" TextWrapping="Wrap"
@@ -1151,7 +1151,7 @@
                                        Text="{l:Tr PacketNote}" />
                         </StackPanel>
 
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,10,0,0">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,10,0,0" AutomationProperties.Name="{l:Tr PagePacketPath}">
                             <StackPanel Margin="0,4,0,0">
                                 <!-- State: not run -->
                                 <TextBlock Text="{l:Tr PathNotRun}" Foreground="{DynamicResource Text.Secondary}" TextWrapping="Wrap"
@@ -1214,7 +1214,7 @@
                                         <Expander.Header>
                                             <TextBlock Text="{Binding CandidatesTitle}" />
                                         </Expander.Header>
-                                        <DataGrid ItemsSource="{Binding Candidates}" AutoGenerateColumns="False" IsReadOnly="True" Margin="0,4,0,0"
+                                        <DataGrid AutomationProperties.Name="{Binding CandidatesTitle}" ItemsSource="{Binding Candidates}" AutoGenerateColumns="False" IsReadOnly="True" Margin="0,4,0,0"
                                                   HeadersVisibility="Column" MaxHeight="320" CanUserSortColumns="False">
                                             <DataGrid.RowStyle>
                                                 <Style TargetType="DataGridRow">
@@ -1300,7 +1300,7 @@
                                 <TextBlock Text="{Binding ThirdPartyText}" TextWrapping="Wrap" />
                             </DockPanel>
                         </Border>
-                        <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding ProfileLines}" Margin="0,0,0,6">
+                        <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding ProfileLines}" Focusable="False" Margin="0,0,0,6">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate><TextBlock Text="{Binding}" FontWeight="SemiBold" /></DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -1309,17 +1309,17 @@
                             <TextBlock Text="{l:Tr FwSearch}" VerticalAlignment="Center" />
                             <TextBox x:Name="FirewallFilter" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" MinWidth="200" Margin="6,0,12,0"
                                      VerticalContentAlignment="Center" AutomationProperties.Name="{l:Tr FwSearch}" />
-                            <ComboBox SelectedIndex="{Binding DirectionIndex}" MinWidth="110" Margin="0,0,8,0">
+                            <ComboBox AutomationProperties.Name="{l:Tr ColDirection}" SelectedIndex="{Binding DirectionIndex}" MinWidth="110" Margin="0,0,8,0">
                                 <ComboBoxItem Content="{l:Tr FwAnyDirection}" />
                                 <ComboBoxItem Content="{l:Tr FwIn}" />
                                 <ComboBoxItem Content="{l:Tr FwOut}" />
                             </ComboBox>
-                            <ComboBox SelectedIndex="{Binding ActionIndex}" MinWidth="110" Margin="0,0,8,0">
+                            <ComboBox AutomationProperties.Name="{l:Tr ColAction}" SelectedIndex="{Binding ActionIndex}" MinWidth="110" Margin="0,0,8,0">
                                 <ComboBoxItem Content="{l:Tr FwAnyAction}" />
                                 <ComboBoxItem Content="{l:Tr FwAllow}" />
                                 <ComboBoxItem Content="{l:Tr FwBlock}" />
                             </ComboBox>
-                            <ComboBox SelectedIndex="{Binding ProfileIndex}" MinWidth="120" Margin="0,0,12,0">
+                            <ComboBox AutomationProperties.Name="{l:Tr ColProfiles}" SelectedIndex="{Binding ProfileIndex}" MinWidth="120" Margin="0,0,12,0">
                                 <ComboBoxItem Content="{l:Tr FwAnyProfile}" />
                                 <ComboBoxItem Content="{l:Tr FwDomain}" />
                                 <ComboBoxItem Content="{l:Tr FwPrivate}" />
@@ -1336,7 +1336,7 @@
                             <Button Content="{l:Tr FwClearFilter}" Command="{Binding ClearFiltersCommand}" Padding="10,2" />
                         </StackPanel>
                         <Grid>
-                            <DataGrid ItemsSource="{Binding RulesView}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                            <DataGrid ItemsSource="{Binding RulesView}" AutomationProperties.Name="{l:Tr PageWindowsFirewall}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
                                       EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizing="True" GridLinesVisibility="Horizontal">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="{l:Tr ColName}" Binding="{Binding Name}" Width="2*" />
@@ -1402,7 +1402,7 @@
                             <TextBlock Text="{Binding ResultText}" TextWrapping="Wrap" />
                         </Border>
                         <Grid>
-                            <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected, Mode=TwoWay}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                            <DataGrid ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected, Mode=TwoWay}" AutomationProperties.Name="{l:Tr FwSubNetLens}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
                                       SelectionMode="Single" EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizing="True" GridLinesVisibility="Horizontal">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="{l:Tr ColName}" Binding="{Binding Name}" Width="2*" />
@@ -1452,11 +1452,11 @@
                             <Button Content="{l:Tr DropStop}" Command="{Binding StopCommand}" Padding="10,2" Margin="0,0,8,0" />
                             <Button Content="{l:Tr DropClear}" Command="{Binding ClearCommand}" Padding="10,2" Margin="0,0,12,0" />
                             <TextBlock Text="{l:Tr DropFilterLabel}" VerticalAlignment="Center" />
-                            <TextBox Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}" MinWidth="220" Margin="6,0,12,0" VerticalContentAlignment="Center" />
+                            <TextBox AutomationProperties.Name="{l:Tr DropFilterLabel}" Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}" MinWidth="220" Margin="6,0,12,0" VerticalContentAlignment="Center" />
                             <TextBlock Text="{Binding CountText}" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}" />
                         </WrapPanel>
                         <TextBlock DockPanel.Dock="Top" Text="{Binding StatusText}" Margin="0,0,0,6" TextWrapping="Wrap" Foreground="{DynamicResource Text.Secondary}" />
-                        <DataGrid ItemsSource="{Binding View}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                        <DataGrid AutomationProperties.Name="{l:Tr FwSubDrops}" ItemsSource="{Binding View}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
                                   EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizing="True" GridLinesVisibility="Horizontal">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="{l:Tr ColTime}" Binding="{Binding Time}" />
@@ -1476,7 +1476,7 @@
                     <DockPanel Margin="{StaticResource PagePadding}">
                         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
                             <TextBlock Text="{l:Tr MonAdapter}" VerticalAlignment="Center" />
-                            <ComboBox ItemsSource="{Binding TrafficAdapters}" SelectedItem="{Binding SelectedTrafficAdapter, Mode=TwoWay}"
+                            <ComboBox AutomationProperties.Name="{l:Tr MonAdapter}" ItemsSource="{Binding TrafficAdapters}" SelectedItem="{Binding SelectedTrafficAdapter, Mode=TwoWay}"
                                       DisplayMemberPath="Name" MinWidth="240" Margin="6,0,16,0" />
                             <TextBlock Text="{Binding ReceiveText}" Style="{StaticResource DataLarge}" Foreground="{DynamicResource Chart.Rx}" Margin="0,0,24,0" />
                             <TextBlock Text="{Binding SendText}" Style="{StaticResource DataLarge}" Foreground="{DynamicResource Chart.Tx}" />
@@ -1500,14 +1500,14 @@
                             <Button Content="{l:Tr ProbeAddGateways}" Command="{Binding AddGatewaysCommand}" Padding="8,3" Margin="0,0,6,0" />
                             <Button Content="{l:Tr ProbeAddDns}" Command="{Binding AddDnsCommand}" Padding="8,3" Margin="0,0,16,0" />
                             <TextBlock Text="{l:Tr ProbeHost}" VerticalAlignment="Center" />
-                            <TextBox Text="{Binding HostText, UpdateSourceTrigger=PropertyChanged}" MinWidth="180" Margin="6,0,6,0" VerticalContentAlignment="Center" />
+                            <TextBox AutomationProperties.Name="{l:Tr ProbeHost}" Text="{Binding HostText, UpdateSourceTrigger=PropertyChanged}" MinWidth="180" Margin="6,0,6,0" VerticalContentAlignment="Center" />
                             <Button Content="{l:Tr ProbeAdd}" Command="{Binding AddHostCommand}" Padding="8,3" Margin="0,0,6,0" />
                             <Button Content="{l:Tr ProbeRemove}" Command="{Binding RemoveProbeCommand}" Padding="8,3" Margin="0,0,16,0" />
                             <Button Content="{Binding ToggleProbesText}" Command="{Binding ToggleProbesCommand}" Style="{DynamicResource AccentButtonStyle}" Padding="16,3" />
                         </WrapPanel>
                         <ContentControl DockPanel.Dock="Top" Content="{Binding ProbeError}" ContentTemplate="{StaticResource ErrorLine}" Focusable="False" Margin="0,0,0,6"
                                    Visibility="{Binding HasProbeError, Converter={StaticResource BoolToVisibility}}" />
-                        <DataGrid ItemsSource="{Binding Probes}" SelectedItem="{Binding SelectedProbe, Mode=TwoWay}" AutoGenerateColumns="False"
+                        <DataGrid ItemsSource="{Binding Probes}" AutomationProperties.Name="{l:Tr MonProbes}" SelectedItem="{Binding SelectedProbe, Mode=TwoWay}" AutoGenerateColumns="False"
                                   IsReadOnly="True" HeadersVisibility="Column" SelectionMode="Single" EnableRowVirtualization="True">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="{l:Tr ColTarget}" Binding="{Binding Label}" Width="*" />
@@ -1545,7 +1545,7 @@
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
-                        <DataGrid x:Name="ConnectionsGrid" ItemsSource="{Binding ConnectionsView}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                        <DataGrid x:Name="ConnectionsGrid" AutomationProperties.Name="{l:Tr MonConnections}" ItemsSource="{Binding ConnectionsView}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
                                   EnableRowVirtualization="True" CanUserSortColumns="True" GridLinesVisibility="Horizontal">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="{l:Tr ColProto}" Binding="{Binding Protocol}" />
@@ -1568,7 +1568,7 @@
                         <ContentControl DockPanel.Dock="Top" Content="{Binding EventsError}" ContentTemplate="{StaticResource ErrorLine}" Focusable="False" Margin="0,0,0,6"
                                    Visibility="{Binding HasEventsError, Converter={StaticResource BoolToVisibility}}" />
                         <Grid>
-                            <DataGrid ItemsSource="{Binding Events}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                            <DataGrid ItemsSource="{Binding Events}" AutomationProperties.Name="{l:Tr MonEvents}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
                                       EnableRowVirtualization="True" GridLinesVisibility="Horizontal">
                                 <DataGrid.RowStyle>
                                     <Style TargetType="DataGridRow">
@@ -1601,7 +1601,7 @@
                     <DockPanel Margin="{StaticResource PagePadding}">
                         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
                             <TextBlock Text="{l:Tr ConnFilter}" VerticalAlignment="Center" />
-                            <TextBox Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" MinWidth="220" Margin="6,0,12,0" VerticalContentAlignment="Center" />
+                            <TextBox AutomationProperties.Name="{l:Tr Filter}" Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" MinWidth="220" Margin="6,0,12,0" VerticalContentAlignment="Center" />
                             <Button Content="{l:Tr Refresh}" Command="{Binding RefreshCommand}" Padding="10,2" Margin="0,0,12,0" />
                             <TextBlock Text="{Binding CountText}" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}" />
                         </StackPanel>
@@ -1616,7 +1616,7 @@
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
-                        <DataGrid x:Name="NeighborsGrid" ItemsSource="{Binding View}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                        <DataGrid x:Name="NeighborsGrid" AutomationProperties.Name="{l:Tr MonNeighbors}" ItemsSource="{Binding View}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
                                   EnableRowVirtualization="True" GridLinesVisibility="Horizontal">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="{l:Tr NbAddress}" Binding="{Binding Address}" Width="200" />
@@ -1638,7 +1638,7 @@
                         <ContentControl DockPanel.Dock="Top" Content="{Binding Error}" ContentTemplate="{StaticResource ErrorLine}" Focusable="False" Margin="0,0,0,6"
                                    Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" />
                         <Grid>
-                            <DataGrid ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                            <DataGrid AutomationProperties.Name="{l:Tr PageNrpt}" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="{l:Tr ColName}" Binding="{Binding Name}" ElementStyle="{StaticResource TextCell}" />
                                     <DataGridTextColumn Header="{l:Tr NrNamespaces}" Binding="{Binding Namespaces}" Width="*" />
@@ -1668,7 +1668,7 @@
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
-                        <DataGrid x:Name="JournalGrid" ItemsSource="{Binding Entries}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                        <DataGrid x:Name="JournalGrid" AutomationProperties.Name="{l:Tr JournalHeader}" ItemsSource="{Binding Entries}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
                                   EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizing="True" GridLinesVisibility="Horizontal">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="{l:Tr ColTime}" Binding="{Binding Time}" />
@@ -1702,7 +1702,7 @@
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
-                        <DataGrid x:Name="SnapshotsGrid" ItemsSource="{Binding Snapshots}" SelectedItem="{Binding SelectedSnapshot, Mode=TwoWay}"
+                        <DataGrid x:Name="SnapshotsGrid" AutomationProperties.Name="{l:Tr SnapshotsHeader}" ItemsSource="{Binding Snapshots}" SelectedItem="{Binding SelectedSnapshot, Mode=TwoWay}"
                                   AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" SelectionMode="Single" GridLinesVisibility="Horizontal">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="{l:Tr ColTime}" Binding="{Binding Time}" />
@@ -1730,7 +1730,7 @@
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
-                        <DataGrid x:Name="ProfilesGrid" ItemsSource="{Binding Profiles}" SelectedItem="{Binding Selected, Mode=TwoWay}"
+                        <DataGrid x:Name="ProfilesGrid" AutomationProperties.Name="{l:Tr ProfilesHeader}" ItemsSource="{Binding Profiles}" SelectedItem="{Binding Selected, Mode=TwoWay}"
                                   AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" SelectionMode="Single" GridLinesVisibility="Horizontal">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="{l:Tr ColName}" Binding="{Binding Name}" Width="*" />

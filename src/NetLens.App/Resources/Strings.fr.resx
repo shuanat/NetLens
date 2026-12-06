@@ -623,4 +623,5 @@
   <data name="ListEmpty" xml:space="preserve"><value>Aucune entrée à afficher.</value></data>
   <data name="WfpWhyAdd" xml:space="preserve"><value>Le service NetLens doit fonctionner, et aucun essai ne peut être actif.</value></data>
   <data name="WfpWhyRule" xml:space="preserve"><value>Sélectionnez d'abord une règle. Le service NetLens doit fonctionner, et aucun essai ne peut être actif.</value></data>
+  <data name="PreviewApplyBlocked" xml:space="preserve"><value>Le bouton Appliquer est désactivé. Corrigez d'abord les erreurs de la liste.</value></data>
 </root>

@@ -623,4 +623,5 @@
   <data name="ListEmpty" xml:space="preserve"><value>No entries to show.</value></data>
   <data name="WfpWhyAdd" xml:space="preserve"><value>The NetLens service must run, and no trial can be active.</value></data>
   <data name="WfpWhyRule" xml:space="preserve"><value>Select a rule first. The NetLens service must run, and no trial can be active.</value></data>
+  <data name="PreviewApplyBlocked" xml:space="preserve"><value>Apply is off. Fix the errors in the list first.</value></data>
 </root>

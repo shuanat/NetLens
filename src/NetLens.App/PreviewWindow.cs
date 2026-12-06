@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using NetLens.App.Localization;
@@ -25,6 +26,8 @@ internal sealed class PreviewWindow : Window
 {
     private readonly CheckBox autoRollback = new() { IsChecked = true, Content = Loc.Instance["AutoRollback"], Margin = new Thickness(0, 12, 0, 4) };
     private readonly TextBox seconds = new() { Text = ((int)ChangeViewModel.DefaultAutoRollback.TotalSeconds).ToString(CultureInfo.InvariantCulture), Width = 60, Padding = new Thickness(3) };
+    private static readonly FontFamily DataFont = new("Cascadia Mono, Consolas");
+    private static readonly FontFamily IconFont = new("Segoe Fluent Icons, Segoe MDL2 Assets");
     private readonly Button apply;
 
     public PreviewWindow(Window owner, ChangePreview preview)
@@ -40,6 +43,8 @@ internal sealed class PreviewWindow : Window
         Height = 620;
         MinWidth = 520;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        this.SetResourceReference(ForegroundProperty, "Text.Primary");
+        AutomationProperties.SetName(seconds, Loc.Instance["AutoRollbackSeconds"]);
 
         var root = new DockPanel { Margin = new Thickness(14) };
 
@@ -47,7 +52,20 @@ internal sealed class PreviewWindow : Window
         apply = new Button { Content = Loc.Instance["Apply"], MinWidth = 90, Margin = new Thickness(0, 0, 8, 0), Padding = new Thickness(8, 3, 8, 3), IsEnabled = !preview.HasErrors };
         apply.Click += (_, _) => Accept();
         var cancel = new Button { Content = Loc.Instance["Cancel"], IsCancel = true, MinWidth = 90, Padding = new Thickness(8, 3, 8, 3) };
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0), Children = { apply, cancel } };
+        apply.SetResourceReference(StyleProperty, "AccentButtonStyle");
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
+        if (preview.HasErrors)
+        {
+            // Apply is off. The reason stands next to the button, and the tooltip of the button says the same.
+            var reason = Loc.Instance["PreviewApplyBlocked"];
+            buttons.Children.Add(Themed(new TextBlock { Text = reason, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0), TextWrapping = TextWrapping.Wrap, MaxWidth = 420 },
+                TextBlock.ForegroundProperty, "State.Critical.Foreground"));
+            apply.ToolTip = reason;
+            ToolTipService.SetShowOnDisabled(apply, true);
+        }
+
+        buttons.Children.Add(apply);
+        buttons.Children.Add(cancel);
         DockPanel.SetDock(buttons, Dock.Bottom);
         root.Children.Add(buttons);
 
@@ -68,6 +86,23 @@ internal sealed class PreviewWindow : Window
         root.Children.Add(options);
 
         var content = new StackPanel();
+        if (preview.Commands.Count > 0)
+        {
+            content.Children.Add(Header(Loc.Instance["PreviewCommands"]));
+            var commands = Themed(
+                new TextBox
+                {
+                    Text = string.Join(Environment.NewLine, preview.Commands),
+                    IsReadOnly = true,
+                    TextWrapping = TextWrapping.Wrap,
+                    FontFamily = DataFont,
+                    Padding = new Thickness(4),
+                },
+                BackgroundProperty, "Surface.Card");
+            AutomationProperties.SetName(commands, Loc.Instance["PreviewCommands"]);
+            content.Children.Add(commands);
+        }
+
         content.Children.Add(Header(Loc.Instance["PreviewExpected"]));
         if (preview.DiffLines.Count == 0)
         {
@@ -76,7 +111,10 @@ internal sealed class PreviewWindow : Window
 
         foreach (var line in preview.DiffLines)
         {
-            content.Children.Add(new TextBlock { Text = line, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 1) });
+            // + is added and - is removed. The first character is the sign, so the color is not the only sign.
+            var text = new TextBlock { Text = line, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 1), FontFamily = DataFont };
+            var brush = line.StartsWith('+') ? "State.Success.Foreground" : line.StartsWith('-') ? "State.Critical.Foreground" : null;
+            content.Children.Add(brush is null ? text : Themed(text, TextBlock.ForegroundProperty, brush));
         }
 
         if (preview.Issues.Count > 0)
@@ -84,31 +122,21 @@ internal sealed class PreviewWindow : Window
             content.Children.Add(Header(Loc.Instance["PreviewIssues"]));
             foreach (var issue in preview.Issues)
             {
-                var (key, brush) = issue.Severity switch
+                var (key, brush, glyph) = issue.Severity switch
                 {
-                    Severity.Error => ("SeverityError", "State.Critical.Foreground"),
-                    Severity.Warning => ("SeverityWarning", "State.Caution.Foreground"),
-                    _ => ("SeverityInfo", "Text.Secondary"),
+                    Severity.Error => ("SeverityError", "State.Critical.Foreground", ""),
+                    Severity.Warning => ("SeverityWarning", "State.Caution.Foreground", ""),
+                    _ => ("SeverityInfo", "Text.Secondary", ""),
                 };
-                content.Children.Add(Themed(
-                    new TextBlock { Text = $"{Loc.Instance[key]}: {Loc.Instance.Translate(issue.Message)}", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 1) },
-                    TextBlock.ForegroundProperty, brush));
+                var icon = Themed(new TextBlock { Text = glyph, FontFamily = IconFont, FontSize = 14, Margin = new Thickness(0, 1, 8, 0), VerticalAlignment = VerticalAlignment.Top }, TextBlock.ForegroundProperty, brush);
+                // A screen reader would read the glyph as "?". WPF cannot hide it, so it gets the severity word as its name.
+                AutomationProperties.SetName(icon, Loc.Instance[key]);
+                DockPanel.SetDock(icon, Dock.Left);
+                var message = Themed(
+                    new TextBlock { Text = $"{Loc.Instance[key]}: {Loc.Instance.Translate(issue.Message)}", TextWrapping = TextWrapping.Wrap },
+                    TextBlock.ForegroundProperty, brush);
+                content.Children.Add(new DockPanel { Margin = new Thickness(0, 2, 0, 2), Children = { icon, message } });
             }
-        }
-
-        if (preview.Commands.Count > 0)
-        {
-            content.Children.Add(Header(Loc.Instance["PreviewCommands"]));
-            content.Children.Add(Themed(
-                new TextBox
-                {
-                    Text = string.Join(Environment.NewLine, preview.Commands),
-                    IsReadOnly = true,
-                    TextWrapping = TextWrapping.Wrap,
-                    FontFamily = new FontFamily("Consolas"),
-                    Padding = new Thickness(4),
-                },
-                BackgroundProperty, "Surface.Card"));
         }
 
         foreach (var note in preview.Notes)

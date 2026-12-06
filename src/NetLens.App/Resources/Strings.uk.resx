@@ -623,4 +623,5 @@
   <data name="ListEmpty" xml:space="preserve"><value>Немає записів для показу.</value></data>
   <data name="WfpWhyAdd" xml:space="preserve"><value>Служба NetLens має працювати, і не має бути активної проби.</value></data>
   <data name="WfpWhyRule" xml:space="preserve"><value>Спочатку виберіть правило. Служба NetLens має працювати, і не має бути активної проби.</value></data>
+  <data name="PreviewApplyBlocked" xml:space="preserve"><value>Кнопку «Застосувати» вимкнено. Спочатку усуньте помилки в списку.</value></data>
 </root>

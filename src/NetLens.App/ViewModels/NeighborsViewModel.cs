@@ -29,6 +29,7 @@ public sealed class NeighborsViewModel : ViewModelBase
     private string filter = string.Empty;
     private string? error;
     private bool loaded;
+    private bool readDone;
     private NeighborRow? selected;
     private (ulong Luid, System.Net.IPAddress Address)? wanted;
 
@@ -50,7 +51,7 @@ public sealed class NeighborsViewModel : ViewModelBase
 
     /// <summary>
     /// Selects the entry of a next hop. The sub-tab can still read its rows, so the key waits for the read.
-    /// Does nothing if the entry does not exist.
+    /// Does nothing if the entry does not exist. The key is dropped when a finished read has no such entry.
     /// </summary>
     public void Select(ulong luid, System.Net.IPAddress address)
     {
@@ -68,7 +69,7 @@ public sealed class NeighborsViewModel : ViewModelBase
         // Compare the address bytes. A link-local address can have a scope on one side and none on the other.
         var wantedBytes = w.Address.GetAddressBytes();
         var row = Rows.FirstOrDefault(r => r.Entry.InterfaceLuid == w.Luid && r.Entry.Address.GetAddressBytes().AsSpan().SequenceEqual(wantedBytes));
-        if (row is null && Rows.Count == 0)
+        if (row is null && !readDone)
         {
             return; // The read did not finish. The key stays.
         }
@@ -110,6 +111,7 @@ public sealed class NeighborsViewModel : ViewModelBase
         }
 
         loaded = false;
+        readDone = false;
         wanted = null;
         Selected = null;
         Rows.Clear();
@@ -142,6 +144,8 @@ public sealed class NeighborsViewModel : ViewModelBase
             wanted = null;
         }
 
+        // The read finished, with rows or with an error. A key that has no row now has none to wait for.
+        readDone = true;
         View.Refresh();
         OnPropertyChanged(nameof(CountText));
         ApplyWanted();
