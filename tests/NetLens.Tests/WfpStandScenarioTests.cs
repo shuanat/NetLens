@@ -285,6 +285,35 @@ public sealed class WfpStandScenarioTests
     }
 
     [Fact]
+    public async Task T23_CriticalGroup_HasDhcpRdpAndIcmpV6_AfterAKeptRule()
+    {
+        if (!Enabled())
+        {
+            return;
+        }
+
+        try
+        {
+            await ApplyAndKeepAsync(Rule("stand critical", FirewallAction.Block, null, null), keep: true);
+            var api = new NativeWfpApi();
+            using var session = api.Open(dynamic: false);
+            var critical = session.EnumFilters()
+                .Select(f => WfpJson.DeserializeRule(f.ProviderData))
+                .Where(r => CriticalWhitelistBuilder.IsCriticalId(r.Id))
+                .ToList();
+            Assert.All(critical, r => Assert.Equal(FirewallAction.Allow, r.Action));
+            Assert.Contains(critical, r => r.Protocol == WfpProtocol.Udp && r.LocalPort == new WfpPortRange(68, 68) && r.RemotePort == new WfpPortRange(67, 67));
+            Assert.Contains(critical, r => r.Protocol == WfpProtocol.Tcp && r.Direction == FirewallDirection.Inbound && r.LocalPort == new WfpPortRange(3389, 3389));
+            Assert.Contains(critical, r => r.Protocol == WfpProtocol.IcmpV6);
+            Assert.Contains(critical, r => r.RemoteAddress is { } a && IPAddress.IsLoopback(a.Address));
+        }
+        finally
+        {
+            await RemoveAllAsync();
+        }
+    }
+
+    [Fact]
     public async Task Persist_KeptRule_SurvivesAServiceRestart()
     {
         if (!Enabled())
