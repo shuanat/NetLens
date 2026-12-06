@@ -1,0 +1,37 @@
+<!-- NetLens tokens for high contrast. All tokens use the system colors of the contrast scheme. Each file has the same keys. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <x:Static x:Key="Text.Secondary" Member="SystemColors.WindowTextBrush" />
+
+    <x:Static x:Key="State.Success.Foreground" Member="SystemColors.WindowTextBrush" />
+    <x:Static x:Key="State.Success.Background" Member="SystemColors.WindowBrush" />
+    <x:Static x:Key="State.Caution.Foreground" Member="SystemColors.WindowTextBrush" />
+    <x:Static x:Key="State.Caution.Background" Member="SystemColors.WindowBrush" />
+    <x:Static x:Key="State.Critical.Foreground" Member="SystemColors.WindowTextBrush" />
+    <x:Static x:Key="State.Critical.Background" Member="SystemColors.WindowBrush" />
+    <x:Static x:Key="State.Info.Foreground" Member="SystemColors.WindowTextBrush" />
+    <x:Static x:Key="State.Info.Background" Member="SystemColors.WindowBrush" />
+
+    <x:Static x:Key="Surface.Card" Member="SystemColors.WindowBrush" />
+    <x:Static x:Key="Surface.Canvas" Member="SystemColors.WindowBrush" />
+    <x:Static x:Key="Stroke.Card" Member="SystemColors.WindowTextBrush" />
+
+    <x:Static x:Key="Chart.Rx" Member="SystemColors.HighlightBrush" />
+    <x:Static x:Key="Chart.Tx" Member="SystemColors.HotTrackBrush" />
+    <x:Static x:Key="Chart.Grid" Member="SystemColors.GrayTextBrush" />
+
+    <x:Static x:Key="Map.Physical" Member="SystemColors.WindowBrush" />
+    <x:Static x:Key="Map.Wsl" Member="SystemColors.WindowBrush" />
+    <x:Static x:Key="Map.Docker" Member="SystemColors.WindowBrush" />
+    <x:Static x:Key="Map.HyperV" Member="SystemColors.WindowBrush" />
+    <x:Static x:Key="Map.Vpn" Member="SystemColors.WindowBrush" />
+    <x:Static x:Key="Map.Other" Member="SystemColors.WindowBrush" />
+    <x:Static x:Key="Map.Host" Member="SystemColors.WindowBrush" />
+    <x:Static x:Key="Map.Subnet" Member="SystemColors.WindowBrush" />
+    <x:Static x:Key="Map.Line" Member="SystemColors.WindowTextBrush" />
+    <x:Static x:Key="Map.Border" Member="SystemColors.WindowTextBrush" />
+    <x:Static x:Key="Map.Text" Member="SystemColors.WindowTextBrush" />
+
+    <x:Static x:Key="DataGridRowSelectedBackgroundThemeBrush" Member="SystemColors.HighlightBrush" />
+    <x:Static x:Key="DataGridRowSelectedForegroundThemeBrush" Member="SystemColors.HighlightTextBrush" />
+</ResourceDictionary>

@@ -81,17 +81,29 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         Profiles = new ProfilesViewModel(new ProfileStore(ProfileStore.DefaultDirectory), Change, () => snapshot, ProfileAdapters);
         Monitor.PropertyChanged += (_, e) =>
         {
-            if (Monitor.IsTabActive && e.PropertyName is nameof(MonitorViewModel.SectionIndex) or nameof(MonitorViewModel.IsTabActive))
+            if (e.PropertyName is not (nameof(MonitorViewModel.SectionIndex) or nameof(MonitorViewModel.IsTabActive)))
             {
-                switch (Monitor.SectionIndex)
-                {
-                    case NeighborsSection:
-                        Neighbors.EnsureLoaded();
-                        break;
-                    case NrptSection:
-                        Nrpt.EnsureLoaded();
-                        break;
-                }
+                return;
+            }
+
+            // Only the open sub-tab keeps its rows.
+            var open = Monitor.IsTabActive ? Monitor.SectionIndex : -1;
+            if (open == NeighborsSection)
+            {
+                Neighbors.EnsureLoaded();
+            }
+            else
+            {
+                Neighbors.Release();
+            }
+
+            if (open == NrptSection)
+            {
+                Nrpt.EnsureLoaded();
+            }
+            else
+            {
+                Nrpt.Release();
             }
         };
         Change.BusyChanged += RefreshAfterBusy;
@@ -206,6 +218,19 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     {
         get => Loc.Instance.Code;
         set => Loc.Instance.SetLanguage(value);
+    }
+
+    /// <summary>The index of the theme in the menu: System, Light, Dark (UI-01).</summary>
+    public int ThemeIndex
+    {
+        get => (int)Themes.ThemeManager.Choice;
+        set
+        {
+            if (Enum.IsDefined((Themes.ThemeChoice)value))
+            {
+                Themes.ThemeManager.Set((Themes.ThemeChoice)value);
+            }
+        }
     }
 #pragma warning restore CA1822
 

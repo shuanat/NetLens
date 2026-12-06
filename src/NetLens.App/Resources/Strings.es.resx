@@ -8,6 +8,10 @@
   <data name="ExportJson" xml:space="preserve"><value>Exportar JSON</value></data>
   <data name="ExportText" xml:space="preserve"><value>Exportar texto</value></data>
   <data name="Language" xml:space="preserve"><value>Idioma:</value></data>
+  <data name="Theme" xml:space="preserve"><value>Tema:</value></data>
+  <data name="ThemeSystem" xml:space="preserve"><value>Sistema</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Claro</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Oscuro</value></data>
   <data name="ReadErrors" xml:space="preserve"><value>Errores de lectura</value></data>
   <data name="FindingsHeader" xml:space="preserve"><value>Advertencias: {0}</value></data>
   <data name="TabAdapters" xml:space="preserve"><value>Adaptadores</value></data>

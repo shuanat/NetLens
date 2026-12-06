@@ -8,7 +8,9 @@ namespace NetLens.App.Controls;
 
 /// <summary>
 /// The network map (F-08) on a plain Canvas: four columns (host, adapters, subnets, gateways) with lines between the boxes.
-/// An adapter box has the color of its category. A box with a conflict warning has a thick red border.
+/// An adapter box has the color of its category. A box with a conflict warning has a thick border in the critical color.
+/// The colors come from the theme tokens (Map.*), so a change of the theme changes the boxes at once.
+/// The boxes exist only while the map is on the screen. A closed page keeps no boxes.
 /// </summary>
 public sealed class NetworkMapCanvas : Canvas
 {
@@ -19,7 +21,12 @@ public sealed class NetworkMapCanvas : Canvas
     private const double BoxWidth = 170;
     private const double BoxHeight = 38;
 
-    public NetworkMapCanvas() => SizeChanged += (_, _) => Rebuild();
+    public NetworkMapCanvas()
+    {
+        SizeChanged += (_, _) => Rebuild();
+        Loaded += (_, _) => Rebuild();
+        Unloaded += (_, _) => Children.Clear();
+    }
 
     public NetworkMap? Map
     {
@@ -27,20 +34,25 @@ public sealed class NetworkMapCanvas : Canvas
         set => SetValue(MapProperty, value);
     }
 
-    private static Color CategoryColor(AdapterCategory? category) => category switch
+    private static string FillKey(MapNode node) => node.Kind switch
     {
-        AdapterCategory.Physical => Color.FromRgb(0xC8, 0xE6, 0xC9),
-        AdapterCategory.Wsl => Color.FromRgb(0xFF, 0xE0, 0xB2),
-        AdapterCategory.Docker => Color.FromRgb(0xBB, 0xDE, 0xFB),
-        AdapterCategory.HyperV => Color.FromRgb(0xD1, 0xC4, 0xE9),
-        AdapterCategory.Vpn => Color.FromRgb(0xF8, 0xBB, 0xD0),
-        _ => Color.FromRgb(0xE0, 0xE0, 0xE0),
+        MapNodeKind.Host => "Map.Host",
+        MapNodeKind.Adapter => node.Category switch
+        {
+            AdapterCategory.Physical => "Map.Physical",
+            AdapterCategory.Wsl => "Map.Wsl",
+            AdapterCategory.Docker => "Map.Docker",
+            AdapterCategory.HyperV => "Map.HyperV",
+            AdapterCategory.Vpn => "Map.Vpn",
+            _ => "Map.Other",
+        },
+        _ => "Map.Subnet",
     };
 
     private void Rebuild()
     {
         Children.Clear();
-        if (Map is not { } map || ActualWidth < 100 || ActualHeight < 60)
+        if (Map is not { } map || !IsLoaded || ActualWidth < 100 || ActualHeight < 60)
         {
             return;
         }
@@ -58,12 +70,13 @@ public sealed class NetworkMapCanvas : Canvas
             }
         }
 
-        var linePen = new SolidColorBrush(Color.FromRgb(0x90, 0x90, 0x90));
         foreach (var edge in map.Edges)
         {
             if (centers.TryGetValue(edge.FromId, out var a) && centers.TryGetValue(edge.ToId, out var b))
             {
-                Children.Add(new Line { X1 = a.X + (BoxWidth / 2), Y1 = a.Y, X2 = b.X - (BoxWidth / 2), Y2 = b.Y, Stroke = linePen, StrokeThickness = 1.2 });
+                var line = new Line { X1 = a.X + (BoxWidth / 2), Y1 = a.Y, X2 = b.X - (BoxWidth / 2), Y2 = b.Y, StrokeThickness = 1.2 };
+                line.SetResourceReference(Shape.StrokeProperty, "Map.Line");
+                Children.Add(line);
             }
         }
 
@@ -75,24 +88,21 @@ public sealed class NetworkMapCanvas : Canvas
                 Width = BoxWidth,
                 Height = BoxHeight,
                 CornerRadius = new CornerRadius(4),
-                Background = new SolidColorBrush(node.Kind switch
-                {
-                    MapNodeKind.Host => Color.FromRgb(0xFF, 0xF9, 0xC4),
-                    MapNodeKind.Adapter => CategoryColor(node.Category),
-                    _ => Colors.White,
-                }),
-                BorderBrush = node.HasWarning ? Brushes.Firebrick : Brushes.Gray,
                 BorderThickness = new Thickness(node.HasWarning ? 3 : 1),
                 ToolTip = node.Label,
-                Child = new TextBlock
-                {
-                    Text = node.Label,
-                    TextTrimming = TextTrimming.CharacterEllipsis,
-                    VerticalAlignment = VerticalAlignment.Center,
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    Margin = new Thickness(4, 0, 4, 0),
-                },
             };
+            box.SetResourceReference(Border.BackgroundProperty, FillKey(node));
+            box.SetResourceReference(Border.BorderBrushProperty, node.HasWarning ? "State.Critical.Foreground" : "Map.Border");
+            var text = new TextBlock
+            {
+                Text = node.Label,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Margin = new Thickness(4, 0, 4, 0),
+            };
+            text.SetResourceReference(TextBlock.ForegroundProperty, "Map.Text");
+            box.Child = text;
             SetLeft(box, center.X - (BoxWidth / 2));
             SetTop(box, center.Y - (BoxHeight / 2));
             Children.Add(box);

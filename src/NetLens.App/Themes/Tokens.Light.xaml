@@ -1,0 +1,38 @@
+<!-- NetLens tokens for the light theme. Color values are only in the Tokens.*.xaml files. Each file has the same keys. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Text.Secondary" Color="#FF5F5F5F" />
+
+    <SolidColorBrush x:Key="State.Success.Foreground" Color="#FF0F7B0F" />
+    <SolidColorBrush x:Key="State.Success.Background" Color="#FFDFF6DD" />
+    <SolidColorBrush x:Key="State.Caution.Foreground" Color="#FF9D5D00" />
+    <SolidColorBrush x:Key="State.Caution.Background" Color="#FFFFF4CE" />
+    <SolidColorBrush x:Key="State.Critical.Foreground" Color="#FFC42B1C" />
+    <SolidColorBrush x:Key="State.Critical.Background" Color="#FFFDE7E9" />
+    <SolidColorBrush x:Key="State.Info.Foreground" Color="#FF005FB7" />
+    <SolidColorBrush x:Key="State.Info.Background" Color="#FFEFF6FC" />
+
+    <SolidColorBrush x:Key="Surface.Card" Color="#FFF4F4F4" />
+    <SolidColorBrush x:Key="Surface.Canvas" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="Stroke.Card" Color="#FFC8C8C8" />
+
+    <SolidColorBrush x:Key="Chart.Rx" Color="#FF1565C0" />
+    <SolidColorBrush x:Key="Chart.Tx" Color="#FFC2410C" />
+    <SolidColorBrush x:Key="Chart.Grid" Color="#FFDDDDDD" />
+
+    <SolidColorBrush x:Key="Map.Physical" Color="#FFC8E6C9" />
+    <SolidColorBrush x:Key="Map.Wsl" Color="#FFFFE0B2" />
+    <SolidColorBrush x:Key="Map.Docker" Color="#FFBBDEFB" />
+    <SolidColorBrush x:Key="Map.HyperV" Color="#FFD1C4E9" />
+    <SolidColorBrush x:Key="Map.Vpn" Color="#FFF8BBD0" />
+    <SolidColorBrush x:Key="Map.Other" Color="#FFE0E0E0" />
+    <SolidColorBrush x:Key="Map.Host" Color="#FFFFF9C4" />
+    <SolidColorBrush x:Key="Map.Subnet" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="Map.Line" Color="#FF909090" />
+    <SolidColorBrush x:Key="Map.Border" Color="#FF808080" />
+    <SolidColorBrush x:Key="Map.Text" Color="#FF1B1B1B" />
+
+    <!-- The selected row of a DataGrid. The light values are the values of Fluent. -->
+    <SolidColorBrush x:Key="DataGridRowSelectedBackgroundThemeBrush" Color="#FF504D4B" />
+    <SolidColorBrush x:Key="DataGridRowSelectedForegroundThemeBrush" Color="#FFFFFFFF" />
+</ResourceDictionary>

@@ -37,7 +37,10 @@ public sealed class FirewallRuleRow(FirewallRule rule)
     private static string Join(IReadOnlyList<string> values) => values.Count == 0 ? Loc.Instance["FwAny"] : string.Join(", ", values);
 }
 
-/// <summary>The tab "Firewall" (F-30). The rules load when the tab opens, in the background, so the start of the program stays fast.</summary>
+/// <summary>
+/// The tab "Firewall" (F-30). The rules load when the tab opens, in the background, so the start of the program stays fast.
+/// When the tab closes, the rows go away, so a closed tab keeps no table in memory. The tab reads again when it opens.
+/// </summary>
 public sealed class FirewallViewModel : ViewModelBase
 {
     // The packet panel reuses a read that is not older than this.
@@ -119,13 +122,26 @@ public sealed class FirewallViewModel : ViewModelBase
         get => isTabActive;
         set
         {
-            if (Set(ref isTabActive, value) && value)
+            if (!Set(ref isTabActive, value))
             {
-                _ = LoadThirdPartyAsync();
-                if (data is null && running is null)
-                {
-                    _ = ReadAsync();
-                }
+                return;
+            }
+
+            if (!value)
+            {
+                Release();
+                return;
+            }
+
+            _ = LoadThirdPartyAsync();
+            if (IsFresh)
+            {
+                Rebuild(); // The packet panel read the rules a short time ago.
+            }
+            else if (running is null)
+            {
+                data = null;
+                _ = ReadAsync();
             }
         }
     }
@@ -144,7 +160,9 @@ public sealed class FirewallViewModel : ViewModelBase
 
     /// <summary>The rules for the packet panel. Gives the last read when it is fresh, else reads again. Null when the read fails.</summary>
     public Task<FirewallSnapshot?> GetSnapshotAsync() =>
-        data is not null && time.GetUtcNow() - readAt < MaxAge ? Task.FromResult<FirewallSnapshot?>(data) : ReadAsync();
+        IsFresh ? Task.FromResult<FirewallSnapshot?>(data) : ReadAsync();
+
+    private bool IsFresh => data is not null && time.GetUtcNow() - readAt < MaxAge;
 
     private async Task<FirewallSnapshot?> ReadAsync()
     {
@@ -185,9 +203,18 @@ public sealed class FirewallViewModel : ViewModelBase
         }
     }
 
+    private void Release()
+    {
+        data = null;
+        Rows.Clear();
+        ProfileLines.Clear();
+        Apply();
+    }
+
+    // The packet panel can read the rules while the tab is closed. Then only the data stays, and the view model does not make the rows.
     private void Rebuild()
     {
-        if (data is null)
+        if (data is null || !isTabActive)
         {
             return;
         }

@@ -18,7 +18,10 @@ public sealed class NeighborRow(NeighborEntry entry, string adapter)
     public string Adapter { get; } = adapter;
 }
 
-/// <summary>The sub-tab "Neighbors (ARP/NDP)" (F-32). It reads when the user opens it or presses Refresh.</summary>
+/// <summary>
+/// The sub-tab "Neighbors (ARP/NDP)" (F-32). It reads when the user opens it or presses Refresh.
+/// When the sub-tab closes, the rows go away. The sub-tab reads again when it opens.
+/// </summary>
 public sealed class NeighborsViewModel : ViewModelBase
 {
     private readonly INeighborReader reader;
@@ -57,12 +60,31 @@ public sealed class NeighborsViewModel : ViewModelBase
         }
     }
 
+    /// <summary>Removes the rows when the sub-tab closes.</summary>
+    public void Release()
+    {
+        if (!loaded)
+        {
+            return;
+        }
+
+        loaded = false;
+        Rows.Clear();
+        View.Refresh();
+        OnPropertyChanged(nameof(CountText));
+    }
+
     private async Task LoadAsync()
     {
         var names = adapterNames();
         try
         {
             var entries = await Task.Run(reader.ReadNeighbors);
+            if (!loaded)
+            {
+                return; // The sub-tab closed during the read.
+            }
+
             Rows.Clear();
             foreach (var e in entries.OrderBy(e => e.InterfaceIndex).ThenBy(e => e.Address.ToString(), StringComparer.Ordinal))
             {

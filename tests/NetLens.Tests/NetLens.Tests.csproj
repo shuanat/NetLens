@@ -23,4 +23,9 @@
     <ProjectReference Include="..\..\src\NetLens.Core\NetLens.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The theme rules have no WPF types. The tests use the source file and not the WPF project. -->
+    <Compile Include="..\..\src\NetLens.App\Themes\ThemeChoice.cs" Link="Linked\ThemeChoice.cs" />
+  </ItemGroup>
+
 </Project>

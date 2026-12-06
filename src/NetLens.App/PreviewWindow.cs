@@ -70,7 +70,7 @@ internal sealed class PreviewWindow : Window
         content.Children.Add(Header(Loc.Instance["PreviewExpected"]));
         if (preview.DiffLines.Count == 0)
         {
-            content.Children.Add(new TextBlock { Text = Loc.Instance["NoDiff"], Foreground = Brushes.Gray });
+            content.Children.Add(Themed(new TextBlock { Text = Loc.Instance["NoDiff"] }, TextBlock.ForegroundProperty, "Text.Secondary"));
         }
 
         foreach (var line in preview.DiffLines)
@@ -85,26 +85,29 @@ internal sealed class PreviewWindow : Window
             {
                 var (key, brush) = issue.Severity switch
                 {
-                    Severity.Error => ("SeverityError", Brushes.Firebrick),
-                    Severity.Warning => ("SeverityWarning", Brushes.DarkGoldenrod),
-                    _ => ("SeverityInfo", Brushes.Gray),
+                    Severity.Error => ("SeverityError", "State.Critical.Foreground"),
+                    Severity.Warning => ("SeverityWarning", "State.Caution.Foreground"),
+                    _ => ("SeverityInfo", "Text.Secondary"),
                 };
-                content.Children.Add(new TextBlock { Text = $"{Loc.Instance[key]}: {Loc.Instance.Translate(issue.Message)}", Foreground = brush, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 1) });
+                content.Children.Add(Themed(
+                    new TextBlock { Text = $"{Loc.Instance[key]}: {Loc.Instance.Translate(issue.Message)}", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 1) },
+                    TextBlock.ForegroundProperty, brush));
             }
         }
 
         if (preview.Commands.Count > 0)
         {
             content.Children.Add(Header(Loc.Instance["PreviewCommands"]));
-            content.Children.Add(new TextBox
-            {
-                Text = string.Join(Environment.NewLine, preview.Commands),
-                IsReadOnly = true,
-                TextWrapping = TextWrapping.Wrap,
-                FontFamily = new FontFamily("Consolas"),
-                Padding = new Thickness(4),
-                Background = new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF4)),
-            });
+            content.Children.Add(Themed(
+                new TextBox
+                {
+                    Text = string.Join(Environment.NewLine, preview.Commands),
+                    IsReadOnly = true,
+                    TextWrapping = TextWrapping.Wrap,
+                    FontFamily = new FontFamily("Consolas"),
+                    Padding = new Thickness(4),
+                },
+                BackgroundProperty, "Surface.Card"));
         }
 
         foreach (var note in preview.Notes)
@@ -112,12 +115,20 @@ internal sealed class PreviewWindow : Window
             content.Children.Add(new TextBlock { Text = note, TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 0) });
         }
 
-        content.Children.Add(new TextBlock { Text = Loc.Instance["PreviewAdminNote"], Foreground = Brushes.Gray, Margin = new Thickness(0, 12, 0, 0), TextWrapping = TextWrapping.Wrap });
+        content.Children.Add(Themed(new TextBlock { Text = Loc.Instance["PreviewAdminNote"], Margin = new Thickness(0, 12, 0, 0), TextWrapping = TextWrapping.Wrap }, TextBlock.ForegroundProperty, "Text.Secondary"));
         root.Children.Add(new ScrollViewer { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         Content = root;
     }
 
     public PreviewDecision? Decision { get; private set; }
+
+    // The brush follows the theme tokens, also when the theme changes while the window is open.
+    private static T Themed<T>(T element, DependencyProperty property, string key)
+        where T : FrameworkElement
+    {
+        element.SetResourceReference(property, key);
+        return element;
+    }
 
     private static TextBlock Header(string text) =>
         new() { Text = text, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 12, 0, 4) };
