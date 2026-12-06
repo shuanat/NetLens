@@ -18,9 +18,19 @@ public sealed class Stage5HardeningTests : IDisposable
     {
         public AuditSetting? Current { get; private set; } = initial;
 
+        public bool FailApply { get; set; }
+
         public AuditSetting? Query() => Current;
 
-        public void Apply(AuditSetting setting) => Current = setting;
+        public void Apply(AuditSetting setting)
+        {
+            if (FailApply)
+            {
+                throw new InvalidOperationException("Apply failed.");
+            }
+
+            Current = setting;
+        }
     }
 
     // ---------- Audit recovery after a crash ----------
@@ -139,5 +149,67 @@ public sealed class Stage5HardeningTests : IDisposable
         security.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier(WellKnownSidType.BuiltinUsersSid, null), FileSystemRights.ReadAndExecute, AccessControlType.Allow));
 
         Assert.False(ServiceSecurity.IsWritableByUsers(security));
+    }
+
+    [Fact]
+    public void Recover_WhenApplyFails_KeepsTheFileForTheNextStart()
+    {
+        var file = Path.Combine(_dir, "audit.txt");
+        File.WriteAllText(file, "0");
+        var policy = new FakeAudit(AuditSetting.Success) { FailApply = true };
+
+        Assert.Throws<InvalidOperationException>(() => PacketDropAuditScope.RecoverAfterCrash(policy, file));
+
+        Assert.True(File.Exists(file));
+    }
+
+    [Fact]
+    public void AFolderThatOnlyOneUserCanChange_IsWritable()
+    {
+        // The folder of a user profile gives the right to the single user, not to the group Users.
+        var security = new DirectorySecurity();
+        security.AddAccessRule(new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.FullControl, AccessControlType.Allow));
+
+        Assert.True(ServiceSecurity.IsWritableByUsers(security));
+    }
+
+    [Fact]
+    public void AFolderThatOnlyTrustedAccountsCanChange_IsNotWritable()
+    {
+        var security = new DirectorySecurity();
+        foreach (var kind in new[] { WellKnownSidType.LocalSystemSid, WellKnownSidType.BuiltinAdministratorsSid, WellKnownSidType.CreatorOwnerSid })
+        {
+            security.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier(kind, null), FileSystemRights.FullControl, AccessControlType.Allow));
+        }
+
+        security.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier(WellKnownSidType.BuiltinUsersSid, null), FileSystemRights.ReadAndExecute, AccessControlType.Allow));
+
+        Assert.False(ServiceSecurity.IsWritableByUsers(security));
+    }
+
+    [Fact]
+    public void ForAParentFolder_MakingAFileIsNotARisk_ButDeletingAChildIs()
+    {
+        var users = new SecurityIdentifier(WellKnownSidType.AuthenticatedUserSid, null);
+        var create = new DirectorySecurity();
+        create.AddAccessRule(new FileSystemAccessRule(users, FileSystemRights.CreateFiles | FileSystemRights.AppendData, AccessControlType.Allow));
+        var delete = new DirectorySecurity();
+        delete.AddAccessRule(new FileSystemAccessRule(users, FileSystemRights.DeleteSubdirectoriesAndFiles, AccessControlType.Allow));
+
+        Assert.False(ServiceSecurity.IsWritableByUsers(create, isParent: true));
+        Assert.True(ServiceSecurity.IsWritableByUsers(create, isParent: false));
+        Assert.True(ServiceSecurity.IsWritableByUsers(delete, isParent: true));
+    }
+
+    [Fact]
+    public void AFolderInTheProfileOfTheUser_IsInAChainThatTheUserCanChange() =>
+        Assert.True(ServiceSecurity.IsFolderChainWritableByUsers(_dir));
+
+    [Fact]
+    [Trait("Category", "Integration")]
+    public void RealFolders_ProgramFilesIsSafe_AndTheProfileIsNot()
+    {
+        Assert.False(ServiceSecurity.IsFolderChainWritableByUsers(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles)));
+        Assert.True(ServiceSecurity.IsFolderChainWritableByUsers(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)));
     }
 }

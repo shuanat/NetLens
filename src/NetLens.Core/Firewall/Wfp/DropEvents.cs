@@ -103,7 +103,7 @@ public sealed class PacketDropAuditScope : IDisposable
 
     /// <summary>
     /// Restores the setting that a scope wrote to the recovery file before the process ended without Dispose.
-    /// The file is deleted. A file with bad content is deleted and ignored. Returns true when the setting was restored.
+    /// The file is deleted after the setting is restored. A file with bad content is deleted and ignored. Returns true when the setting was restored.
     /// </summary>
     public static bool RecoverAfterCrash(IAuditPolicy policy, string recoveryFile)
     {
@@ -114,13 +114,14 @@ public sealed class PacketDropAuditScope : IDisposable
         }
 
         var text = File.ReadAllText(recoveryFile).Trim();
-        File.Delete(recoveryFile);
         if (!int.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var value) || value is < 0 or > (int)(AuditSetting.Success | AuditSetting.Failure))
         {
+            File.Delete(recoveryFile);
             return false;
         }
 
         policy.Apply((AuditSetting)value);
+        File.Delete(recoveryFile); // The file stays when Apply fails, so the next start can try again.
         return true;
     }
 }

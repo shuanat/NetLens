@@ -68,19 +68,51 @@ public static class ServiceSecurity
         owner is not null && (owner.IsWellKnown(WellKnownSidType.LocalSystemSid) || owner.IsWellKnown(WellKnownSidType.BuiltinAdministratorsSid));
 
     /// <summary>
-    /// True when a normal user can add, change, or delete files in the folder, or change its rules.
+    /// True when an identity other than SYSTEM, Administrators, TrustedInstaller, or CREATOR OWNER can change the folder.
+    /// This includes a single user, for example the folder of a user profile, and the groups Users and Everyone.
     /// A service that runs as SYSTEM must not load files from such a folder.
     /// </summary>
-    public static bool IsWritableByUsers(DirectorySecurity security)
+    /// <param name="isParent">
+    /// True for a folder above the program folder. The right to make a new file there is not a risk.
+    /// The right to delete or rename the program folder, or to change the rules, is a risk.
+    /// </param>
+    public static bool IsWritableByUsers(DirectorySecurity security, bool isParent = false)
     {
         ArgumentNullException.ThrowIfNull(security);
-        const FileSystemRights Write = FileSystemRights.WriteData | FileSystemRights.AppendData | FileSystemRights.Delete
-            | FileSystemRights.DeleteSubdirectoriesAndFiles | FileSystemRights.ChangePermissions | FileSystemRights.TakeOwnership;
-        var users = new[] { WellKnownSidType.BuiltinUsersSid, WellKnownSidType.AuthenticatedUserSid, WellKnownSidType.WorldSid, WellKnownSidType.InteractiveSid };
+        var write = FileSystemRights.DeleteSubdirectoriesAndFiles | FileSystemRights.Delete | FileSystemRights.ChangePermissions | FileSystemRights.TakeOwnership;
+        if (!isParent)
+        {
+            write |= FileSystemRights.WriteData | FileSystemRights.AppendData;
+        }
+
         return security.GetAccessRules(true, true, typeof(SecurityIdentifier)).Cast<FileSystemAccessRule>().Any(rule =>
             rule.AccessControlType == AccessControlType.Allow
-            && (rule.FileSystemRights & Write) != 0
-            && users.Any(kind => ((SecurityIdentifier)rule.IdentityReference).IsWellKnown(kind)));
+            && (rule.PropagationFlags & PropagationFlags.InheritOnly) == 0 // Such a rule is only for the children, not for this folder.
+            && ((rule.FileSystemRights & write) != 0 || ((int)rule.FileSystemRights & GenericWriteOrAll) != 0)
+            && !IsTrustedWriter((SecurityIdentifier)rule.IdentityReference));
+    }
+
+    /// <summary>The generic bits GENERIC_WRITE and GENERIC_ALL. Some rules keep these bits when they are not mapped.</summary>
+    private const int GenericWriteOrAll = 0x50000000;
+
+    private static readonly SecurityIdentifier TrustedInstaller = new("S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464");
+
+    private static bool IsTrustedWriter(SecurityIdentifier id) =>
+        id.IsWellKnown(WellKnownSidType.LocalSystemSid) || id.IsWellKnown(WellKnownSidType.BuiltinAdministratorsSid)
+        || id.IsWellKnown(WellKnownSidType.CreatorOwnerSid) || id == TrustedInstaller;
+
+    /// <summary>True when the folder, or a folder above it, can be changed by an identity that is not trusted.</summary>
+    public static bool IsFolderChainWritableByUsers(string folder)
+    {
+        for (DirectoryInfo? d = new DirectoryInfo(folder); d is not null; d = d.Parent)
+        {
+            if (IsWritableByUsers(d.GetAccessControl(AccessControlSections.Access), isParent: d.FullName != new DirectoryInfo(folder).FullName))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Makes the folder with the access rules. The call changes the rules of an existing folder too.</summary>

@@ -34,7 +34,16 @@ internal sealed class ServiceRuntime : IDisposable
         try
         {
             // A kill, a crash, or a power loss can end the service while the audit is on. The audit setting then comes back here.
-            PacketDropAuditScope.RecoverAfterCrash(new NativeAuditPolicy(), ServiceSecurity.AuditRecoveryPath);
+            // A failure here must not stop the firewall service. The file stays, so the next start tries again.
+            try
+            {
+                PacketDropAuditScope.RecoverAfterCrash(new NativeAuditPolicy(), ServiceSecurity.AuditRecoveryPath);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or WfpException)
+            {
+                ServiceLog.Write(ServiceSecurity.LogPath, "restore of the audit policy", ex);
+            }
+
             await coordinator.InitializeAsync().ConfigureAwait(false);
             runtime.Listen(ServiceSecurity.AdminPipeName, ServiceSecurity.CreateAdminPipeSecurity, ServiceAccess.Admin);
             runtime.Listen(ServiceSecurity.UserPipeName, ServiceSecurity.CreateUserPipeSecurity, ServiceAccess.User);

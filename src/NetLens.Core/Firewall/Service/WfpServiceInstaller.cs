@@ -39,9 +39,9 @@ public sealed class ElevatedServiceInstaller : IWfpServiceInstaller
         }
 
         // The service runs as SYSTEM and loads files from this folder. A folder that normal users can change gives them SYSTEM rights.
-        if (argument == Install && ServiceSecurity.IsWritableByUsers(new DirectoryInfo(AppContext.BaseDirectory).GetAccessControl()))
+        if (argument == Install && ServiceSecurity.IsFolderChainWritableByUsers(AppContext.BaseDirectory))
         {
-            throw new InvalidOperationException("Normal users can change the folder of the program. Move the program to a folder that only administrators can change, for example Program Files, and try again.");
+            throw new InvalidOperationException("A normal user can change the folder of the program, or a folder above it. Move the program to a folder that only administrators can change, for example Program Files, and try again.");
         }
 
         var info = new ProcessStartInfo(path, argument)
